@@ -1,0 +1,144 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  tag          String
+  username     String
+  avatar       Json? // {url: string, timestamp: DateTime}
+  status       Json // {value: string, timestamp: DateTime}
+  customStatus Json? // {active: boolean, text: string, timestamp: DateTime}
+  activities   Json[] // [{name: string, timestamp: DateTime}]
+
+  // Relations
+  userGuilds  UserGuild[]
+  messages    Message[]
+  voiceStates VoiceState[]
+
+  @@map("users")
+}
+
+model Guild {
+  id          String   @id
+  name        Json // {value: string, timestamp: DateTime}
+  description Json? // {value: string, timestamp: DateTime}
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  textChannels  Json[] // [{id: string, name: string, timestamp: DateTime}]
+  voiceChannels Json[] // [{id: string, name: string, timestamp: DateTime}]
+  roles         Json[] // [{id: string, name: string, timestamp: DateTime}]
+
+  // Relations
+  userGuilds  UserGuild[]
+  messages    Message[]
+  voiceStates VoiceState[]
+
+  @@map("guilds")
+}
+
+model UserGuild {
+  id        String   @id @default(cuid())
+  userId    String
+  guildId   String
+  guildName Json // {value: string, timestamp: DateTime}
+  joinedAt  DateTime
+  roles     Json[] // [{id: string, name: string, timestamp: DateTime}]
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, guildId])
+  @@map("user_guilds")
+}
+
+model Message {
+  id        String   @id
+  channelId String
+  content   String
+  timestamp DateTime
+  hasMedia  Boolean  @default(false)
+  media     Json? // {type: string, url: string, name: string}
+
+  userId  String
+  guildId String
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model VoiceState {
+  id          String   @id @default(cuid())
+  channelId   String?
+  channelName String?
+  isActive    Boolean  @default(false)
+  isMuted     Boolean  @default(false)
+  isDeafened  Boolean  @default(false)
+  hasCamera   Boolean  @default(false)
+  isStreaming Boolean  @default(false)
+  streamName  String?
+  timestamp   DateTime @default(now())
+
+  userId  String
+  guildId String
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@map("voice_states")
+}
+
+// Hypertables for TimescaleDB
+model UserLog {
+  id        String   @id @default(cuid())
+  userId    String
+  field     String // field that changed
+  oldValue  Json?
+  newValue  Json
+  timestamp DateTime @default(now())
+
+  @@map("user_logs")
+}
+
+model GuildLog {
+  id        String   @id @default(cuid())
+  guildId   String
+  field     String
+  oldValue  Json?
+  newValue  Json
+  timestamp DateTime @default(now())
+
+  @@map("guild_logs")
+}
+
+model UserGuildLog {
+  id        String   @id @default(cuid())
+  userId    String
+  guildId   String
+  field     String
+  oldValue  Json?
+  newValue  Json
+  timestamp DateTime @default(now())
+
+  @@map("user_guild_logs")
+}

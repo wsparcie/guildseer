@@ -1,0 +1,22 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
+import { DiscordModule } from './modules/discord/discord.module';
+import { DatabaseModule } from './modules/database/database.module';
+import { ApiModule } from './modules/api/api.module';
+import databaseConfig from './config/database.config';
+import discordConfig from './config/discord.config';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [databaseConfig, discordConfig],
+    }),
+    ScheduleModule.forRoot(),
+    DatabaseModule,
+    DiscordModule,
+    ApiModule,
+  ],
+})
+export class AppModule {}
