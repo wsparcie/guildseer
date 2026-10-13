@@ -1,0 +1,22 @@
+ 
+#============ PRISMA .gitignore ============
+# sogga-bot/backend/prisma/.gitignore
+
+# Prisma migrations (keep structure, ignore content for security)
+migrations/*/migration.sql
+
+# Generated client
+generated/
+
+# Database files
+dev.db
+dev.db-journal
+*.sqlite
+*.sqlite3
+
+# Prisma Studio
+.prisma-studio/
+
+# Backup files
+*.backup
+*.dump

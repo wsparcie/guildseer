@@ -1,0 +1,39 @@
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import Redis from 'ioredis';
+
+@Injectable()
+export class RedisService implements OnModuleDestroy {
+  private readonly redis: Redis;
+
+  constructor(private configService: ConfigService) {
+    this.redis = new Redis({
+      host: this.configService.get('database.redis.host'),
+      port: this.configService.get('database.redis.port'),
+    });
+  }
+
+  async get(key: string): Promise<string | null> {
+    return this.redis.get(key);
+  }
+
+  async set(key: string, value: string, ttlSeconds?: number): Promise<void> {
+    if (ttlSeconds) {
+      await this.redis.setex(key, ttlSeconds, value);
+    } else {
+      await this.redis.set(key, value);
+    }
+  }
+
+  async del(key: string): Promise<void> {
+    await this.redis.del(key);
+  }
+
+  async keys(pattern: string): Promise<string[]> {
+    return this.redis.keys(pattern);
+  }
+
+  onModuleDestroy() {
+    this.redis.disconnect();
+  }
+}

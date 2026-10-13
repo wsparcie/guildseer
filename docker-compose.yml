@@ -1,0 +1,46 @@
+services:
+  postgres-main:
+    image: timescale/timescaledb:latest-pg15
+    environment:
+      POSTGRES_DB: sogga_main
+      POSTGRES_USER: sogga_user
+      POSTGRES_PASSWORD: sogga_password
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_main_data:/var/lib/postgresql/data
+
+  postgres-latest:
+    image: timescale/timescaledb:latest-pg15
+    environment:
+      POSTGRES_DB: sogga_latest
+      POSTGRES_USER: sogga_user
+      POSTGRES_PASSWORD: sogga_password
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres_latest_data:/var/lib/postgresql/data
+
+  postgres-live:
+    image: timescale/timescaledb:latest-pg15
+    environment:
+      POSTGRES_DB: sogga_live
+      POSTGRES_USER: sogga_user
+      POSTGRES_PASSWORD: sogga_password
+    ports:
+      - '5434:5432'
+    volumes:
+      - postgres_live_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:alpine
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_main_data:
+  postgres_latest_data:
+  postgres_live_data:
+  redis_data:
