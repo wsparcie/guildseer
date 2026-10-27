@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
-import { User, Guild, UserGuild, Message, VoiceState } from 'generated/prisma';
+import { User, Guild, UserGuild, Message, VoiceState } from '@prisma/client';
 
 @Injectable()
 export class DatabaseService {
