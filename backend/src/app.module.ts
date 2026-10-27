@@ -4,6 +4,8 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { DiscordModule } from './modules/discord/discord.module';
 import { DatabaseModule } from './modules/database/database.module';
 import { ApiModule } from './modules/api/api.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { HealthController } from './health.controller';
 import databaseConfig from './config/database.config';
 import discordConfig from './config/discord.config';
 
@@ -17,6 +19,8 @@ import discordConfig from './config/discord.config';
     DatabaseModule,
     DiscordModule,
     ApiModule,
+    AuthModule,
   ],
+  controllers: [HealthController],
 })
 export class AppModule {}

@@ -1,43 +1,96 @@
-import { Controller, Get, Post, UseGuards, Req, Res } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
-import { AuthService } from './auth.service';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import {
+  Controller,
+  Get,
+  Logger,
+  Post,
+  Query,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiExcludeController } from '@nestjs/swagger';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import { AuthService, STATE_COOKIE, type SessionUser } from './auth.service';
+import { readCookie } from './cookies';
+import { SessionGuard } from './session.guard';
 
-@ApiTags('auth')
+@ApiExcludeController()
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  private readonly logger = new Logger(AuthController.name);
+
+  constructor(private auth: AuthService) {}
 
   @Get('discord')
-  @UseGuards(AuthGuard('discord'))
-  @ApiOperation({ summary: 'Initiate Discord OAuth login' })
-  async discordAuth() {
+  login(@Res() reply: FastifyReply) {
+    if (!this.auth.isConfigured()) {
+      return reply
+        .status(503)
+        .send({ message: 'Dashboard login is not configured' });
+    }
+    const state = this.auth.newState();
+    return reply
+      .status(302)
+      .header('Set-Cookie', this.auth.stateCookie(state))
+      .header('Location', this.auth.authorizeUrl(state))
+      .send();
   }
 
   @Get('discord/callback')
-  @UseGuards(AuthGuard('discord'))
-  @ApiOperation({ summary: 'Discord OAuth callback' })
-  async discordCallback(@Req() req: any, @Res() res: any) {
-    const loginResult = await this.authService.login(req.user);
+  async callback(
+    @Req() request: FastifyRequest,
+    @Res() reply: FastifyReply,
+    @Query('code') code?: string,
+    @Query('state') state?: string,
+  ) {
+    if (!this.auth.isConfigured()) {
+      return reply
+        .status(503)
+        .send({ message: 'Dashboard login is not configured' });
+    }
+    const redirect = (path: string, cookies: string[]) =>
+      reply
+        .status(302)
+        .header('Set-Cookie', cookies)
+        .header('Location', `${this.auth.publicUrl}${path}`)
+        .send();
+    const clearState = this.auth.clearStateCookie();
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-    res.redirect(
-      `${frontendUrl}/auth/callback?token=${loginResult.access_token}`,
-    );
+    const expected = readCookie(request.headers.cookie, STATE_COOKIE);
+    if (!code || !this.auth.stateMatches(expected, state)) {
+      return redirect('/login?error=state', [clearState]);
+    }
+
+    let user: SessionUser;
+    try {
+      user = await this.auth.fetchDiscordUser(code);
+    } catch (error) {
+      this.logger.warn(`Discord login failed: ${(error as Error).message}`);
+      return redirect('/login?error=failed', [clearState]);
+    }
+    if (!this.auth.isAllowed(user.id)) {
+      this.logger.warn(`Login refused for ${user.username} (${user.id})`);
+      return redirect('/login?error=forbidden', [clearState]);
+    }
+
+    this.logger.log(`Dashboard login: ${user.username} (${user.id})`);
+    return redirect('/', [
+      clearState,
+      this.auth.sessionCookie(this.auth.signSession(user)),
+    ]);
   }
 
-  @Get('profile')
-  @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Get user profile' })
-  async getProfile(@Req() req: any) {
-    return req.user;
+  @Get('me')
+  @UseGuards(SessionGuard)
+  me(@Req() request: FastifyRequest & { user: SessionUser }): SessionUser {
+    return request.user;
   }
 
   @Post('logout')
-  @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Logout user' })
-  async logout() {
-    return { message: 'Logged out successfully' };
+  logout(@Res() reply: FastifyReply) {
+    return reply
+      .status(204)
+      .header('Set-Cookie', this.auth.clearSessionCookie())
+      .send();
   }
 }
