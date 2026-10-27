@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
-import { User, Guild, VoiceState } from 'generated/prisma';
+import { User, Guild, VoiceState } from '@prisma/client';
 
 @Injectable()
 export class DiscordService {
