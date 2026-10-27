@@ -33,6 +33,19 @@ export class RedisService implements OnModuleDestroy {
     return this.redis.keys(pattern);
   }
 
+  /** Increments a counter; the first increment starts its expiry (a fixed window). */
+  async incr(key: string, windowSeconds: number): Promise<number> {
+    const count = await this.redis.incr(key);
+    if (count === 1) await this.redis.expire(key, windowSeconds);
+    return count;
+  }
+
+  async ping(): Promise<number> {
+    const start = Date.now();
+    await this.redis.ping();
+    return Date.now() - start;
+  }
+
   onModuleDestroy() {
     this.redis.disconnect();
   }
