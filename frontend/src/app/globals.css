@@ -1,165 +1,93 @@
-/* Tailwind v4: the v3 `@tailwind base/components/utilities` directives generate nothing in v4,
-   and there is no tailwind.config, so the shadcn/ui colours are mapped in @theme below. */
+/* SOGGA retro theme: NES.css (https://nostalgic-css.github.io/NES.css/), as the README's STYLE
+   section asks, on top of Tailwind v4.
+   nes-core is NES.css without the character icons (52 KB instead of 288 KB). It ships Bootstrap
+   Reboot, so it goes into the base layer: the rules below and every Tailwind utility win over it. */
 @import "tailwindcss";
-@import "tw-animate-css";
+@import "nes.css/css/nes-core.min.css" layer(base);
 
-@custom-variant dark (&:is(.dark *));
+@theme {
+  /* Set by next/font in layout.tsx */
+  --font-pixel: var(--font-press-start), ui-monospace, monospace;
+  --font-terminal: var(--font-vt323), ui-monospace, monospace;
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
-  }
-}
-
-@theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  /* NES.css palette */
+  --color-nes-bg: #212529;
+  --color-nes-line: #4a5059;
+  --color-nes-white: #ffffff;
+  --color-nes-muted: #adafbc;
+  --color-nes-primary: #209cee;
+  --color-nes-success: #92cc41;
+  --color-nes-warning: #f7d51d;
+  --color-nes-error: #e76e55;
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--color-nes-bg);
+    color: var(--color-nes-white);
+    font-family: var(--font-terminal);
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  h1,
+  h2,
+  h3,
+  button,
+  .nes-btn {
+    font-family: var(--font-pixel);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ::selection {
+    background-color: var(--color-nes-primary);
+    color: var(--color-nes-white);
   }
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  @apply bg-secondary;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-primary/50 rounded-md;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-primary/70;
-}
-
-/* Animations */
-@keyframes fade-in {
-  from {
-    opacity: 0;
+@layer components {
+  .nes-container.is-dark {
+    margin: 0;
   }
-  to {
-    opacity: 1;
+
+  /* NES.css pads containers by 2rem, too much on a phone. */
+  @media (max-width: 639px) {
+    .nes-container {
+      padding: 1.25rem 1rem;
+    }
   }
-}
 
-@keyframes slide-in-from-top {
-  from {
-    transform: translateY(-10px);
-    opacity: 0;
+  .nes-container.with-title > .title {
+    font-size: 0.7rem;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+
+  .nes-btn {
+    font-size: 0.7rem;
   }
-}
 
-@keyframes slide-in-from-bottom {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
+  /* NES.css draws progress bars for a light page (white track, dark pixel border). Layers beat
+     specificity, so these plain selectors also win over the .is-primary/.is-success variants. */
+  .nes-progress {
+    height: 1.5rem;
+    margin: 4px 0;
+    background-color: var(--color-nes-bg);
+    border-image-source: url('data:image/svg+xml;utf8,<svg version="1.1" width="5" height="5" xmlns="http://www.w3.org/2000/svg"><path d="M2 1 h1 v1 h-1 z M1 2 h1 v1 h-1 z M3 2 h1 v1 h-1 z M2 3 h1 v1 h-1 z" fill="rgb(255,255,255)" /></svg>');
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+
+  .nes-progress::-webkit-progress-bar {
+    background-color: var(--color-nes-bg);
   }
-}
 
-.animate-fade-in {
-  animation: fade-in 0.3s ease-out;
-}
+  .pixelated {
+    image-rendering: pixelated;
+  }
 
-.animate-slide-in-top {
-  animation: slide-in-from-top 0.3s ease-out;
-}
-
-.animate-slide-in-bottom {
-  animation: slide-in-from-bottom 0.3s ease-out;
-}
-
-/* Loading spinner */
-.spinner {
-  border: 3px solid rgba(0, 0, 0, 0.1);
-  border-left-color: hsl(var(--primary));
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+  .scrollbox {
+    overflow-y: auto;
+    scrollbar-color: var(--color-nes-white) var(--color-nes-bg);
+    scrollbar-width: thin;
   }
 }
