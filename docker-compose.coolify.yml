@@ -10,6 +10,13 @@
 # DISCORD_CLIENT_SECRET, ADMIN_DISCORD_IDS (comma-separated Discord user IDs) and
 # PUBLIC_URL (e.g. https://sogga.wsparcie.dev). Until all are set, login is off and the
 # API answers 401; the bot runs either way.
+#
+# Secrets are runtime-only in Coolify (not "Buildtime"), so they are missing when Coolify
+# runs `docker compose build`. That is why there are no `${VAR:?}` required checks here:
+# compose evaluates them for every command, including build. Missing values still fail at
+# start: a new Postgres volume will not initialise without POSTGRES_PASSWORD, the backend
+# cannot connect to an existing one with an empty password, and it exits with
+# "Discord token is not configured" without DISCORD_TOKEN.
 # Only DATABASE_URL is used by the code (Prisma); the three DATABASE_*_URL settings in
 # database.config.ts are not read anywhere yet, so one TimescaleDB database is enough.
 
@@ -20,10 +27,10 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://sogga_user:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/sogga_main
+      DATABASE_URL: postgresql://sogga_user:${POSTGRES_PASSWORD:-}@postgres:5432/sogga_main
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      DISCORD_TOKEN: ${DISCORD_TOKEN:?set DISCORD_TOKEN}
+      DISCORD_TOKEN: ${DISCORD_TOKEN:-}
       DISCORD_DEVELOPMENT_GUILD_ID: ${DISCORD_DEVELOPMENT_GUILD_ID:-}
       JWT_SECRET: ${JWT_SECRET:-}
       DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
@@ -61,7 +68,7 @@ services:
     environment:
       POSTGRES_DB: sogga_main
       POSTGRES_USER: sogga_user
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
       # timescaledb-tune sizes PostgreSQL for this much RAM instead of everything the host has.
       TS_TUNE_MEMORY: 1GB
       TS_TUNE_NUM_CPUS: 2
