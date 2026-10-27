@@ -1,21 +1,25 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Press_Start_2P, VT323 } from 'next/font/google'
 import './globals.css'
 import { QueryProvider } from '@/components/QueryProvider'
 
-const inter = Inter({ subsets: ['latin'] })
+// Pixel font for headings and buttons, terminal font for data. next/font downloads them at
+// build time and serves them from this site, so browsers never contact Google.
+const pixel = Press_Start_2P({
+  weight: '400',
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-press-start',
+})
+const terminal = VT323({
+  weight: '400',
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-vt323',
+})
 
 export const metadata: Metadata = {
-  title: 'SOGGA Bot - Discord Analytics',
-  description:
-    'Centralized Discord analytics platform for tracking user behavior, guild activity, and real-time monitoring',
-  keywords: ['discord', 'analytics', 'bot', 'monitoring', 'dashboard'],
-  authors: [{ name: 'SOGGA Bot' }],
-  openGraph: {
-    title: 'SOGGA Bot - Discord Analytics',
-    description: 'Centralized Discord analytics platform',
-    type: 'website',
-  },
+  title: 'SOGGA',
+  description: 'Discord guild and user activity tracker',
+  robots: { index: false, follow: false },
 }
 
 export default function RootLayout({
@@ -24,8 +28,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+    <html lang="en" className={`${pixel.variable} ${terminal.variable}`}>
+      <body>
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
