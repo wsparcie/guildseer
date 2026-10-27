@@ -1,11 +1,15 @@
 # Production stack for Coolify (CT 210 coolify-server). docker-compose.yml stays for local development.
 #
-# Only the bot runs for now: no ports and no domain, because the REST API has no
-# authentication yet (AuthModule is disabled in app.module.ts) and the bot itself only
-# needs outbound connections to Discord. The databases are reachable from this stack only.
+# Only the dashboard (frontend) publishes a port. It proxies /api and /auth to the backend
+# over the stack network, so the backend, the databases and Redis have no published ports.
+# The API needs a dashboard session (Discord login, ADMIN_DISCORD_IDS only).
 #
 # Set in Coolify (Environment Variables): DISCORD_TOKEN, POSTGRES_PASSWORD and optionally
 # DISCORD_DEVELOPMENT_GUILD_ID (comma-separated guild IDs for instant slash commands).
+# Dashboard login: JWT_SECRET (32+ random characters), DISCORD_CLIENT_ID,
+# DISCORD_CLIENT_SECRET, ADMIN_DISCORD_IDS (comma-separated Discord user IDs) and
+# PUBLIC_URL (e.g. https://sogga.wsparcie.dev). Until all are set, login is off and the
+# API answers 401; the bot runs either way.
 # Only DATABASE_URL is used by the code (Prisma); the three DATABASE_*_URL settings in
 # database.config.ts are not read anywhere yet, so one TimescaleDB database is enough.
 
@@ -21,6 +25,11 @@ services:
       REDIS_PORT: 6379
       DISCORD_TOKEN: ${DISCORD_TOKEN:?set DISCORD_TOKEN}
       DISCORD_DEVELOPMENT_GUILD_ID: ${DISCORD_DEVELOPMENT_GUILD_ID:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      ADMIN_DISCORD_IDS: ${ADMIN_DISCORD_IDS:-}
+      PUBLIC_URL: ${PUBLIC_URL:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -30,6 +39,21 @@ services:
       resources:
         limits:
           memory: 1G
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    # Reached through NPM (sogga.wsparcie.dev), which terminates TLS.
+    ports:
+      - '3000:3000'
+    depends_on:
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
   postgres:
     image: timescale/timescaledb:2.30.2-pg17@sha256:b346edcdb51a1fd6020e3965e0bd1c9f3406fa6d5fbce1e28f4852587ef934e2

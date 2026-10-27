@@ -105,7 +105,7 @@ docker-compose.override.yml
 # Build outputs
 dist/
 build/
-lib/
+/lib/
 
 
 # ============ DOCKER .gitignore ============
@@ -124,6 +124,7 @@ docker-compose.*.yml
 # Docker build context
 .dockerignore
 !backend/.dockerignore
+!frontend/.dockerignore
 
 # Container logs
 docker-logs/
