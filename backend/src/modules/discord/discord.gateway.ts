@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Context, On, Once } from 'necord';
 import {
   Client,
+  Collection,
   Guild,
   GuildMember,
   Message,
@@ -44,12 +45,7 @@ export class DiscordGateway {
   public async onGuildJoin(@Context() [guild]: [Guild]): Promise<void> {
     this.logger.log(`Joined guild: ${guild.name} (${guild.memberCount} members)`);
     await this.discordService.syncGuild(guild);
-
-    // Instead of fetching all members immediately, queue them for gradual processing
-    this.logger.log(`Queueing ${guild.memberCount} members for gradual sync`);
-    
-    // We'll sync members as they become active through events instead of bulk fetch
-    // This avoids hitting the member fetch rate limits
+    await this.syncAllMembers(guild);
   }
 
   @On('guildMemberAdd')
@@ -89,12 +85,9 @@ export class DiscordGateway {
   ): Promise<void> {
     if (!newPresence?.user) return;
 
-    const userWithPresence = {
-      ...newPresence.user,
-      presence: newPresence,
-    };
-
-    await this.discordService.syncUser(userWithPresence);
+    await this.discordService.syncUser(
+      this.withPresence(newPresence.user, newPresence),
+    );
   }
 
   @Cron(CronExpression.EVERY_MINUTE)
@@ -194,19 +187,56 @@ export class DiscordGateway {
 
     for (const guild of client.guilds.cache.values()) {
       await this.discordService.syncGuild(guild);
-
-      // Instead of fetching all members immediately, queue them for gradual processing
-      this.logger.log(
-        `Queueing ${guild.memberCount} members from ${guild.name} for gradual sync`,
-      );
-      
-      // Queue all member IDs for processing (we know their IDs from guild.memberCount)
-      // In practice, we'll sync them as they become active through events
-      // or process them gradually through the cron job
+      await this.syncAllMembers(guild);
     }
 
+    this.logger.log('Initial sync completed');
+  }
+
+  /**
+   * Fetches every member of a guild (one gateway request, which Discord answers in
+   * chunks; needs the GuildMembers and GuildPresences intents) and stores each one.
+   */
+  private async syncAllMembers(guild: Guild): Promise<void> {
+    let members: Collection<string, GuildMember>;
+    try {
+      members = await guild.members.fetch({ withPresences: true });
+    } catch (error) {
+      this.logger.error(`Failed to fetch members of ${guild.name}:`, error);
+      return;
+    }
+
+    let synced = 0;
+    for (const member of members.values()) {
+      try {
+        await this.discordService.syncUser(
+          this.withPresence(member.user, member.presence),
+        );
+        await this.discordService.syncUserGuild(member, guild.id);
+        synced++;
+      } catch (error) {
+        this.logger.error(
+          `Failed to sync member ${member.id} of ${guild.name}:`,
+          error,
+        );
+      }
+    }
     this.logger.log(
-      'Initial sync completed - members will be synced gradually',
+      `Synced ${synced}/${members.size} members of ${guild.name}`,
     );
+  }
+
+  /**
+   * The user fields DiscordService.syncUser reads, plus the presence. Spreading a
+   * discord.js User would drop `tag`, because it is a getter on the class prototype.
+   */
+  private withPresence(user: User, presence: unknown) {
+    return {
+      id: user.id,
+      tag: user.tag,
+      username: user.username,
+      avatar: user.avatar,
+      presence,
+    };
   }
 }
