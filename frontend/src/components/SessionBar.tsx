@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { PixelAvatar } from '@/components/retro'
 import { api } from '@/lib/api'
 
 export function SessionBar() {
@@ -11,10 +12,22 @@ export function SessionBar() {
     window.location.assign('/login')
   }
 
+  const avatar = me?.avatar
+    ? { url: `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png` }
+    : null
+
   return (
-    <div className="flex items-center justify-end gap-3 border-b px-6 py-2 text-sm">
-      {me && <span className="text-gray-600">{me.username}</span>}
-      <button onClick={logout} className="rounded-md border px-3 py-1 hover:bg-gray-50">
+    <div className="flex items-center gap-4">
+      {me && (
+        <>
+          <PixelAvatar user={{ username: me.username, avatar }} size={40} />
+          <span className="flex flex-col leading-tight">
+            <span className="font-pixel text-[0.6rem] text-nes-warning">PLAYER 1</span>
+            <span>{me.username}</span>
+          </span>
+        </>
+      )}
+      <button type="button" onClick={logout} className="nes-btn is-error">
         Log out
       </button>
     </div>
