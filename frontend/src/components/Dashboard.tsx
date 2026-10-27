@@ -191,7 +191,7 @@ function StatusIndicator({ status }: { status: string }) {
   return (
     <div
       className={`w-3 h-3 rounded-full ${
-        statusColors[status] || statusColors.offline
+        statusColors[status as keyof typeof statusColors] || statusColors.offline
       }`}
     />
   )

@@ -47,7 +47,7 @@ export function LiveData() {
           Active Users ({liveUsers?.length || 0})
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {liveUsers?.slice(0, 12).map((user) => (
+          {liveUsers?.slice(0, 12).map((user: any) => (
             <div key={user.id} className="bg-gray-50 rounded-lg p-3">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -89,7 +89,7 @@ export function LiveData() {
             onChange={(e) => setSelectedGuild(e.target.value || null)}
           >
             <option value="">Select a guild...</option>
-            {guilds?.map((guild) => (
+            {guilds?.map((guild: any) => (
               <option key={guild.id} value={guild.id}>
                 {guild.name?.value}
               </option>
@@ -136,7 +136,7 @@ function LiveGuildPanel({ guild }: { guild: any }) {
         <div>
           <h4 className="font-medium mb-3">Active in Voice Channels</h4>
           <div className="space-y-2">
-            {guild.activeUsers.map((voiceState, index) => (
+            {guild.activeUsers.map((voiceState: any, index: number) => (
               <div key={index} className="bg-green-50 rounded-lg p-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
@@ -180,7 +180,7 @@ function LiveGuildPanel({ guild }: { guild: any }) {
         <div>
           <h4 className="font-medium mb-3">Recent Messages (Last 5 minutes)</h4>
           <div className="space-y-2 max-h-64 overflow-y-auto">
-            {guild.recentMessages.slice(0, 20).map((message) => (
+            {guild.recentMessages.slice(0, 20).map((message: any) => (
               <div key={message.id} className="bg-gray-50 rounded p-3">
                 <div className="flex items-start space-x-3">
                   <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center">
@@ -227,7 +227,7 @@ function StatusIndicator({ status }: { status: string }) {
   return (
     <div
       className={`w-3 h-3 rounded-full ${
-        statusColors[status] || statusColors.offline
+        statusColors[status as keyof typeof statusColors] || statusColors.offline
       }`}
     />
   )
