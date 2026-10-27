@@ -119,9 +119,11 @@ redis-data/
 # Docker compose overrides
 docker-compose.override.yml
 docker-compose.*.yml
+!docker-compose.coolify.yml
 
 # Docker build context
 .dockerignore
+!backend/.dockerignore
 
 # Container logs
 docker-logs/
