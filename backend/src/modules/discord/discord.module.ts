@@ -3,7 +3,9 @@ import { NecordModule } from 'necord';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DiscordService } from './discord.service';
 import { DiscordGateway } from './discord.gateway';
+import { DiscordCommands } from './discord.commands';
 import { DatabaseModule } from '../database/database.module';
+import { developmentGuilds } from '../../config/discord.config';
 
 @Module({
   imports: [
@@ -25,17 +27,16 @@ import { DatabaseModule } from '../database/database.module';
             'GuildPresences',
             'MessageContent',
           ],
-          development:
-            configService
-              .get<string>('DISCORD_DEVELOPMENT_GUILD_ID')
-              ?.split(',') ?? [],
+          development: developmentGuilds(
+            configService.get<string>('DISCORD_DEVELOPMENT_GUILD_ID'),
+          ),
         };
       },
       inject: [ConfigService],
     }),
     DatabaseModule,
   ],
-  providers: [DiscordService, DiscordGateway],
+  providers: [DiscordService, DiscordGateway, DiscordCommands],
   exports: [DiscordService],
 })
 export class DiscordModule {}

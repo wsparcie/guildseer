@@ -5,3 +5,11 @@ export default registerAs('discord', () => ({
   clientId: process.env.DISCORD_CLIENT_ID,
   clientSecret: process.env.DISCORD_CLIENT_SECRET,
 }));
+
+export function developmentGuilds(value?: string): string[] | false {
+  const ids = (value ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+  return ids.length ? ids : false;
+}
