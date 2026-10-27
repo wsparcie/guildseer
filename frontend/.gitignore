@@ -51,7 +51,8 @@ Thumbs.db
 
 # Build outputs
 dist/
-lib/
+# Root build output only; src/lib holds the API client and helpers.
+/lib/
 
 # Cache directories
 .cache/

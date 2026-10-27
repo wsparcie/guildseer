@@ -79,7 +79,7 @@ export function GuildStats({ guilds }: { guilds: any[] }) {
 
 function GuildDetailsPanel({ guild, users }: { guild: any; users: any[] }) {
   const channelData =
-    guild.stats?.channelStats?.slice(0, 10).map((channel) => ({
+    guild.stats?.channelStats?.slice(0, 10).map((channel: any) => ({
       name: `Channel ${channel.channelId.slice(-4)}`,
       messages: channel.messageCount,
     })) || []
@@ -162,7 +162,7 @@ function GuildDetailsPanel({ guild, users }: { guild: any; users: any[] }) {
             Text Channels ({guild.textChannels?.length || 0})
           </h4>
           <div className="bg-gray-50 rounded p-3 max-h-32 overflow-y-auto">
-            {guild.textChannels?.map((channel, index) => (
+            {guild.textChannels?.map((channel: any, index: number) => (
               <div key={index} className="text-sm py-1">
                 #{channel.name}
               </div>
@@ -175,7 +175,7 @@ function GuildDetailsPanel({ guild, users }: { guild: any; users: any[] }) {
             Voice Channels ({guild.voiceChannels?.length || 0})
           </h4>
           <div className="bg-gray-50 rounded p-3 max-h-32 overflow-y-auto">
-            {guild.voiceChannels?.map((channel, index) => (
+            {guild.voiceChannels?.map((channel: any, index: number) => (
               <div key={index} className="text-sm py-1 flex items-center">
                 🔊 {channel.name}
               </div>

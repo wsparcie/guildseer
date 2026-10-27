@@ -1,73 +1,132 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
+
+const SECRET = 'x'.repeat(40);
+
+export function fakeConfig(overrides: Record<string, string> = {}) {
+  const values: Record<string, string> = {
+    JWT_SECRET: SECRET,
+    'discord.clientId': 'client-id',
+    'discord.clientSecret': 'client-secret',
+    PUBLIC_URL: 'https://sogga.example/',
+    ADMIN_DISCORD_IDS: '111, 222',
+    ...overrides,
+  };
+  return { get: (key: string) => values[key] } as any;
+}
 
 describe('AuthService', () => {
   let service: AuthService;
-  let jwt: { sign: jest.Mock };
-  let db: { upsertUser: jest.Mock; prisma: any };
+  const user = { id: '111', username: 'kamil', avatar: null };
 
   beforeEach(() => {
-    jwt = { sign: jest.fn().mockReturnValue('signed-token') };
-    db = {
-      upsertUser: jest.fn().mockImplementation(async (u) => u),
-      prisma: { user: { findUnique: jest.fn() } },
-    };
-    service = new AuthService(jwt as any, db as any);
+    service = new AuthService(fakeConfig(), new JwtService({}));
   });
 
-  it('validateDiscordUser upserts a user built from the profile', async () => {
-    const user = await service.validateDiscordUser({
-      id: '1',
-      username: 'bob',
-      discriminator: '0001',
-      avatar: 'abc',
-    });
-    expect(user.tag).toBe('bob#0001');
-    expect(user.avatar.url).toBe(
-      'https://cdn.discordapp.com/avatars/1/abc.png',
+  afterEach(() => jest.restoreAllMocks());
+
+  it('is configured only with every setting and a long enough secret', () => {
+    expect(service.isConfigured()).toBe(true);
+    for (const missing of [
+      { JWT_SECRET: 'short' },
+      { 'discord.clientSecret': '' },
+      { PUBLIC_URL: '' },
+      { ADMIN_DISCORD_IDS: ' , ' },
+    ]) {
+      expect(
+        new AuthService(fakeConfig(missing), new JwtService({})).isConfigured(),
+      ).toBe(false);
+    }
+  });
+
+  it('allows only the listed Discord IDs', () => {
+    expect(service.isAllowed('222')).toBe(true);
+    expect(service.isAllowed('333')).toBe(false);
+  });
+
+  it('builds the authorize URL with the callback, identify scope and state', () => {
+    const url = new URL(service.authorizeUrl('st4te'));
+    expect(url.origin + url.pathname).toBe(
+      'https://discord.com/oauth2/authorize',
     );
-    expect(user.status.value).toBe('offline');
+    expect(url.searchParams.get('redirect_uri')).toBe(
+      'https://sogga.example/auth/discord/callback',
+    );
+    expect(url.searchParams.get('scope')).toBe('identify');
+    expect(url.searchParams.get('state')).toBe('st4te');
   });
 
-  it('validateDiscordUser stores null avatar when profile has none', async () => {
-    const user = await service.validateDiscordUser({
-      id: '1',
-      username: 'bob',
-      discriminator: '0',
-    });
-    expect(user.avatar).toBeNull();
+  it('compares states exactly', () => {
+    const state = service.newState();
+    expect(service.stateMatches(state, state)).toBe(true);
+    expect(service.stateMatches(state, state + 'x')).toBe(false);
+    expect(service.stateMatches(undefined, state)).toBe(false);
   });
 
-  it('login signs a JWT and returns public user fields', async () => {
-    const result = await service.login({
-      id: '1',
-      username: 'bob',
-      tag: 'bob#1',
-      avatar: null,
-      secret: 'x',
+  it('round-trips a session and rejects tampered or foreign tokens', () => {
+    const token = service.signSession(user);
+    expect(service.verifySession(token)).toEqual(user);
+    expect(service.verifySession(token.slice(0, -2) + 'xx')).toBeNull();
+    const foreign = new JwtService({}).sign(
+      { sub: '111' },
+      { secret: 'y'.repeat(40) },
+    );
+    expect(service.verifySession(foreign)).toBeNull();
+    expect(service.verifySession(undefined)).toBeNull();
+  });
+
+  it('drops a session once the user is removed from the list', () => {
+    const token = service.signSession(user);
+    const later = new AuthService(
+      fakeConfig({ ADMIN_DISCORD_IDS: '222' }),
+      new JwtService({}),
+    );
+    expect(later.verifySession(token)).toBeNull();
+  });
+
+  it('marks cookies HttpOnly, SameSite=Lax and Secure over https', () => {
+    const cookie = service.sessionCookie('t');
+    expect(cookie).toContain('sogga_session=t');
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).toContain('SameSite=Lax');
+    expect(cookie).toContain('Secure');
+    expect(service.clearSessionCookie()).toContain('Max-Age=0');
+  });
+
+  it('exchanges the code and returns the Discord user', async () => {
+    const fetchMock = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ access_token: 'at' }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ id: '111', username: 'kamil', avatar: 'a1' }),
+          { status: 200 },
+        ),
+      );
+
+    await expect(service.fetchDiscordUser('code1')).resolves.toEqual({
+      id: '111',
+      username: 'kamil',
+      avatar: 'a1',
     });
-    expect(jwt.sign).toHaveBeenCalledWith({
-      sub: '1',
-      username: 'bob',
-      tag: 'bob#1',
-    });
-    expect(result).toEqual({
-      access_token: 'signed-token',
-      user: { id: '1', username: 'bob', tag: 'bob#1', avatar: null },
+    const body = fetchMock.mock.calls[0][1]?.body as URLSearchParams;
+    expect(body.get('code')).toBe('code1');
+    expect(body.get('redirect_uri')).toBe(
+      'https://sogga.example/auth/discord/callback',
+    );
+    expect(fetchMock.mock.calls[1][1]?.headers).toEqual({
+      Authorization: 'Bearer at',
     });
   });
 
-  it('validateJwtPayload returns the user when found', async () => {
-    db.prisma.user.findUnique.mockResolvedValue({ id: '1' });
-    await expect(service.validateJwtPayload({ sub: '1' })).resolves.toEqual({
-      id: '1',
-    });
-  });
-
-  it('validateJwtPayload throws Unauthorized when user is missing', async () => {
-    db.prisma.user.findUnique.mockResolvedValue(null);
-    await expect(service.validateJwtPayload({ sub: '9' })).rejects.toThrow(
-      UnauthorizedException,
+  it('fails when Discord rejects the code', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response('{}', { status: 400 }));
+    await expect(service.fetchDiscordUser('bad')).rejects.toThrow(
+      'token exchange failed: HTTP 400',
     );
   });
 });

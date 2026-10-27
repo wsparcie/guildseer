@@ -81,12 +81,12 @@ export function UserStats({ users }: { users: any[] }) {
 function UserDetailsPanel({ user, activity }: { user: any; activity: any }) {
   const activityData =
     activity?.messages
-      ?.map((msg) => ({
+      ?.map((msg: any) => ({
         date: new Date(msg.timestamp).toLocaleDateString(),
         messages: 1,
       }))
-      .reduce((acc, item) => {
-        const existing = acc.find((a) => a.date === item.date)
+      .reduce((acc: any[], item: any) => {
+        const existing = acc.find((a: any) => a.date === item.date)
         if (existing) {
           existing.messages += item.messages
         } else {
@@ -139,7 +139,7 @@ function UserDetailsPanel({ user, activity }: { user: any; activity: any }) {
       <div>
         <h4 className="font-medium mb-2">User Guilds</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {user.userGuilds?.map((userGuild) => (
+          {user.userGuilds?.map((userGuild: any) => (
             <div key={userGuild.id} className="bg-gray-50 rounded p-3">
               <h5 className="font-medium">{userGuild.guild.name?.value}</h5>
               <p className="text-sm text-gray-600">
@@ -167,7 +167,7 @@ function StatusIndicator({ status }: { status: string }) {
   return (
     <div
       className={`w-3 h-3 rounded-full ${
-        statusColors[status] || statusColors.offline
+        statusColors[status as keyof typeof statusColors] || statusColors.offline
       }`}
     />
   )
