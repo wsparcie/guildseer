@@ -19,6 +19,8 @@ import {
 import { api } from '@/lib/api'
 import { REFRESH_MS, useGuilds } from '@/lib/queries'
 import { cn } from '@/lib/utils'
+import { AiSummary } from '@/components/AiSummary'
+import { RhythmCharts, VoicePanel } from '@/components/RhythmCharts'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -134,6 +136,8 @@ function GuildDetail({
           )}
         </Panel>
 
+        <VoicePanel guildId={g.id} />
+
         <Panel title="Channels">
           <div className="grid gap-6 sm:grid-cols-2">
             <ChannelList title="Text" prefix="#" channels={textChannels} />
@@ -141,6 +145,12 @@ function GuildDetail({
           </div>
         </Panel>
       </div>
+
+      <Panel title="Activity rhythm, last 14 days">
+        <RhythmCharts guildId={g.id} />
+      </Panel>
+
+      <AiSummary guildId={g.id} />
 
       <Panel title={`Members (${members.length})`}>
         {/* p-1: NES.css draws the table border outside the box, which would trigger the scrollbar. */}

@@ -1,72 +1,109 @@
 import { MessageFlags } from 'discord.js';
 import { developmentGuilds } from '../../config/discord.config';
 import { DiscordCommands } from './discord.commands';
+import { bar, sparkline, trend } from './widgets';
+import { splitMessage, uptime } from './messages';
 
 describe('DiscordCommands', () => {
   let commands: DiscordCommands;
-  let prisma: any;
+  let activity: any;
+  let profiles: any;
+  let redis: any;
   let interaction: any;
 
   beforeEach(() => {
-    prisma = {
-      userGuild: { count: jest.fn().mockResolvedValue(14) },
-      message: {
-        count: jest.fn().mockResolvedValue(0),
-        groupBy: jest.fn().mockResolvedValue([]),
-        findFirst: jest.fn().mockResolvedValue(null),
-      },
-      voiceState: {
-        count: jest.fn().mockResolvedValue(0),
-        findFirst: jest.fn().mockResolvedValue(null),
-      },
-      user: { findUnique: jest.fn().mockResolvedValue(null) },
+    activity = {
+      databaseLatency: jest.fn().mockResolvedValue(3),
+      overview: jest.fn().mockResolvedValue({
+        days: 7,
+        members: 14,
+        messages: 120,
+        messagesPreviousPeriod: 100,
+        activeMembers: 6,
+        voiceJoins: 9,
+        voiceMembers: 4,
+      }),
+      daily: jest.fn().mockResolvedValue([
+        { day: '2026-10-26', count: 0 },
+        { day: '2026-10-27', count: 7 },
+      ]),
+      rhythm: jest
+        .fn()
+        .mockResolvedValue({
+          days: 7,
+          byHour: new Array(24).fill(1),
+          byWeekday: new Array(7).fill(0),
+        }),
+      topChannels: jest
+        .fn()
+        .mockResolvedValue([{ channelId: 'c1', name: 'general', count: 80 }]),
+      voiceChannels: jest.fn().mockResolvedValue([]),
+      topMembers: jest
+        .fn()
+        .mockResolvedValue([{ userId: 'u1', username: 'bob', messages: 50 }]),
+      member: jest.fn().mockResolvedValue(null),
     };
+    profiles = { get: jest.fn().mockResolvedValue({ language: 'en' }) };
+    redis = { ping: jest.fn().mockResolvedValue(1) };
     interaction = {
       guildId: 'g1',
-      guild: { name: 'The Aslume' },
+      guild: { name: 'The Aslume', iconURL: () => null },
       client: { ws: { ping: 42 } },
+      createdTimestamp: Date.now(),
       reply: jest.fn().mockResolvedValue(undefined),
     };
-    commands = new DiscordCommands(prisma);
+    commands = new DiscordCommands(activity, profiles, redis);
   });
 
   const reply = () => interaction.reply.mock.calls[0][0];
 
-  it('/ping replies privately with the gateway latency', async () => {
+  it('/ping reports gateway, database and Redis latency privately', async () => {
     await commands.onPing([interaction]);
-    expect(reply()).toEqual({
-      content: 'Pong! Gateway latency: 42 ms',
-      flags: MessageFlags.Ephemeral,
-    });
+    expect(reply().flags).toBe(MessageFlags.Ephemeral);
+    expect(reply().content).toContain('Gateway: 42 ms');
+    expect(reply().content).toContain('database: 3 ms');
+    expect(reply().content).toContain('Redis: 1 ms');
   });
 
-  it('/stats lists counts and the most active channels', async () => {
-    prisma.message.count
-      .mockResolvedValueOnce(3) // last 24 h
-      .mockResolvedValueOnce(10); // last 7 days
-    prisma.voiceState.count.mockResolvedValue(2);
-    prisma.message.groupBy.mockResolvedValue([
-      { channelId: 'c1', _count: { _all: 7 } },
-      { channelId: 'c2', _count: { _all: 3 } },
-    ]);
+  it('/help lists the commands in the server language', async () => {
+    await commands.onHelp([interaction]);
+    const embed = reply().embeds[0].toJSON();
+    expect(embed.title).toBe('Sogga: commands');
+    expect(embed.description).toContain('/ask question');
+    profiles.get.mockResolvedValue({ language: 'pl' });
+    interaction.reply.mockClear();
+    await commands.onHelp([interaction]);
+    expect(reply().embeds[0].toJSON().title).toBe('Sogga: komendy');
+  });
 
-    await commands.onStats([interaction]);
-
-    expect(prisma.message.groupBy).toHaveBeenCalledWith(
-      expect.objectContaining({ by: ['channelId'], take: 5 }),
-    );
+  it('/stats builds the widget and is private unless asked to post', async () => {
+    await commands.onStats([interaction], { days: 7 });
+    const embed = reply().embeds[0].toJSON();
     expect(reply().flags).toBe(MessageFlags.Ephemeral);
-    expect(reply().content).toContain('Members tracked: 14');
-    expect(reply().content).toContain('Messages: 10 (last 24 h: 3)');
-    expect(reply().content).toContain('Voice channel joins: 2');
-    expect(reply().content).toContain('1. <#c1>: 7\n2. <#c2>: 3');
+    expect(embed.fields.find((f: any) => f.name === 'Messages').value).toBe(
+      '**120** (+20%)',
+    );
+    expect(
+      embed.fields.find((f: any) => f.name === 'Text channels').value,
+    ).toContain('#general');
+
+    interaction.reply.mockClear();
+    await commands.onStats([interaction], { public: true });
+    expect(reply().flags).toBeUndefined();
   });
 
   it('/stats outside a server does not query the database', async () => {
     interaction.guildId = null;
-    await commands.onStats([interaction]);
-    expect(prisma.message.count).not.toHaveBeenCalled();
-    expect(reply().content).toBe('Use this command on a server.');
+    await commands.onStats([interaction], {});
+    expect(activity.overview).not.toHaveBeenCalled();
+    expect(reply().content).toBe('Użyj tej komendy na serwerze.');
+  });
+
+  it('/top does not ping the listed members', async () => {
+    await commands.onTop([interaction], { days: 30 });
+    expect(activity.topMembers).toHaveBeenCalledWith('g1', 30, 10);
+    expect(reply().allowedMentions).toEqual({ parse: [] });
+    expect(reply().embeds[0].toJSON().description).toContain('<@u1>');
   });
 
   it('/activity says so when the member is unknown', async () => {
@@ -75,38 +112,32 @@ describe('DiscordCommands', () => {
     });
     expect(reply().content).toBe('No data about ghost yet.');
   });
+});
 
-  it('/activity shows status, messages and the last voice channel', async () => {
-    prisma.user.findUnique.mockResolvedValue({
-      id: 'u1',
-      status: { value: 'idle' },
-    });
-    prisma.message.count.mockResolvedValue(5);
-    prisma.message.findFirst.mockResolvedValue({
-      timestamp: new Date(1_700_000_000_000),
-      channelId: 'c1',
-    });
-    prisma.voiceState.findFirst.mockResolvedValue({
-      timestamp: new Date(1_700_000_100_000),
-      channelName: 'General',
-    });
+describe('widgets', () => {
+  it('draws sparklines and bars scaled to the largest value', () => {
+    expect(sparkline([0, 4, 8])).toBe('▁▅█');
+    expect(sparkline([0, 0])).toBe('▁▁');
+    expect(bar(5, 10, 4)).toBe('██░░');
+    expect(bar(0, 0, 3)).toBe('░░░');
+  });
 
-    await commands.onActivity([interaction], {
-      member: { id: 'u1', username: 'bob' } as any,
-    });
+  it('shows the change against the previous period', () => {
+    expect(trend(120, 100)).toBe('+20%');
+    expect(trend(50, 100)).toBe('−50%');
+    expect(trend(0, 0)).toBe('±0%');
+  });
 
-    expect(prisma.message.count).toHaveBeenCalledWith({
-      where: expect.objectContaining({ guildId: 'g1', userId: 'u1' }),
-    });
-    expect(reply().content).toBe(
-      [
-        '**bob**: last 7 days',
-        'Status: idle',
-        'Messages: 5',
-        'Last message: <t:1700000000:R> in <#c1>',
-        'Last voice channel: General <t:1700000100:R>',
-      ].join('\n'),
-    );
+  it('splits long answers under the Discord limit, at line breaks', () => {
+    const parts = splitMessage(`${'a'.repeat(1500)}\n${'b'.repeat(1500)}`);
+    expect(parts).toEqual(['a'.repeat(1500), 'b'.repeat(1500)]);
+    expect(splitMessage('short')).toEqual(['short']);
+  });
+
+  it('formats uptime', () => {
+    expect(uptime(90)).toBe('1 min');
+    expect(uptime(3 * 3600 + 120)).toBe('3 h 2 min');
+    expect(uptime(2 * 86400 + 3600)).toBe('2 d 1 h');
   });
 });
 

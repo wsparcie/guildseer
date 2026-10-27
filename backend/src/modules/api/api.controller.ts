@@ -1,13 +1,86 @@
-import { Controller, Get, Query, Param, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpException,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ApiService } from './api.service';
 import { SessionGuard } from '../auth/session.guard';
+import type { SessionUser } from '../auth/auth.service';
+import { ActivityService } from '../analytics/activity.service';
+import { AiRateLimitError, AiService } from '../ai/ai.service';
 
 @ApiTags('api')
 @Controller('api')
 @UseGuards(SessionGuard)
 export class ApiController {
-  constructor(private apiService: ApiService) {}
+  constructor(
+    private apiService: ApiService,
+    private activity: ActivityService,
+    private ai: AiService,
+  ) {}
+
+  @Get('ai/status')
+  @ApiOperation({ summary: 'Whether the AI is configured' })
+  aiStatus() {
+    return { enabled: this.ai.enabled, model: this.ai.model };
+  }
+
+  @Get('guilds/:guildId/activity')
+  @ApiOperation({ summary: 'Activity rhythm, days, text and voice channels' })
+  async getGuildActivity(
+    @Param('guildId') guildId: string,
+    @Query('userId') userId?: string,
+  ) {
+    const [daily, rhythm, channels, voice] = await Promise.all([
+      this.activity.daily(guildId, 14, userId),
+      this.activity.rhythm(guildId, 14, userId),
+      this.activity.topChannels(guildId, 14, 8, userId),
+      this.activity.voiceChannels(guildId, 7, 8, userId),
+    ]);
+    return { daily, rhythm, channels, voice };
+  }
+
+  @Post('guilds/:guildId/summary')
+  @ApiOperation({ summary: 'AI summary of a guild, or of one member in it' })
+  async getSummary(
+    @Param('guildId') guildId: string,
+    @Body() body: { userId?: string } = {},
+    @Req() request: { user: SessionUser },
+  ) {
+    if (!this.ai.enabled) {
+      throw new HttpException(
+        'AI is not configured',
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    }
+    const guild = await this.apiService.getGuild(guildId);
+    try {
+      const text = await this.ai.summarize({
+        guildId,
+        guildName: (guild?.name as { value?: string } | null)?.value ?? guildId,
+        userId: typeof body?.userId === 'string' ? body.userId : undefined,
+        requesterId: request.user.id,
+      });
+      return { text };
+    } catch (error) {
+      throw new HttpException(
+        error instanceof AiRateLimitError
+          ? 'Too many AI requests'
+          : 'The AI request failed',
+        error instanceof AiRateLimitError
+          ? HttpStatus.TOO_MANY_REQUESTS
+          : HttpStatus.BAD_GATEWAY,
+      );
+    }
+  }
 
   @Get('users')
   @ApiOperation({ summary: 'Get all users with stats' })

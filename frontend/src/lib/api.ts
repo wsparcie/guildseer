@@ -20,6 +20,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 const id = (value: string) => encodeURIComponent(value)
 
+export interface GuildActivity {
+  daily: { day: string; count: number }[]
+  rhythm: { days: number; byHour: number[]; byWeekday: number[] }
+  channels: { channelId: string; name: string; count: number }[]
+  voice: { channelId: string; name: string | null; joins: number; members: number }[]
+}
+
 export const api = {
   getMe: () => request<SessionUser>('/auth/me'),
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
@@ -33,6 +40,19 @@ export const api = {
   getGuild: (guildId: string) => request<any>(`/api/guilds/${id(guildId)}`),
   getGuildUsers: (guildId: string) =>
     request<any>(`/api/guilds/${id(guildId)}/users`),
+
+  getGuildActivity: (guildId: string, userId?: string) =>
+    request<GuildActivity>(
+      `/api/guilds/${id(guildId)}/activity${userId ? `?userId=${id(userId)}` : ''}`,
+    ),
+
+  getAiStatus: () => request<{ enabled: boolean; model: string }>('/api/ai/status'),
+  summarize: (guildId: string, userId?: string) =>
+    request<{ text: string }>(`/api/guilds/${id(guildId)}/summary`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(userId ? { userId } : {}),
+    }),
 
   getLiveUsers: () => request<any>('/api/live/users'),
   getLiveGuild: (guildId: string) =>

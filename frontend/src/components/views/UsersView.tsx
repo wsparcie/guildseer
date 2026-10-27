@@ -21,6 +21,7 @@ import {
 } from '@/components/retro'
 import { api } from '@/lib/api'
 import { REFRESH_MS, useUsers } from '@/lib/queries'
+import { AiSummary } from '@/components/AiSummary'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -174,6 +175,12 @@ function UserDetail({ userId }: { userId: string }) {
             </ul>
           )}
         </Panel>
+
+        {memberships[0] && (
+          <div className="xl:col-span-2">
+            <AiSummary guildId={memberships[0].guildId} userId={userId} guildLabel={guildName(memberships[0].guild ?? memberships[0])} />
+          </div>
+        )}
 
         <Panel title="Recent changes">
           {logs.length === 0 ? (
