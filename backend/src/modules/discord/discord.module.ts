@@ -5,6 +5,11 @@ import { DiscordService } from './discord.service';
 import { DiscordGateway } from './discord.gateway';
 import { DiscordCommands } from './discord.commands';
 import { DatabaseModule } from '../database/database.module';
+import { AnalyticsModule } from '../analytics/analytics.module';
+import { AiModule } from '../ai/ai.module';
+import { AiCommands } from './ai.commands';
+import { ConfigCommands } from './config.commands';
+import { AiListener } from './ai.listener';
 import { developmentGuilds } from '../../config/discord.config';
 
 @Module({
@@ -35,8 +40,17 @@ import { developmentGuilds } from '../../config/discord.config';
       inject: [ConfigService],
     }),
     DatabaseModule,
+    AnalyticsModule,
+    AiModule,
   ],
-  providers: [DiscordService, DiscordGateway, DiscordCommands],
+  providers: [
+    DiscordService,
+    DiscordGateway,
+    DiscordCommands,
+    AiCommands,
+    ConfigCommands,
+    AiListener,
+  ],
   exports: [DiscordService],
 })
 export class DiscordModule {}

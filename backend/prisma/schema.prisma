@@ -14,32 +14,32 @@ model User {
   tag          String
   username     String
   avatar       Json? // {url: string, timestamp: DateTime}
-  status       Json  // {value: string, timestamp: DateTime}
+  status       Json // {value: string, timestamp: DateTime}
   customStatus Json? // {active: boolean, text: string, timestamp: DateTime}
   activities   Json[] // [{name: string, timestamp: DateTime}]
-  
-  userGuilds UserGuild[]
-  messages   Message[]
+
+  userGuilds  UserGuild[]
+  messages    Message[]
   voiceStates VoiceState[]
-  
+
   @@map("users")
 }
 
 model Guild {
-  id           String   @id
-  name         Json     // {value: string, timestamp: DateTime}
-  description  Json?    // {value: string, timestamp: DateTime}
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  
+  id          String   @id
+  name        Json // {value: string, timestamp: DateTime}
+  description Json? // {value: string, timestamp: DateTime}
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
   textChannels  Json[] // [{id: string, name: string, timestamp: DateTime}]
   voiceChannels Json[] // [{id: string, name: string, timestamp: DateTime}]
-  roles        Json[] // [{id: string, name: string, timestamp: DateTime}]
-  
-  userGuilds UserGuild[]
-  messages   Message[]
+  roles         Json[] // [{id: string, name: string, timestamp: DateTime}]
+
+  userGuilds  UserGuild[]
+  messages    Message[]
   voiceStates VoiceState[]
-  
+
   @@map("guilds")
 }
 
@@ -47,13 +47,13 @@ model UserGuild {
   id        String   @id @default(cuid())
   userId    String
   guildId   String
-  guildName Json     // {value: string, timestamp: DateTime}
+  guildName Json // {value: string, timestamp: DateTime}
   joinedAt  DateTime
-  roles     Json[]   // [{id: string, name: string, timestamp: DateTime}]
-  
-  user   User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  guild  Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
-  
+  roles     Json[] // [{id: string, name: string, timestamp: DateTime}]
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
   @@unique([userId, guildId])
   @@map("user_guilds")
 }
@@ -62,16 +62,16 @@ model Message {
   id        String   @default(cuid()) // Remove @id, use regular field
   channelId String
   content   String
-  timestamp DateTime @default(now())  // This will be the partitioning key
+  timestamp DateTime @default(now()) // This will be the partitioning key
   hasMedia  Boolean  @default(false)
-  media     Json?    // {type: string, url: string, name: string}
-  
+  media     Json? // {type: string, url: string, name: string}
+
   userId  String
   guildId String
-  
+
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
-  
+
   @@id([id, timestamp])
   @@map("messages")
 }
@@ -87,13 +87,13 @@ model VoiceState {
   isStreaming Boolean  @default(false)
   streamName  String?
   timestamp   DateTime @default(now()) // This will be the partitioning key
-  
+
   userId  String
   guildId String
-  
+
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
-  
+
   @@id([id, timestamp])
   @@map("voice_states")
 }
@@ -101,11 +101,11 @@ model VoiceState {
 model UserLog {
   id        String   @default(cuid())
   userId    String
-  field     String   // field that changed
+  field     String // field that changed
   oldValue  Json?
   newValue  Json?
   timestamp DateTime @default(now()) // Partitioning key
-  
+
   @@id([id, timestamp])
   @@map("user_logs")
 }
@@ -117,20 +117,77 @@ model GuildLog {
   oldValue  Json?
   newValue  Json
   timestamp DateTime @default(now()) // Partitioning key
-  
+
   @@id([id, timestamp])
   @@map("guild_logs")
 }
 
 model UserGuildLog {
-  id          String   @default(cuid())
-  userId      String
-  guildId     String
-  field       String
-  oldValue    Json?
-  newValue    Json
-  timestamp   DateTime @default(now()) // Partitioning key
-  
+  id        String   @default(cuid())
+  userId    String
+  guildId   String
+  field     String
+  oldValue  Json?
+  newValue  Json
+  timestamp DateTime @default(now()) // Partitioning key
+
   @@id([id, timestamp])
   @@map("user_guild_logs")
+}
+
+/**
+ * How the bot behaves on one server; set with /config.
+ */
+model GuildProfile {
+  guildId      String   @id
+  language     String   @default("pl") // pl | en
+  tone         String   @default("friendly") // friendly | formal | playful | concise
+  aiEnabled    Boolean  @default(true)
+  aiChannelIds String[] @default([])
+  updatedAt    DateTime @updatedAt
+
+  @@map("guild_profiles")
+}
+
+/**
+ * What the bot learned about a server from earlier conversations (saved by the AI).
+ */
+model GuildNote {
+  id        String   @id @default(cuid())
+  guildId   String
+  text      String
+  authorId  String // member whose conversation produced the note
+  createdAt DateTime @default(now())
+
+  @@index([guildId])
+  @@map("guild_notes")
+}
+
+/**
+ * What a member asked the bot to remember about them, per server. /forget deletes it.
+ */
+model UserNote {
+  id        String   @id @default(cuid())
+  userId    String
+  guildId   String
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([userId, guildId])
+  @@map("user_notes")
+}
+
+/**
+ * Recent conversation with a member, per server: the AI's short-term memory.
+ */
+model AiMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  guildId   String
+  role      String // user | model
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([userId, guildId, createdAt])
+  @@map("ai_messages")
 }

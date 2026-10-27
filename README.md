@@ -12,17 +12,17 @@
 
 TECH STACK: (TypeScript)
 
-backend: Node.js + Nest.js with Fastify + Necord.js
+backend: Node.js 22 + NestJS 11 (Fastify) + Necord (discord.js 14)
 
-database: PostgreSQL with TimeScaleDB+ Prisma with Redis
+database: PostgreSQL 17 z TimescaleDB (hypertabele) + Prisma 6, Redis 7 (cache, limity)
 
-frontend: React + Next.js
+frontend: React 19 + Next.js 15 (Tailwind v4 + NES.css)
 
-devops: Docker + Kubernetes
+devops: Docker + Coolify (Docker Compose), obrazy przypięte po digest, auto-deploy z Gitea (webhook)
 
-profiling: Prometheus + Grafana
+profiling: Prometheus + Grafana (blackbox probe dashboardu), `/health` dla healthchecków
 
-AI: Deepseek
+AI: Google Gemini (`gemini-2.5-flash`, function calling)
 
 STYLE:
 
@@ -36,21 +36,22 @@ https://github.com/N-Ziermann/NesPaletteEditor
 
 DESCRIPTION:
 
-Bot do discorda mający na celu monitorowanie i analizowanie aktywności i zmian na serwerach oraz zachowań i interakcji użytkowników. Sprawdzałby atrybuty każdego użytkownika i serwera pod kątem zmian i rejestrowałby je w bazie. Zarejestrowane dane byłyby dostępne za pośrednictwem panelu webowego oraz za pomoca komend tworzących widgety z logami, statystykami, wykresami i podsumowaniami dla użytkowników oraz serwerów. Ewentualnie oferowałby funkcje tj prognoza pogody, wiadomości na żywo, ceny akcji oraz walut na żywo, kalendarz z przypomnieniami, szachy i warcaby, odtwarzacz muzyki, odtwarzacz wideo, widżety ze statystykami itp itd. Można by rozszerzyć o analizę zachowań oraz śledzenie rutyny z pomocą SI.
+Bot do discorda mający na celu monitorowanie i analizowanie aktywności i zmian na serwerach oraz zachowań i interakcji użytkowników. Sprawdza atrybuty każdego użytkownika i serwera pod kątem zmian i rejestruje je w bazie. Zarejestrowane dane są dostępne za pośrednictwem panelu webowego oraz za pomocą komend tworzących widgety ze statystykami, wykresami i podsumowaniami dla użytkowników oraz serwerów. Analizę zachowań i rutyny (kiedy, gdzie i czym zajmują się ludzie na serwerze) robi SI (Gemini) z dostępem do zebranych danych.
 
 DATABASE:
 
 Instances:
 
-- instance with all saved log values
-- instance with only latest values for changes detecting
-- instance with live values regidstered every 10 seconds
+- jedna baza PostgreSQL z TimescaleDB: tabele z najnowszymi wartościami (users, guilds, user_guilds) do wykrywania zmian oraz hypertabele z historią (messages, voice_states, user_logs, guild_logs, user_guild_logs)
+- Redis: cache wartości na żywo (30 s użytkownicy, 10 s gildia), podsumowań AI (30 min) i limity zapytań do AI
+- retencja: wiadomości 30 dni, stany głosowe 7 dni, logi zmian 14 dni, pamięć rozmów AI 30 dni
 
 Models:
 
-- USERS
-- GUILDS
-- USERGUILDS(TEXTCHANNELS, VOICECHANNELS)
+- USERS, GUILDS, USER_GUILDS: najnowszy stan (z czasem zmiany każdego pola)
+- MESSAGES, VOICE_STATES: zdarzenia (hypertabele)
+- USER_LOGS, GUILD_LOGS, USER_GUILD_LOGS: historia zmian pól
+- GUILD_PROFILES, GUILD_NOTES, USER_NOTES, AI_MESSAGES: ustawienia i pamięć AI
 
 USER {
 
@@ -59,7 +60,7 @@ USER {
 - tag: tag
 - name: username+timestamp
 - avatar: avatarname+link+timestamp
-- status: (online/afk/dnd/offline)+timestamp
+- status: (online/idle/dnd/offline)+timestamp
 - customstatus: (true/false); text+timestamp
 - activity: (activityname1+timestamp, activityname2+timestamp ....)
 - guilds: (guild1, guild2 ...)
@@ -101,29 +102,72 @@ USERGUILD {
 
 }
 
-DASHBOARD:
+GUILD_PROFILE {
 
-zakres globalny: użytkownicy, gildie
+- language: pl / en
+- tone: friendly / formal / playful / concise
+- aiEnabled: true / false
+- aiChannels: (channel1, channel2 ...), pusto = każdy kanał
+- notes: (note1+author+timestamp ...), czego AI nauczyło się o serwerze
 
-zakres użytkowników: gildie użytkownika, zmiany na żywo
+}
 
-zakres gildii: statystyki gildii, statystyki kanałów tekstowych, statystyki kanałów głosowych, zmiany na żywo + podsumowanie AI
+USER_NOTE / AI_MESSAGE {
 
-zakres gildii użytkownika i użytkowników gildii: statystyki gildii użytkownika + podsumowanie AI
+- notatki użytkownika (max 10) i ostatnie wiadomości rozmowy z AI, osobno dla każdego serwera
+
+}
+
+DASHBOARD: (https://sogga.wsparcie.dev, logowanie przez Discord, tylko ADMIN_DISCORD_IDS)
+
+- [x] zakres globalny: użytkownicy, gildie, statusy, najaktywniejsi, ostatnio widziani
+- [x] zakres użytkowników: gildie użytkownika z rolami, aktywność 7 dni (wykresy), zmiany profilu, podsumowanie AI
+- [x] zakres gildii: statystyki gildii, statystyki kanałów tekstowych, statystyki kanałów głosowych, rytm aktywności (godziny, dni tygodnia), członkowie, role, podsumowanie AI
+- [x] zmiany na żywo: kto jest online, zmiany z ostatniej minuty, kanały głosowe, wiadomości z 5 minut
+- [x] zakres gildii użytkownika i użytkowników gildii: statystyki użytkownika w gildii + podsumowanie AI
 
 FEATURES:
 
-- integracja z Deepseek ai z pamięcią dla każdego użytkownika korzystającego z interakcji
-- opisowe podsumowanie harmonogramów, działań i zachowań gildii i użytkowników z wykorzystaniem sztucznej inteligencji
-- sztuczna inteligencja z dostępem do bazy danych i interfejsu API Discord
-- pomoc
-- ping
-- lokalna prognoza pogody
-- ważne wiadomości na żywo
-- ceny akcji na żywo wraz z wiadomościami
-- kalendarz świąt z przypomnieniami o ważnych wydarzeniach
-- szachy i warcaby
-- odtwarzacz muzyki
-- odtwarzacz wideo
-- widget ze statystykami
-- dostosowane zachowanie dla każdej gildii na podstawie poprzednich interakcji
+- [x] integracja z Gemini AI z pamięcią dla każdego użytkownika korzystającego z interakcji: `/ask`, wzmianka `@Sogga`, odpowiedź na wiadomość bota kontynuuje rozmowę; pamięć osobno na każdym serwerze, `/forget` ją czyści
+- [x] opisowe podsumowanie harmonogramów, działań i zachowań gildii i użytkowników z wykorzystaniem sztucznej inteligencji: `/summary [member]` i przycisk w dashboardzie
+- [x] sztuczna inteligencja z dostępem do bazy danych i interfejsu API Discord: narzędzia (function calling) do statystyk serwera, rytmu aktywności, rankingu, aktywności członka, profilu Discord, kanałów i ról; tylko odczyt, tylko bieżący serwer
+- [x] pomoc: `/help`
+- [x] ping: `/ping` (gateway, odpowiedź, baza, Redis, uptime)
+- [x] widget ze statystykami: `/stats [days] [public]` (wiadomości dziennie, pora dnia, kanały tekstowe i głosowe, trend), `/top [days]`, `/activity member`
+- [x] dostosowane zachowanie dla każdej gildii na podstawie poprzednich interakcji: `/config` (język, ton, AI, kanały) i notatki o serwerze, które AI zapisuje z rozmów
+
+COMMANDS:
+
+| komenda | co robi | kto |
+| --- | --- | --- |
+| `/help` | lista komend | każdy |
+| `/ping` | opóźnienia i czas działania | każdy |
+| `/stats [days] [public]` | widget aktywności serwera, domyślnie widoczny tylko dla pytającego | każdy |
+| `/top [days]` | ranking najaktywniejszych (bez pingowania) | każdy |
+| `/activity member` | aktywność członka: wiadomości, pory, kanały, gry i aplikacje | Zarządzanie serwerem |
+| `/ask question [private]` | pytanie do AI o serwer albo o cokolwiek | każdy |
+| `@Sogga …` | to samo przez wzmiankę na kanale | każdy |
+| `/summary [member]` | podsumowanie AI serwera, siebie albo (z uprawnieniem) innego członka | każdy |
+| `/forget` | AI zapomina Twoją rozmowę i notatki na tym serwerze | każdy |
+| `/config show / language / tone / ai / channel / forget-notes` | ustawienia bota na serwerze | Zarządzanie serwerem |
+
+PRIVACY:
+
+- odpowiedzi komend i narzędzia AI nie pokazują treści wiadomości, tylko liczby (treść widać jedynie w widoku Live dashboardu, dostępnym dla administratorów)
+- dane innego członka (`/activity`, `/summary member`, pytania do AI o kogoś) tylko z uprawnieniem Zarządzanie serwerem; o siebie może pytać każdy
+- notatki o serwerze może zapisać tylko członek z uprawnieniem Zarządzanie serwerem
+- limit: 10 zapytań do AI na osobę w 10 minut
+- `/forget` usuwa rozmowę i notatki użytkownika, `/config forget-notes` notatki o serwerze
+
+CONFIGURATION: (zmienne środowiskowe w Coolify, tylko runtime)
+
+- `DISCORD_TOKEN`, `DISCORD_DEVELOPMENT_GUILD_ID` (opcjonalnie: komendy od razu na wybranych serwerach)
+- `POSTGRES_PASSWORD`
+- `JWT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `ADMIN_DISCORD_IDS`, `PUBLIC_URL`: logowanie do dashboardu
+- `GEMINI_API_KEY` (bez niego AI jest wyłączone, reszta działa), `GEMINI_MODEL` (domyślnie `gemini-2.5-flash`)
+
+DEPLOY:
+
+- produkcja: Coolify z `docker-compose.coolify.yml` (backend, frontend na porcie 3000, TimescaleDB, Redis); push do `main` w Gitea uruchamia redeploy
+- schemat bazy: `prisma db push` przy starcie kontenera
+- lokalnie: `docker compose up` (bazy), `cd backend && npm run start:dev`, `cd frontend && npm run dev`; testy: `make test`
