@@ -31,7 +31,7 @@ COPY --chown=node:node prisma ./prisma
 USER node
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD node -e "fetch('http://127.0.0.1:3001/api').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+    CMD node -e "fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 # The repo has no migration files yet (prisma/.gitignore drops them), so the schema is
 # synced with `db push`. It refuses changes that would lose data instead of applying them.
 CMD ["sh", "-c", "npx prisma db push --skip-generate && exec node dist/main"]
