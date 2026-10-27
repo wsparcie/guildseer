@@ -10,6 +10,8 @@
 # DISCORD_CLIENT_SECRET, ADMIN_DISCORD_IDS (comma-separated Discord user IDs) and
 # PUBLIC_URL (e.g. https://sogga.wsparcie.dev). Until all are set, login is off and the
 # API answers 401; the bot runs either way.
+# AI (/ask, /summary, mentions, dashboard summaries): GEMINI_API_KEY and optionally
+# GEMINI_MODEL (default gemini-2.5-flash). Without the key the AI commands say it is off.
 #
 # Secrets are runtime-only in Coolify (not "Buildtime"), so they are missing when Coolify
 # runs `docker compose build`. That is why there are no `${VAR:?}` required checks here:
@@ -35,6 +37,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-}
       DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
       DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
       ADMIN_DISCORD_IDS: ${ADMIN_DISCORD_IDS:-}
       PUBLIC_URL: ${PUBLIC_URL:-}
     depends_on:

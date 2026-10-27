@@ -26,6 +26,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 const id = (value: string) => encodeURIComponent(value)
 
+export interface GuildActivity {
+  daily: { day: string; count: number }[]
+  rhythm: { days: number; byHour: number[]; byWeekday: number[] }
+  channels: { channelId: string; name: string; count: number }[]
+  voice: { channelId: string; name: string | null; joins: number; members: number }[]
+}
+
 // The components read fields straight from the Prisma results, so responses stay `any`.
 export const api = {
   getMe: () => request<SessionUser>('/auth/me'),
@@ -40,6 +47,21 @@ export const api = {
   getGuild: (guildId: string) => request<any>(`/api/guilds/${id(guildId)}`),
   getGuildUsers: (guildId: string) =>
     request<any>(`/api/guilds/${id(guildId)}/users`),
+
+  /** Messages per day and hour, busiest text and voice channels; one member with userId. */
+  getGuildActivity: (guildId: string, userId?: string) =>
+    request<GuildActivity>(
+      `/api/guilds/${id(guildId)}/activity${userId ? `?userId=${id(userId)}` : ''}`,
+    ),
+
+  getAiStatus: () => request<{ enabled: boolean; model: string }>('/api/ai/status'),
+  /** AI summary of a guild, or of one member in it (cached by the backend for 30 min). */
+  summarize: (guildId: string, userId?: string) =>
+    request<{ text: string }>(`/api/guilds/${id(guildId)}/summary`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(userId ? { userId } : {}),
+    }),
 
   getLiveUsers: () => request<any>('/api/live/users'),
   getLiveGuild: (guildId: string) =>
