@@ -1,0 +1,75 @@
+# Production stack for Coolify (CT 210 coolify-server). docker-compose.yml stays for local development.
+#
+# Only the bot runs for now: no ports and no domain, because the REST API has no
+# authentication yet (AuthModule is disabled in app.module.ts) and the bot itself only
+# needs outbound connections to Discord. The databases are reachable from this stack only.
+#
+# Set in Coolify (Environment Variables): DISCORD_TOKEN, POSTGRES_PASSWORD and optionally
+# DISCORD_DEVELOPMENT_GUILD_ID (comma-separated guild IDs for instant slash commands).
+# Only DATABASE_URL is used by the code (Prisma); the three DATABASE_*_URL settings in
+# database.config.ts are not read anywhere yet, so one TimescaleDB database is enough.
+
+services:
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://sogga_user:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/sogga_main
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?set DISCORD_TOKEN}
+      DISCORD_DEVELOPMENT_GUILD_ID: ${DISCORD_DEVELOPMENT_GUILD_ID:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  postgres:
+    image: timescale/timescaledb:2.30.2-pg17@sha256:b346edcdb51a1fd6020e3965e0bd1c9f3406fa6d5fbce1e28f4852587ef934e2
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sogga_main
+      POSTGRES_USER: sogga_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      # timescaledb-tune sizes PostgreSQL for this much RAM instead of everything the host has.
+      TS_TUNE_MEMORY: 1GB
+      TS_TUNE_NUM_CPUS: 2
+      TIMESCALEDB_TELEMETRY: 'off'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U sogga_user -d sogga_main']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:338fbfc036dc5517ac0b04d6de21521085935336e565f223406180e9d84166e2
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory', '192mb', '--maxmemory-policy', 'allkeys-lru']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+volumes:
+  postgres-data:
+  redis-data:
