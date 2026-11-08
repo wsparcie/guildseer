@@ -5,34 +5,46 @@ import { cn } from '@/lib/utils'
 export type Tone = 'primary' | 'success' | 'warning' | 'error'
 
 export const TONE_TEXT: Record<Tone, string> = {
-  primary: 'text-nes-primary',
-  success: 'text-nes-success',
-  warning: 'text-nes-warning',
-  error: 'text-nes-error',
+  primary: 'text-ion',
+  success: 'text-toxic',
+  warning: 'text-hazard',
+  error: 'text-blood',
 }
 
 export type Status = 'online' | 'idle' | 'dnd' | 'offline'
 
-export const STATUSES: Record<Status, { label: string; dot: string; tone: Tone | null }> = {
-  online: { label: 'online', dot: 'bg-nes-success', tone: 'success' },
-  idle: { label: 'idle', dot: 'bg-nes-warning', tone: 'warning' },
-  dnd: { label: 'do not disturb', dot: 'bg-nes-error', tone: 'error' },
-  offline: { label: 'offline', dot: 'bg-nes-muted', tone: null },
+export const STATUSES: Record<
+  Status,
+  { label: string; dot: string; tone: Tone | null }
+> = {
+  online: { label: 'online', dot: 'bg-toxic', tone: 'success' },
+  idle: { label: 'idle', dot: 'bg-hazard', tone: 'warning' },
+  dnd: { label: 'do not disturb', dot: 'bg-blood', tone: 'error' },
+  offline: { label: 'offline', dot: 'bg-steel-500', tone: null },
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function statusOf(user: any): Status {
   const value = user?.status?.value
-  return typeof value === 'string' && value in STATUSES ? (value as Status) : 'offline'
+  return typeof value === 'string' && value in STATUSES
+    ? (value as Status)
+    : 'offline'
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function guildName(guild: any): string {
-  return guild?.name?.value ?? guild?.guildName?.value ?? guild?.id ?? 'unknown guild'
+  return (
+    guild?.name?.value ??
+    guild?.guildName?.value ??
+    guild?.id ??
+    'unknown guild'
+  )
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function realRoles(roles: any[] | undefined): { id: string; name: string }[] {
+export function realRoles(
+  roles: any[] | undefined,
+): { id: string; name: string }[] {
   return (roles ?? []).filter((role) => role?.name && role.name !== '@everyone')
 }
 
@@ -94,18 +106,30 @@ export function StatTile({
   return (
     <div className="nes-container is-dark flex flex-col gap-3 p-4">
       <span className="text-nes-muted uppercase tracking-wide">{label}</span>
-      <span className={cn('font-pixel text-xl leading-none', TONE_TEXT[tone])}>{value}</span>
+      <span className={cn('font-display text-2xl font-bold leading-none', TONE_TEXT[tone])}>
+        {value}
+      </span>
       {hint && <span className="text-base text-nes-muted">{hint}</span>}
     </div>
   )
 }
 
-export function StatusBadge({ status, compact = false }: { status: Status; compact?: boolean }) {
+export function StatusBadge({
+  status,
+  compact = false,
+}: {
+  status: Status
+  compact?: boolean
+}) {
   const s = STATUSES[status]
   return (
     <span className="inline-flex items-center gap-2" title={s.label}>
       <span className={cn('inline-block size-3 shrink-0', s.dot)} />
-      {!compact && <span className={s.tone ? TONE_TEXT[s.tone] : 'text-nes-muted'}>{s.label}</span>}
+      {!compact && (
+        <span className={s.tone ? TONE_TEXT[s.tone] : 'text-nes-muted'}>
+          {s.label}
+        </span>
+      )}
     </span>
   )
 }
@@ -124,7 +148,7 @@ export function PixelAvatar({ user, size = 40 }: { user: any; size?: number }) {
         height={size}
         loading="lazy"
         referrerPolicy="no-referrer"
-        className="pixelated shrink-0 border-2 border-nes-white bg-nes-bg"
+        className="pixelated shrink-0 border border-steel-500 bg-steel-900"
         style={{ width: size, height: size }}
       />
     )
@@ -132,7 +156,7 @@ export function PixelAvatar({ user, size = 40 }: { user: any; size?: number }) {
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center border-2 border-nes-white bg-nes-primary font-pixel text-xs"
+      className="inline-flex shrink-0 items-center justify-center border border-steel-500 bg-steel-900 font-display text-xs font-bold text-hazard"
       style={{ width: size, height: size }}
     >
       {initial}
@@ -164,11 +188,15 @@ export function Meter({
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function RoleList({ roles }: { roles: any[] | undefined }) {
   const list = realRoles(roles)
-  if (list.length === 0) return <span className="text-lg text-nes-muted">no roles</span>
+  if (list.length === 0)
+    return <span className="text-lg text-nes-muted">no roles</span>
   return (
     <ul className="flex flex-wrap gap-2">
       {list.map((role) => (
-        <li key={role.id} className="border-2 border-nes-line px-2 text-lg leading-tight">
+        <li
+          key={role.id}
+          className="border-2 border-steel-500 px-2 text-lg leading-tight"
+        >
           {role.name}
         </li>
       ))}
@@ -177,7 +205,11 @@ export function RoleList({ roles }: { roles: any[] | undefined }) {
 }
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
-  return <p className="animate-pulse font-pixel text-xs text-nes-muted">{label}...</p>
+  return (
+    <p className="animate-pulse font-display text-xs tracking-[0.24em] uppercase text-hazard">
+      {label}...
+    </p>
+  )
 }
 
 export function ErrorText({ error }: { error: unknown }) {
@@ -207,10 +239,10 @@ export function RowButton({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        'flex w-full items-center gap-3 border-2 px-3 py-2 text-left font-terminal text-xl transition-colors',
+        'flex w-full items-center gap-3 border-2 px-3 py-2 text-left font-hud text-base transition-colors',
         selected
-          ? 'border-nes-primary bg-nes-primary/20'
-          : 'border-transparent hover:border-nes-line hover:bg-white/5',
+          ? 'border-hazard bg-hazard/20'
+          : 'border-transparent hover:border-steel-500 hover:bg-white/5',
       )}
     >
       {children}
