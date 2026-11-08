@@ -2,16 +2,23 @@
 
 import { cn } from '@/lib/utils'
 
-/* Small NES.css building blocks and helpers shared by the dashboard views. The API returns
-   Prisma rows as they are, so the helpers read their JSON fields defensively. */
+/* Building blocks and helpers shared by the dashboard views. The API returns Prisma rows as
+   they are, so the helpers read their JSON fields defensively. */
 
 export type Tone = 'primary' | 'success' | 'warning' | 'error'
 
 export const TONE_TEXT: Record<Tone, string> = {
-  primary: 'text-ion',
-  success: 'text-toxic',
-  warning: 'text-hazard',
-  error: 'text-blood',
+  primary: 'text-patina',
+  success: 'text-moss',
+  warning: 'text-lamp',
+  error: 'text-crimson',
+}
+
+const TONE_VAR: Record<Tone, string> = {
+  primary: 'var(--color-patina)',
+  success: 'var(--color-moss)',
+  warning: 'var(--color-lamp)',
+  error: 'var(--color-crimson)',
 }
 
 export type Status = 'online' | 'idle' | 'dnd' | 'offline'
@@ -20,10 +27,10 @@ export const STATUSES: Record<
   Status,
   { label: string; dot: string; tone: Tone | null }
 > = {
-  online: { label: 'online', dot: 'bg-toxic', tone: 'success' },
-  idle: { label: 'idle', dot: 'bg-hazard', tone: 'warning' },
-  dnd: { label: 'do not disturb', dot: 'bg-blood', tone: 'error' },
-  offline: { label: 'offline', dot: 'bg-steel-500', tone: null },
+  online: { label: 'online', dot: 'bg-moss', tone: 'success' },
+  idle: { label: 'idle', dot: 'bg-lamp', tone: 'warning' },
+  dnd: { label: 'do not disturb', dot: 'bg-crimson', tone: 'error' },
+  offline: { label: 'offline', dot: 'bg-ash', tone: null },
 }
 
 /** Status of a user row (`status` is `{ value, timestamp }`). */
@@ -47,8 +54,8 @@ export function guildName(guild: any): string {
 }
 
 /** Roles without @everyone, which every member has. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function realRoles(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   roles: any[] | undefined,
 ): { id: string; name: string }[] {
   return (roles ?? []).filter((role) => role?.name && role.name !== '@everyone')
@@ -83,18 +90,24 @@ export function timeAgo(value?: string | Date | null): string {
 
 export const formatNumber = (value: number) => value.toLocaleString('en-US')
 
+/** A titled card. `aside` sits at the right end of the title row. */
 export function Panel({
   title,
+  aside,
   className,
   children,
 }: {
   title: string
+  aside?: React.ReactNode
   className?: string
   children: React.ReactNode
 }) {
   return (
-    <section className={cn('nes-container is-dark with-title', className)}>
-      <h2 className="title">{title}</h2>
+    <section className={cn('panel', className)}>
+      <header className="panel-head">
+        <h2 className="panel-title">{title}</h2>
+        {aside}
+      </header>
       {children}
     </section>
   )
@@ -112,12 +125,20 @@ export function StatTile({
   tone?: Tone
 }) {
   return (
-    <div className="nes-container is-dark flex flex-col gap-3 p-4">
-      <span className="text-nes-muted uppercase tracking-wide">{label}</span>
-      <span className={cn('font-display text-2xl font-bold leading-none', TONE_TEXT[tone])}>
+    <div
+      className="panel stat"
+      style={{ '--tone': TONE_VAR[tone] } as React.CSSProperties}
+    >
+      <span className="eyebrow">{label}</span>
+      <span
+        className={cn(
+          'text-[1.75rem] font-semibold leading-tight tabular-nums',
+          tone === 'primary' ? 'text-fg' : TONE_TEXT[tone],
+        )}
+      >
         {value}
       </span>
-      {hint && <span className="text-base text-nes-muted">{hint}</span>}
+      {hint && <span className="text-sm text-fg-muted">{hint}</span>}
     </div>
   )
 }
@@ -131,20 +152,16 @@ export function StatusBadge({
 }) {
   const s = STATUSES[status]
   return (
-    <span className="inline-flex items-center gap-2" title={s.label}>
-      <span className={cn('inline-block size-3 shrink-0', s.dot)} />
-      {!compact && (
-        <span className={s.tone ? TONE_TEXT[s.tone] : 'text-nes-muted'}>
-          {s.label}
-        </span>
-      )}
+    <span className="inline-flex items-center gap-2 text-sm" title={s.label}>
+      <span className={cn('inline-block size-2 shrink-0 rounded-full', s.dot)} />
+      {!compact && <span className="text-fg-muted">{s.label}</span>}
     </span>
   )
 }
 
-/** Discord avatar drawn as pixels, or a letter block when the user has none. */
+/** Discord avatar, or the first letter of the name when the user has none. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function PixelAvatar({ user, size = 40 }: { user: any; size?: number }) {
+export function Avatar({ user, size = 40 }: { user: any; size?: number }) {
   const url: string | undefined = user?.avatar?.url
   const initial = (user?.username ?? '?').slice(0, 1).toUpperCase()
   if (url) {
@@ -152,13 +169,13 @@ export function PixelAvatar({ user, size = 40 }: { user: any; size?: number }) {
       // A plain <img>: next/image would route Discord's CDN through Next's image optimizer.
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={`${url}?size=64`}
+        src={`${url}?size=${size > 48 ? 128 : 64}`}
         alt=""
         width={size}
         height={size}
         loading="lazy"
         referrerPolicy="no-referrer"
-        className="pixelated shrink-0 border border-steel-500 bg-steel-900"
+        className="shrink-0 rounded-full bg-surface-3 ring-1 ring-line-strong"
         style={{ width: size, height: size }}
       />
     )
@@ -166,8 +183,8 @@ export function PixelAvatar({ user, size = 40 }: { user: any; size?: number }) {
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center border border-steel-500 bg-steel-900 font-display text-xs font-bold text-hazard"
-      style={{ width: size, height: size }}
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-surface-3 font-semibold text-fg-muted ring-1 ring-line-strong"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }}
     >
       {initial}
     </span>
@@ -182,13 +199,13 @@ export function Meter({
 }: {
   value: number
   max: number
-  /** `pattern` is NES.css's hatched grey bar, for values that carry no status. */
-  tone?: Tone | 'pattern'
+  /** `neutral` is a grey bar, for values that carry no status. */
+  tone?: Tone | 'neutral'
   label: string
 }) {
   return (
     <progress
-      className={cn('nes-progress', `is-${tone}`)}
+      className={cn('meter', tone !== 'primary' && `is-${tone}`)}
       value={value}
       max={Math.max(max, 1)}
       aria-label={label}
@@ -196,19 +213,16 @@ export function Meter({
   )
 }
 
-/** Role names as small pixel-bordered tags. */
+/** Role names as small chips. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function RoleList({ roles }: { roles: any[] | undefined }) {
   const list = realRoles(roles)
   if (list.length === 0)
-    return <span className="text-lg text-nes-muted">no roles</span>
+    return <span className="text-sm text-fg-faint">no roles</span>
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="flex flex-wrap gap-1.5">
       {list.map((role) => (
-        <li
-          key={role.id}
-          className="border-2 border-steel-500 px-2 text-lg leading-tight"
-        >
+        <li key={role.id} className="chip">
           {role.name}
         </li>
       ))}
@@ -218,22 +232,23 @@ export function RoleList({ roles }: { roles: any[] | undefined }) {
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
   return (
-    <p className="animate-pulse font-display text-xs tracking-[0.24em] uppercase text-hazard">
-      {label}...
+    <p className="flex items-center gap-2.5 text-sm text-fg-muted" role="status">
+      <span className="spinner" aria-hidden />
+      {label}…
     </p>
   )
 }
 
 export function ErrorText({ error }: { error: unknown }) {
   return (
-    <p className="nes-text is-error">
+    <p className="text-sm text-crimson">
       {error instanceof Error ? error.message : 'Something went wrong'}
     </p>
   )
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="text-nes-muted">{children}</p>
+  return <p className="text-sm text-fg-muted">{children}</p>
 }
 
 /** A list row that works as a button: full width, focusable, highlighted when selected. */
@@ -252,10 +267,10 @@ export function RowButton({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        'flex w-full items-center gap-3 border-2 px-3 py-2 text-left font-hud text-base transition-colors',
+        'flex w-full items-center gap-3 rounded-[5px] px-3 py-2 text-left transition-colors',
         selected
-          ? 'border-hazard bg-hazard/20'
-          : 'border-transparent hover:border-steel-500 hover:bg-white/5',
+          ? 'bg-lamp/10 shadow-[inset_2px_0_0_var(--color-lamp)]'
+          : 'hover:bg-white/[0.04]',
       )}
     >
       {children}

@@ -1,25 +1,24 @@
 'use client'
 
 import { useState } from 'react'
+import { Emblem } from '@/components/Emblem'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
-import { PixelLogo } from '@/components/PixelLogo'
 import { SessionBar } from '@/components/SessionBar'
 import { GuildsView } from '@/components/views/GuildsView'
 import { LiveView } from '@/components/views/LiveView'
 import { OverviewView } from '@/components/views/OverviewView'
 import { UsersView } from '@/components/views/UsersView'
-import { cn } from '@/lib/utils'
 
 const VIEWS = [
-  { id: 'overview', label: 'Overview', code: '01' },
-  { id: 'users', label: 'Users', code: '02' },
-  { id: 'guilds', label: 'Guilds', code: '03' },
-  { id: 'live', label: 'Live', code: '04' },
+  { id: 'overview', label: 'Overview' },
+  { id: 'users', label: 'Users' },
+  { id: 'guilds', label: 'Guilds' },
+  { id: 'live', label: 'Live' },
 ] as const
 
 type View = (typeof VIEWS)[number]['id']
 
-/** The dashboard shell: crest, session, view switcher. The selected user and guild live here
+/** The dashboard shell: wordmark, session, view tabs. The selected user and guild live here
     so a click in one view (a member in a guild table) can open another (that member's page). */
 export function Dashboard() {
   const [view, setView] = useState<View>('overview')
@@ -36,48 +35,37 @@ export function Dashboard() {
   }
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8">
+    // pb: leave the skyline at the bottom of the page uncovered once you scroll to the end.
+    <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 pt-6 pb-48 sm:px-6 sm:pt-8">
       <header className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <PixelLogo className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
+            <Emblem className="h-11 w-11 shrink-0 text-fg" />
             <div className="flex flex-col gap-1">
-              <h1 className="font-display text-4xl leading-none tracking-wide text-hazard sm:text-5xl">
-                Why So Serious?
-              </h1>
-              <span className="hud-label text-ion">Clown Prince Analytics</span>
-              <span className="text-sm text-nes-muted">Discord activity tracker</span>
+              <h1 className="wordmark text-2xl leading-none">SOGGA</h1>
+              <span className="eyebrow">Arkham Archive · Discord activity</span>
             </div>
           </div>
           <SessionBar />
         </div>
-        <div className="scan-rule" aria-hidden />
-      </header>
 
-      <nav
-        aria-label="Views"
-        className="flex flex-wrap gap-2 border-b border-steel-600 pb-3"
-      >
-        {VIEWS.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            className={cn('nes-btn flex items-center gap-2', view === v.id && 'is-primary')}
-            aria-current={view === v.id ? 'page' : undefined}
-            onClick={() => setView(v.id)}
-          >
-            <span
-              className={cn(
-                'text-[0.55rem] tracking-[0.1em] opacity-70',
-                view === v.id && 'opacity-90',
-              )}
+        <nav
+          aria-label="Views"
+          className="flex gap-6 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-line)]"
+        >
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              className="tab"
+              aria-current={view === v.id ? 'page' : undefined}
+              onClick={() => setView(v.id)}
             >
-              {v.code}
-            </span>
-            {v.label}
-          </button>
-        ))}
-      </nav>
+              {v.label}
+            </button>
+          ))}
+        </nav>
+      </header>
 
       {/* key: a crash in one view must not stick when switching to another. */}
       <ErrorBoundary key={view}>
