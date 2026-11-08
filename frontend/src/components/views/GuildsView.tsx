@@ -2,12 +2,12 @@
 
 import { useQuery } from '@tanstack/react-query'
 import {
+  Avatar,
   Empty,
   ErrorText,
   Loading,
   Meter,
   Panel,
-  PixelAvatar,
   RoleList,
   StatTile,
   StatusBadge,
@@ -15,10 +15,9 @@ import {
   guildName,
   realRoles,
   statusOf,
-} from '@/components/retro'
+} from '@/components/ui'
 import { api } from '@/lib/api'
 import { REFRESH_MS, useGuilds } from '@/lib/queries'
-import { cn } from '@/lib/utils'
 import { AiSummary } from '@/components/AiSummary'
 import { RhythmCharts, VoicePanel } from '@/components/RhythmCharts'
 
@@ -52,7 +51,7 @@ export function GuildsView({
             <button
               key={guild.id}
               type="button"
-              className={cn('nes-btn', guild.id === current && 'is-primary')}
+              className="btn"
               aria-pressed={guild.id === current}
               onClick={() => onSelect(guild.id)}
             >
@@ -96,11 +95,11 @@ function GuildDetail({
   )
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="nes-container is-dark flex flex-col gap-2">
-        <h2 className="text-base sm:text-lg">{guildName(g)}</h2>
-        {g.description?.value && <p className="text-nes-muted">{g.description.value}</p>}
-        <span className="text-sm text-nes-muted">
+    <div className="flex flex-col gap-8">
+      <div className="panel flex flex-col gap-1.5">
+        <h2 className="text-xl">{guildName(g)}</h2>
+        {g.description?.value && <p className="text-fg-muted">{g.description.value}</p>}
+        <span className="text-sm text-fg-muted">
           {textChannels.length} text · {voiceChannels.length} voice · {realRoles(g.roles).length}{' '}
           roles · tracked since {new Date(g.createdAt).toLocaleDateString()}
         </span>
@@ -119,7 +118,7 @@ function GuildDetail({
         />
       </div>
 
-      <div className="grid gap-10 xl:grid-cols-2">
+      <div className="grid gap-8 xl:grid-cols-2">
         <Panel title="Top text channels">
           {channels.length === 0 ? (
             <Empty>No messages archived yet.</Empty>
@@ -127,9 +126,11 @@ function GuildDetail({
             <ul className="flex flex-col gap-3">
               {channels.map((c) => (
                 <li key={c.channelId} className="grid grid-cols-[minmax(0,10rem)_1fr_4rem] items-center gap-3">
-                  <span className="truncate"># {channelNames.get(c.channelId) ?? c.channelId}</span>
+                  <span className="truncate">
+                    <span className="text-fg-faint">#</span> {channelNames.get(c.channelId) ?? c.channelId}
+                  </span>
                   <Meter value={c.messageCount} max={topChannel} label={`${c.messageCount} messages`} />
-                  <span className="text-right">{formatNumber(c.messageCount)}</span>
+                  <span className="text-right tabular-nums">{formatNumber(c.messageCount)}</span>
                 </li>
               ))}
             </ul>
@@ -137,13 +138,6 @@ function GuildDetail({
         </Panel>
 
         <VoicePanel guildId={g.id} />
-
-        <Panel title="Channels">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <ChannelList title="Text" prefix="#" channels={textChannels} />
-            <ChannelList title="Voice" prefix=">" channels={voiceChannels} />
-          </div>
-        </Panel>
       </div>
 
       <Panel title="Activity rhythm, last 14 days">
@@ -153,9 +147,8 @@ function GuildDetail({
       <AiSummary guildId={g.id} />
 
       <Panel title={`Members (${members.length})`}>
-        {/* p-1: NES.css draws the table border outside the box, which would trigger the scrollbar. */}
-        <div className="overflow-x-auto p-1">
-          <table className="nes-table is-bordered is-dark w-full text-left [&_td]:align-middle">
+        <div className="-mx-3 overflow-x-auto">
+          <table className="data-table">
             <thead>
               <tr>
                 <th>Member</th>
@@ -171,19 +164,21 @@ function GuildDetail({
                     <button
                       type="button"
                       onClick={() => onOpenUser(m.userId)}
-                      className="flex items-center gap-3 font-hud text-base hover:text-hazard"
+                      className="flex items-center gap-3 text-left hover:text-lamp"
                     >
-                      <PixelAvatar user={m.user} size={28} />
+                      <Avatar user={m.user} size={26} />
                       {m.user.username}
                     </button>
                   </td>
-                  <td>
+                  <td className="whitespace-nowrap">
                     <StatusBadge status={statusOf(m.user)} />
                   </td>
                   <td>
                     <RoleList roles={m.roles} />
                   </td>
-                  <td className="whitespace-nowrap">{new Date(m.joinedAt).toLocaleDateString()}</td>
+                  <td className="whitespace-nowrap text-sm text-fg-muted">
+                    {new Date(m.joinedAt).toLocaleDateString()}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -191,9 +186,18 @@ function GuildDetail({
         </div>
       </Panel>
 
-      <Panel title="Roles">
-        <RoleList roles={g.roles} />
-      </Panel>
+      <div className="grid gap-8 xl:grid-cols-2">
+        <Panel title="Channels">
+          <div className="grid gap-6 sm:grid-cols-2">
+            <ChannelList title="Text" prefix="#" channels={textChannels} />
+            <ChannelList title="Voice" channels={voiceChannels} />
+          </div>
+        </Panel>
+
+        <Panel title="Roles">
+          <RoleList roles={g.roles} />
+        </Panel>
+      </div>
     </div>
   )
 }
@@ -204,19 +208,20 @@ function ChannelList({
   channels,
 }: {
   title: string
-  prefix: string
+  prefix?: string
   channels: any[]
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-xs text-nes-muted">{title}</h3>
+      <h3 className="eyebrow">{title}</h3>
       {channels.length === 0 ? (
         <Empty>none</Empty>
       ) : (
-        <ul className="scrollbox flex max-h-64 flex-col pr-1">
+        <ul className="scrollbox flex max-h-64 flex-col gap-0.5 pr-1 text-sm">
           {channels.map((c) => (
             <li key={c.id} className="truncate">
-              <span className="text-nes-muted">{prefix}</span> {c.name}
+              {prefix && <span className="text-fg-faint">{prefix} </span>}
+              {c.name}
             </li>
           ))}
         </ul>

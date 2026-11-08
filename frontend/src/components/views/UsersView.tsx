@@ -2,13 +2,13 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { DailyBars } from '@/components/ActivityChart'
+import { CHART, DailyBars } from '@/components/ActivityChart'
 import {
+  Avatar,
   Empty,
   ErrorText,
   Loading,
   Panel,
-  PixelAvatar,
   RoleList,
   RowButton,
   StatTile,
@@ -18,7 +18,7 @@ import {
   logValue,
   statusOf,
   timeAgo,
-} from '@/components/retro'
+} from '@/components/ui'
 import { api } from '@/lib/api'
 import { REFRESH_MS, useUsers } from '@/lib/queries'
 import { AiSummary } from '@/components/AiSummary'
@@ -46,29 +46,27 @@ export function UsersView({
   const current = selectedId ?? all[0]?.id ?? null
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       <Panel title={`Members (${all.length})`} className="self-start">
-        <div className="nes-field mb-4">
-          <label htmlFor="user-search" className="sr-only">
-            Search members
-          </label>
-          <input
-            id="user-search"
-            type="search"
-            className="nes-input is-dark font-hud text-base"
-            placeholder="Search..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
+        <label htmlFor="user-search" className="sr-only">
+          Search members
+        </label>
+        <input
+          id="user-search"
+          type="search"
+          className="field mb-3"
+          placeholder="Search members"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         {shown.length === 0 ? (
           <Empty>Nobody matches.</Empty>
         ) : (
-          <ul className="scrollbox flex max-h-[36rem] flex-col gap-1 pr-1">
+          <ul className="scrollbox -mx-3 flex max-h-[36rem] flex-col gap-0.5 px-0.5">
             {shown.map((user) => (
               <li key={user.id}>
                 <RowButton selected={user.id === current} onClick={() => onSelect(user.id)}>
-                  <PixelAvatar user={user} size={32} />
+                  <Avatar user={user} size={28} />
                   <span className="min-w-0 flex-1 truncate">{user.username}</span>
                   <StatusBadge status={statusOf(user)} compact />
                 </RowButton>
@@ -105,20 +103,22 @@ function UserDetail({ userId }: { userId: string }) {
   const logs: any[] = (activity.data?.logs ?? []).slice(0, 12)
 
   return (
-    <div className="flex min-w-0 flex-col gap-10">
-      <div className="nes-container is-dark flex flex-wrap items-center gap-5">
-        <PixelAvatar user={u} size={72} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 className="truncate text-base sm:text-lg">{u.username}</h2>
-          <span className="break-all text-nes-muted">
+    <div className="flex min-w-0 flex-col gap-8">
+      <div className="panel flex flex-wrap items-center gap-5">
+        <Avatar user={u} size={64} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <h2 className="truncate text-xl">{u.username}</h2>
+          <span className="break-words text-sm text-fg-muted">
             {u.tag} · id {u.id} · first seen {timeAgo(u.createdAt)}
           </span>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
             <StatusBadge status={statusOf(u)} />
-            {u.customStatus?.text && <span>&quot;{u.customStatus.text}&quot;</span>}
+            {u.customStatus?.text && (
+              <span className="italic text-fg-muted">&ldquo;{u.customStatus.text}&rdquo;</span>
+            )}
             {(u.activities ?? []).map((a: any) => (
-              <span key={a.name} className="text-ion">
-                &gt; {a.name}
+              <span key={a.name} className="text-patina">
+                {a.name}
               </span>
             ))}
           </div>
@@ -142,20 +142,20 @@ function UserDetail({ userId }: { userId: string }) {
             <DailyBars
               title="Messages"
               unit="messages"
-              color="#b06bff"
+              color={CHART.patina}
               timestamps={messages.map((m) => m.timestamp)}
             />
             <DailyBars
               title="Voice"
               unit="events"
-              color="#4be06a"
+              color={CHART.lamp}
               timestamps={voice.map((v) => v.timestamp)}
             />
           </div>
         )}
       </Panel>
 
-      <div className="grid gap-10 xl:grid-cols-2">
+      <div className="grid gap-8 xl:grid-cols-2">
         <Panel title="Guilds and roles">
           {memberships.length === 0 ? (
             <Empty>Not in any guild the bot sees.</Empty>
@@ -164,8 +164,8 @@ function UserDetail({ userId }: { userId: string }) {
               {memberships.map((m) => (
                 <li key={m.guildId} className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-ion">{guildName(m.guild ?? m)}</span>
-                    <span className="text-sm text-nes-muted">
+                    <span className="font-medium">{guildName(m.guild ?? m)}</span>
+                    <span className="text-sm text-fg-muted">
                       joined {new Date(m.joinedAt).toLocaleDateString()}
                     </span>
                   </div>
@@ -176,31 +176,33 @@ function UserDetail({ userId }: { userId: string }) {
           )}
         </Panel>
 
-        {memberships[0] && (
-          <div className="xl:col-span-2">
-            <AiSummary guildId={memberships[0].guildId} userId={userId} guildLabel={guildName(memberships[0].guild ?? memberships[0])} />
-          </div>
-        )}
-
         <Panel title="Recent changes">
           {logs.length === 0 ? (
             <Empty>No changes in the last 7 days.</Empty>
           ) : (
-            <ul className="scrollbox flex max-h-80 flex-col gap-2 pr-1">
+            <ul className="scrollbox flex max-h-80 flex-col gap-2.5 pr-1">
               {logs.map((log) => (
-                <li key={log.id} className="flex flex-col border-l-2 border-ion/50 bg-steel-800/40 pl-3">
+                <li key={log.id} className="flex flex-col border-l-2 border-line-strong pl-3 text-sm">
                   <span>
-                    <span className="text-hazard">{log.field}</span>{' '}
-                    <span className="text-nes-muted">{logValue(log.oldValue)}</span> &rarr;{' '}
-                    {logValue(log.newValue)}
+                    <span className="font-medium text-lamp">{log.field}</span>{' '}
+                    <span className="text-fg-muted">{logValue(log.oldValue)}</span>{' '}
+                    <span className="text-fg-faint">&rarr;</span> {logValue(log.newValue)}
                   </span>
-                  <span className="text-sm text-nes-muted">{timeAgo(log.timestamp)}</span>
+                  <span className="text-xs text-fg-faint">{timeAgo(log.timestamp)}</span>
                 </li>
               ))}
             </ul>
           )}
         </Panel>
       </div>
+
+      {memberships[0] && (
+        <AiSummary
+          guildId={memberships[0].guildId}
+          userId={userId}
+          guildLabel={guildName(memberships[0].guild ?? memberships[0])}
+        />
+      )}
     </div>
   )
 }

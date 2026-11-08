@@ -3,17 +3,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import {
+  Avatar,
   Empty,
   ErrorText,
   Loading,
   Panel,
-  PixelAvatar,
   RowButton,
   StatusBadge,
   guildName,
   statusOf,
   timeAgo,
-} from '@/components/retro'
+} from '@/components/ui'
 import { api } from '@/lib/api'
 import { LIVE_REFRESH_MS, useGuilds, useUsers } from '@/lib/queries'
 import { cn } from '@/lib/utils'
@@ -47,12 +47,12 @@ export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
     .sort((a: any, b: any) => a.username.localeCompare(b.username))
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="flex items-center gap-3">
-          <span className="inline-block size-3 pulse-alert bg-blood" aria-hidden />
-          <span className="font-display text-xs font-bold tracking-wider text-blood">LIVE</span>
-          <span className="text-nes-muted">
+        <p className="flex items-center gap-3 text-sm">
+          <span className="live-dot" aria-hidden />
+          <span className="eyebrow text-crimson">Live</span>
+          <span className="text-fg-muted">
             refreshes every {LIVE_REFRESH_MS / 1000} s
             {live.dataUpdatedAt > 0 && `, last at ${clock(new Date(live.dataUpdatedAt).toISOString())}`}
           </span>
@@ -63,7 +63,7 @@ export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
               <button
                 key={guild.id}
                 type="button"
-                className={cn('nes-btn', guild.id === guildId && 'is-primary')}
+                className="btn"
                 aria-pressed={guild.id === guildId}
                 onClick={() => setPickedGuild(guild.id)}
               >
@@ -74,7 +74,7 @@ export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
         )}
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-8 lg:grid-cols-2">
         <Panel title={`Online now (${online.length})`}>
           {users.isPending ? (
             <Loading />
@@ -83,16 +83,16 @@ export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
           ) : online.length === 0 ? (
             <Empty>Nobody is online.</Empty>
           ) : (
-            <ul className="scrollbox flex max-h-96 flex-col gap-1 pr-1">
+            <ul className="scrollbox -mx-3 flex max-h-96 flex-col gap-0.5">
               {online.map((user) => (
                 <li key={user.id}>
                   <RowButton onClick={() => onOpenUser(user.id)}>
-                    <PixelAvatar user={user} size={32} />
-                    <span className="flex min-w-0 flex-1 flex-col">
+                    <Avatar user={user} size={30} />
+                    <span className="flex min-w-0 flex-1 flex-col leading-snug">
                       <span className="truncate">{user.username}</span>
                       {user.activities?.[0]?.name && (
-                        <span className="truncate text-lg text-ion">
-                          &gt; {user.activities[0].name}
+                        <span className="truncate text-sm text-patina">
+                          {user.activities[0].name}
                         </span>
                       )}
                     </span>
@@ -112,14 +112,14 @@ export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
           ) : (changes.data ?? []).length === 0 ? (
             <Empty>No presence or profile changes in the last minute.</Empty>
           ) : (
-            <ul className="scrollbox flex max-h-96 flex-col gap-1 pr-1">
+            <ul className="scrollbox -mx-3 flex max-h-96 flex-col gap-0.5">
               {(changes.data as any[]).map((user) => (
                 <li key={user.id}>
                   <RowButton onClick={() => onOpenUser(user.id)}>
-                    <PixelAvatar user={user} size={32} />
+                    <Avatar user={user} size={30} />
                     <span className="min-w-0 flex-1 truncate">{user.username}</span>
                     <StatusBadge status={statusOf(user)} compact />
-                    <span className="text-sm text-nes-muted">{timeAgo(user.updatedAt)}</span>
+                    <span className="text-sm text-fg-muted">{timeAgo(user.updatedAt)}</span>
                   </RowButton>
                 </li>
               ))}
@@ -167,20 +167,20 @@ function VoiceList({
   if (list.length === 0) return <Empty>Nobody is in a voice channel.</Empty>
 
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="-mx-3 flex flex-col gap-0.5">
       {list.map((state) => (
         <li key={state.userId}>
           <RowButton onClick={() => onOpenUser(state.userId)}>
-            <PixelAvatar user={state.user} size={32} />
-            <span className="flex min-w-0 flex-1 flex-col">
+            <Avatar user={state.user} size={30} />
+            <span className="flex min-w-0 flex-1 flex-col leading-snug">
               <span className="truncate">{state.user?.username ?? state.userId}</span>
-              <span className="truncate text-sm text-nes-muted">&gt; {state.channelName ?? 'voice'}</span>
+              <span className="truncate text-sm text-fg-muted">{state.channelName ?? 'voice'}</span>
             </span>
-            <span className="flex flex-wrap justify-end gap-1 text-lg">
-              {state.isMuted && <Flag tone="text-hazard">MUTE</Flag>}
-              {state.isDeafened && <Flag tone="text-blood">DEAF</Flag>}
-              {state.hasCamera && <Flag tone="text-ion">CAM</Flag>}
-              {state.isStreaming && <Flag tone="text-toxic">LIVE</Flag>}
+            <span className="flex flex-wrap justify-end gap-1">
+              {state.isMuted && <Flag tone="text-lamp">Muted</Flag>}
+              {state.isDeafened && <Flag tone="text-crimson">Deafened</Flag>}
+              {state.hasCamera && <Flag tone="text-patina">Camera</Flag>}
+              {state.isStreaming && <Flag tone="text-moss">Streaming</Flag>}
             </span>
           </RowButton>
         </li>
@@ -190,7 +190,7 @@ function VoiceList({
 }
 
 function Flag({ tone, children }: { tone: string; children: React.ReactNode }) {
-  return <span className={cn('border-2 border-current px-1 leading-tight', tone)}>{children}</span>
+  return <span className={cn('chip is-toned uppercase', tone)}>{children}</span>
 }
 
 function MessageFeed({ messages, guild }: { messages: any[]; guild: any }) {
@@ -200,20 +200,22 @@ function MessageFeed({ messages, guild }: { messages: any[]; guild: any }) {
   )
 
   return (
-    <ol className="scrollbox flex max-h-96 flex-col gap-3 pr-1">
+    <ol className="scrollbox flex max-h-96 flex-col gap-4 pr-1">
       {messages.map((m) => (
         <li key={m.id} className="flex gap-3">
-          <PixelAvatar user={m.user} size={32} />
-          <div className="flex min-w-0 flex-col">
-            <span className="text-lg">
-              <span className="text-ion">{m.user?.username ?? m.userId}</span>{' '}
-              <span className="text-nes-muted">
-                in #{channelNames.get(m.channelId) ?? m.channelId} at {clock(m.timestamp)}
+          <Avatar user={m.user} size={30} />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-sm">
+              <span className="font-semibold">{m.user?.username ?? m.userId}</span>{' '}
+              <span className="text-fg-faint">
+                #{channelNames.get(m.channelId) ?? m.channelId} · {clock(m.timestamp)}
               </span>
             </span>
-            <p className="break-words">
-              {m.content || (m.hasMedia ? '' : <span className="text-nes-muted">(empty)</span>)}
-              {m.hasMedia && <span className="text-hazard"> [{m.media?.name ?? 'attachment'}]</span>}
+            <p className="break-words text-fg/90">
+              {m.content || (m.hasMedia ? '' : <span className="text-fg-faint">(empty)</span>)}
+              {m.hasMedia && (
+                <span className="text-sm text-patina"> [{m.media?.name ?? 'attachment'}]</span>
+              )}
             </p>
           </div>
         </li>
