@@ -15,7 +15,7 @@ const display = Cinzel({
 })
 
 export const metadata: Metadata = {
-  title: 'SOGGA · Arkham Archive',
+  title: 'Arkham Archive',
   description: 'Discord guild and user activity archive',
   robots: { index: false, follow: false },
 }

@@ -3,7 +3,7 @@ export function Emblem({ className }: { className?: string }) {
     <svg
       viewBox="0 0 48 48"
       role="img"
-      aria-label="SOGGA"
+      aria-label="Arkham Archive"
       className={className}
       fill="none"
       stroke="currentColor"
