@@ -10,6 +10,28 @@ import {
   YAxis,
 } from 'recharts'
 
+export const CHART = {
+  patina: '#72a99e',
+  lamp: '#d6ab5f',
+  moss: '#7db383',
+  grid: '#1d2a30',
+  axis: '#2f4149',
+  cursor: 'rgba(255,255,255,0.04)',
+  tick: { fill: '#94a3a0', fontSize: 12, fontFamily: 'var(--font-inter)' },
+}
+
+export function chartTooltip(unit: string) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any, react/display-name
+  return ({ active, payload, label }: any) =>
+    active && payload?.length ? (
+      <div className="rounded-[5px] border border-line-strong bg-surface px-3 py-1.5 text-sm shadow-lg">
+        <span className="text-fg-muted">{label}:</span>{' '}
+        <span className="font-semibold tabular-nums text-fg">{payload[0].value}</span>{' '}
+        <span className="text-fg-muted">{unit}</span>
+      </div>
+    ) : null
+}
+
 export function DailyBars({
   title,
   unit,
@@ -29,56 +51,28 @@ export function DailyBars({
   return (
     <figure className="flex flex-col gap-3">
       <figcaption className="flex items-baseline justify-between gap-4">
-        <span className="hud-label">{title}</span>
-        <span className="text-sm text-nes-muted">
+        <span className="eyebrow">{title}</span>
+        <span className="text-sm text-fg-muted tabular-nums">
           {total} {unit}
         </span>
       </figcaption>
       <div className="h-48" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={data}
-            margin={{ top: 8, right: 4, bottom: 0, left: -24 }}
-          >
-            <CartesianGrid
-              vertical={false}
-              stroke="#321a52"
-              strokeDasharray="2 4"
-            />
+          <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -24 }}>
+            <CartesianGrid vertical={false} stroke={CHART.grid} />
             <XAxis
               dataKey="label"
               tickLine={false}
-              axisLine={{ stroke: '#7a52a0' }}
-              tick={{
-                fill: '#b89fda',
-                fontSize: 13,
-                fontFamily: 'var(--font-comic)',
-              }}
+              axisLine={{ stroke: CHART.axis }}
+              tick={CHART.tick}
             />
-            <YAxis
-              allowDecimals={false}
-              tickLine={false}
-              axisLine={false}
-              tick={{
-                fill: '#b89fda',
-                fontSize: 13,
-                fontFamily: 'var(--font-comic)',
-              }}
-            />
-            <Tooltip
-              cursor={{ fill: 'rgba(176,107,255,0.14)' }}
-              content={({ active, payload, label }) =>
-                active && payload?.length ? (
-                  <div className="border-[3px] border-ink bg-hazard px-3 py-1 font-hud text-sm font-bold text-ink shadow-[4px_4px_0_0_#0b0414]">
-                    {label}: {payload[0].value} {unit}
-                  </div>
-                ) : null
-              }
-            />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={CHART.tick} />
+            <Tooltip cursor={{ fill: CHART.cursor }} content={chartTooltip(unit)} />
             <Bar
               dataKey="count"
               fill={color}
-              maxBarSize={36}
+              maxBarSize={32}
+              radius={[3, 3, 0, 0]}
               isAnimationActive={false}
             />
           </BarChart>

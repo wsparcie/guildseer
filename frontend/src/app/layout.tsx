@@ -1,22 +1,22 @@
 import type { Metadata } from 'next'
-import { Bangers, Comic_Neue } from 'next/font/google'
+import { Cinzel, Inter } from 'next/font/google'
 import './globals.css'
+import { Backdrop } from '@/components/Backdrop'
 import { QueryProvider } from '@/components/QueryProvider'
 
-const display = Bangers({
-  weight: '400',
-  subsets: ['latin'],
-  variable: '--font-bangers',
+const sans = Inter({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-inter',
 })
-const hud = Comic_Neue({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  variable: '--font-comic',
+const display = Cinzel({
+  weight: ['600', '700'],
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-cinzel',
 })
 
 export const metadata: Metadata = {
-  title: 'Why So Serious?',
-  description: 'Discord guild and user activity tracker',
+  title: 'SOGGA · Arkham Archive',
+  description: 'Discord guild and user activity archive',
   robots: { index: false, follow: false },
 }
 
@@ -26,8 +26,9 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${display.variable} ${hud.variable}`}>
+    <html lang="en" className={`${sans.variable} ${display.variable}`}>
       <body>
+        <Backdrop />
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

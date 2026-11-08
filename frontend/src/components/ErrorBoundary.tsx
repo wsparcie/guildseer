@@ -31,23 +31,24 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.props.fallback) return this.props.fallback
 
     return (
-      <section className="nes-container is-dark with-title mx-auto flex w-full max-w-xl flex-col gap-5">
-        <h2 className="title">Kapow!</h2>
-        <p className="hud-label text-blood">Well, this view fell apart</p>
-        <pre className="font-mono overflow-x-auto whitespace-pre-wrap break-words text-sm text-nes-muted">
+      <section className="panel mx-auto flex w-full max-w-xl flex-col gap-4">
+        <header className="panel-head">
+          <h2 className="panel-title">This view failed to load</h2>
+        </header>
+        <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-sm text-crimson">
           {this.state.error.message || 'Unknown error'}
         </pre>
         {process.env.NODE_ENV === 'development' && this.state.error.stack && (
-          <details>
-            <summary className="cursor-pointer">Stack trace</summary>
+          <details className="text-fg-muted">
+            <summary className="cursor-pointer text-sm">Stack trace</summary>
             <pre className="mt-2 overflow-x-auto text-xs">{this.state.error.stack}</pre>
           </details>
         )}
         <div className="flex flex-wrap gap-3">
-          <button type="button" className="nes-btn is-primary" onClick={this.handleReset}>
-            Try Again
+          <button type="button" className="btn btn-primary" onClick={this.handleReset}>
+            Try again
           </button>
-          <button type="button" className="nes-btn" onClick={() => window.location.assign('/')}>
+          <button type="button" className="btn" onClick={() => window.location.assign('/')}>
             Reload
           </button>
         </div>

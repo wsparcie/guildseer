@@ -1,4 +1,4 @@
-import { PixelLogo } from '@/components/PixelLogo'
+import { Emblem } from '@/components/Emblem'
 
 const ERRORS: Record<string, string> = {
   forbidden: 'This Discord account is not allowed to use the dashboard.',
@@ -15,24 +15,27 @@ export default async function LoginPage({
   const message = error ? (ERRORS[error] ?? ERRORS.failed) : null
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="flex w-full max-w-md flex-col items-center gap-8">
-        <PixelLogo className="h-28 w-28 drop-shadow-[0_0_24px_rgba(93,214,0,0.45)] sm:h-32 sm:w-32" />
-        <section className="nes-container is-dark with-title flex w-full flex-col items-center gap-6 text-center">
-          <h1 className="title">Why So Serious?</h1>
-          <p className="hud-label text-ion">Clown Prince Analytics</p>
-          <p className="text-nes-muted">Discord activity tracker</p>
-          {message && <p className="nes-text is-error font-semibold">{message}</p>}
-          {/* A plain link: /auth/discord answers with a redirect to Discord. */}
-          <a href="/auth/discord" className="nes-btn is-primary w-full no-underline">
-            Join With Discord
-          </a>
-          <p className="animate-pulse font-display text-sm tracking-[0.2em] text-nes-muted">
-            Awaiting the punchline...
+    <main className="flex min-h-screen items-start justify-center px-4 pt-[14vh] pb-10">
+      <section className="panel flex w-full max-w-sm flex-col items-center gap-6 px-8 py-9 text-center">
+        <Emblem className="h-14 w-14 text-fg" />
+        <div className="flex flex-col items-center gap-2">
+          <h1 className="wordmark text-3xl">SOGGA</h1>
+          <p className="eyebrow">Arkham Archive</p>
+        </div>
+        <div className="rule w-full" aria-hidden />
+        <p className="text-sm text-fg-muted">
+          Restricted access. Sign in with an authorised Discord account.
+        </p>
+        {message && (
+          <p className="w-full rounded-[5px] border border-crimson/40 bg-crimson/10 px-3 py-2 text-sm text-crimson">
+            {message}
           </p>
-        </section>
-        <div className="hazard-tape h-2 w-40 opacity-80" aria-hidden />
-      </div>
+        )}
+        {/* A plain link: /auth/discord answers with a redirect to Discord. */}
+        <a href="/auth/discord" className="btn btn-primary w-full py-2.5">
+          Sign in with Discord
+        </a>
+      </section>
     </main>
   )
 }

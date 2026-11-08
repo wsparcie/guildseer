@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { CHART, chartTooltip } from '@/components/ActivityChart'
 import {
   Empty,
   ErrorText,
@@ -17,7 +18,7 @@ import {
   Meter,
   Panel,
   formatNumber,
-} from '@/components/retro'
+} from '@/components/ui'
 import { api } from '@/lib/api'
 import { REFRESH_MS } from '@/lib/queries'
 
@@ -50,12 +51,12 @@ export function RhythmCharts({
       <Bars
         title="By hour (Polish time)"
         data={byHour.map((count, hour) => ({ label: String(hour), count }))}
-        color="#b06bff"
+        color={CHART.patina}
       />
       <Bars
         title="By weekday"
         data={byWeekday.map((count, i) => ({ label: WEEKDAYS[i], count }))}
-        color="#5dd600"
+        color={CHART.lamp}
       />
     </div>
   )
@@ -66,7 +67,10 @@ export function VoicePanel({ guildId }: { guildId: string }) {
   const voice = activity.data?.voice ?? []
   const top = voice[0]?.joins ?? 0
   return (
-    <Panel title="Top voice channels, 7 days">
+    <Panel
+      title="Top voice channels"
+      aside={<span className="text-xs text-fg-faint">joins · people, 7 days</span>}
+    >
       {activity.isPending ? (
         <Loading />
       ) : activity.error ? (
@@ -78,18 +82,18 @@ export function VoicePanel({ guildId }: { guildId: string }) {
           {voice.map((v) => (
             <li
               key={v.channelId}
-              className="grid grid-cols-[minmax(0,10rem)_1fr_6rem] items-center gap-3"
+              className="grid grid-cols-[minmax(0,10rem)_1fr_5.5rem] items-center gap-3"
             >
-              <span className="truncate">&gt; {v.name ?? v.channelId}</span>
+              <span className="truncate">{v.name ?? v.channelId}</span>
               <Meter
                 value={v.joins}
                 max={top}
                 tone="success"
                 label={`${v.joins} joins`}
               />
-              <span className="text-right">
+              <span className="text-right tabular-nums">
                 {formatNumber(v.joins)}{' '}
-                <span className="text-nes-muted">/ {v.members}p</span>
+                <span className="text-fg-faint">· {v.members}</span>
               </span>
             </li>
           ))}
@@ -110,50 +114,21 @@ function Bars({
 }) {
   return (
     <figure className="flex flex-col gap-3">
-      <figcaption className="hud-label">{title}</figcaption>
+      <figcaption className="eyebrow">{title}</figcaption>
       <div className="h-48" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={data}
-            margin={{ top: 8, right: 4, bottom: 0, left: -24 }}
-          >
-            <CartesianGrid
-              vertical={false}
-              stroke="#321a52"
-              strokeDasharray="2 4"
-            />
+          <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -24 }}>
+            <CartesianGrid vertical={false} stroke={CHART.grid} />
             <XAxis
               dataKey="label"
               tickLine={false}
-              axisLine={{ stroke: '#7a52a0' }}
-              tick={{
-                fill: '#b89fda',
-                fontSize: 13,
-                fontFamily: 'var(--font-comic)',
-              }}
+              axisLine={{ stroke: CHART.axis }}
+              tick={CHART.tick}
               interval="preserveStartEnd"
             />
-            <YAxis
-              allowDecimals={false}
-              tickLine={false}
-              axisLine={false}
-              tick={{
-                fill: '#b89fda',
-                fontSize: 13,
-                fontFamily: 'var(--font-comic)',
-              }}
-            />
-            <Tooltip
-              cursor={{ fill: 'rgba(176,107,255,0.14)' }}
-              content={({ active, payload, label }) =>
-                active && payload?.length ? (
-                  <div className="border-[3px] border-ink bg-hazard px-3 py-1 font-hud text-sm font-bold text-ink shadow-[4px_4px_0_0_#0b0414]">
-                    {label}: {payload[0].value} messages
-                  </div>
-                ) : null
-              }
-            />
-            <Bar dataKey="count" fill={color} isAnimationActive={false} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={CHART.tick} />
+            <Tooltip cursor={{ fill: CHART.cursor }} content={chartTooltip('messages')} />
+            <Bar dataKey="count" fill={color} radius={[3, 3, 0, 0]} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
