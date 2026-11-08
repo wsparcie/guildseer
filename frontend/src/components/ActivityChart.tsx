@@ -1,6 +1,14 @@
 'use client'
 
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 
 export function DailyBars({
   title,
@@ -21,28 +29,58 @@ export function DailyBars({
   return (
     <figure className="flex flex-col gap-3">
       <figcaption className="flex items-baseline justify-between gap-4">
-        <span className="font-pixel text-xs">{title}</span>
-        <span className="text-nes-muted">
+        <span className="hud-label">{title}</span>
+        <span className="text-sm text-nes-muted">
           {total} {unit}
         </span>
       </figcaption>
       <div className="h-48" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -24 }}>
-            <CartesianGrid vertical={false} stroke="#4a5059" strokeDasharray="4 4" />
-            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: '#adafbc' }} tick={{ fill: '#adafbc', fontSize: 18 }} />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: '#adafbc', fontSize: 18 }} />
+          <BarChart
+            data={data}
+            margin={{ top: 8, right: 4, bottom: 0, left: -24 }}
+          >
+            <CartesianGrid
+              vertical={false}
+              stroke="#321a52"
+              strokeDasharray="2 4"
+            />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={{ stroke: '#7a52a0' }}
+              tick={{
+                fill: '#b89fda',
+                fontSize: 13,
+                fontFamily: 'var(--font-comic)',
+              }}
+            />
+            <YAxis
+              allowDecimals={false}
+              tickLine={false}
+              axisLine={false}
+              tick={{
+                fill: '#b89fda',
+                fontSize: 13,
+                fontFamily: 'var(--font-comic)',
+              }}
+            />
             <Tooltip
-              cursor={{ fill: 'rgba(255,255,255,0.08)' }}
+              cursor={{ fill: 'rgba(176,107,255,0.14)' }}
               content={({ active, payload, label }) =>
                 active && payload?.length ? (
-                  <div className="border-4 border-nes-white bg-nes-bg px-3 py-1 text-lg">
+                  <div className="border-[3px] border-ink bg-hazard px-3 py-1 font-hud text-sm font-bold text-ink shadow-[4px_4px_0_0_#0b0414]">
                     {label}: {payload[0].value} {unit}
                   </div>
                 ) : null
               }
             />
-            <Bar dataKey="count" fill={color} maxBarSize={36} isAnimationActive={false} />
+            <Bar
+              dataKey="count"
+              fill={color}
+              maxBarSize={36}
+              isAnimationActive={false}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -63,13 +101,20 @@ export function DailyBars({
 }
 
 function perDay(timestamps: string[], days: number) {
-  const buckets = new Map<string, { key: string; label: string; count: number }>()
+  const buckets = new Map<
+    string,
+    { key: string; label: string; count: number }
+  >()
   for (let i = days - 1; i >= 0; i--) {
     const day = new Date()
     day.setHours(0, 0, 0, 0)
     day.setDate(day.getDate() - i)
     const key = dayKey(day)
-    buckets.set(key, { key, label: day.toLocaleDateString('en-US', { weekday: 'short' }), count: 0 })
+    buckets.set(key, {
+      key,
+      label: day.toLocaleDateString('en-US', { weekday: 'short' }),
+      count: 0,
+    })
   }
   for (const ts of timestamps) {
     const bucket = buckets.get(dayKey(new Date(ts)))

@@ -11,10 +11,10 @@ import { UsersView } from '@/components/views/UsersView'
 import { cn } from '@/lib/utils'
 
 const VIEWS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'users', label: 'Users' },
-  { id: 'guilds', label: 'Guilds' },
-  { id: 'live', label: 'Live' },
+  { id: 'overview', label: 'Overview', code: '01' },
+  { id: 'users', label: 'Users', code: '02' },
+  { id: 'guilds', label: 'Guilds', code: '03' },
+  { id: 'live', label: 'Live', code: '04' },
 ] as const
 
 type View = (typeof VIEWS)[number]['id']
@@ -34,24 +34,44 @@ export function Dashboard() {
   }
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 sm:px-6">
-      <header className="flex flex-wrap items-end justify-between gap-6">
-        <div className="flex flex-col gap-4">
-          <PixelLogo className="w-56 sm:w-72" />
-          <p className="text-nes-muted">Discord activity tracker</p>
+    <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8">
+      <header className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <PixelLogo className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
+            <div className="flex flex-col gap-1">
+              <h1 className="font-display text-4xl leading-none tracking-wide text-hazard sm:text-5xl">
+                Why So Serious?
+              </h1>
+              <span className="hud-label text-ion">Clown Prince Analytics</span>
+              <span className="text-sm text-nes-muted">Discord activity tracker</span>
+            </div>
+          </div>
+          <SessionBar />
         </div>
-        <SessionBar />
+        <div className="scan-rule" aria-hidden />
       </header>
 
-      <nav aria-label="Views" className="flex flex-wrap gap-3">
+      <nav
+        aria-label="Views"
+        className="flex flex-wrap gap-2 border-b border-steel-600 pb-3"
+      >
         {VIEWS.map((v) => (
           <button
             key={v.id}
             type="button"
-            className={cn('nes-btn', view === v.id && 'is-primary')}
+            className={cn('nes-btn flex items-center gap-2', view === v.id && 'is-primary')}
             aria-current={view === v.id ? 'page' : undefined}
             onClick={() => setView(v.id)}
           >
+            <span
+              className={cn(
+                'text-[0.55rem] tracking-[0.1em] opacity-70',
+                view === v.id && 'opacity-90',
+              )}
+            >
+              {v.code}
+            </span>
             {v.label}
           </button>
         ))}

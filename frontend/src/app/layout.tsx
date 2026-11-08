@@ -1,21 +1,21 @@
 import type { Metadata } from 'next'
-import { Press_Start_2P, VT323 } from 'next/font/google'
+import { Bangers, Comic_Neue } from 'next/font/google'
 import './globals.css'
 import { QueryProvider } from '@/components/QueryProvider'
 
-const pixel = Press_Start_2P({
+const display = Bangers({
   weight: '400',
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-press-start',
+  subsets: ['latin'],
+  variable: '--font-bangers',
 })
-const terminal = VT323({
-  weight: '400',
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-vt323',
+const hud = Comic_Neue({
+  weight: ['400', '700'],
+  subsets: ['latin'],
+  variable: '--font-comic',
 })
 
 export const metadata: Metadata = {
-  title: 'SOGGA',
+  title: 'Why So Serious?',
   description: 'Discord guild and user activity tracker',
   robots: { index: false, follow: false },
 }
@@ -26,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${pixel.variable} ${terminal.variable}`}>
+    <html lang="en" className={`${display.variable} ${hud.variable}`}>
       <body>
         <QueryProvider>{children}</QueryProvider>
       </body>
