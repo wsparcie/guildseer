@@ -165,3 +165,10 @@ DEPLOY:
 - produkcja: Coolify z `docker-compose.coolify.yml` (backend, frontend na porcie 3000, TimescaleDB, Redis); push do `main` w Gitea uruchamia redeploy
 - schemat bazy: `prisma db push` przy starcie kontenera
 - lokalnie: `docker compose up` (bazy), `cd backend && npm run start:dev`, `cd frontend && npm run dev`; testy: `make test`
+
+## Development
+
+- bazy: `docker compose up`
+- backend: `cd backend && npm run start:dev`
+- frontend: `cd frontend && npm run dev`
+- testy: `make test`
