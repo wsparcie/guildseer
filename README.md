@@ -16,7 +16,7 @@ backend: Node.js 22 + NestJS 11 (Fastify) + Necord (discord.js 14)
 
 database: PostgreSQL 17 z TimescaleDB (hypertabele) + Prisma 6, Redis 7 (cache, limity)
 
-frontend: React 19 + Next.js 15 (Tailwind v4 + NES.css)
+frontend: React 19 + Next.js 15 (Tailwind v4)
 
 devops: Docker + Coolify (Docker Compose), obrazy przypięte po digest, auto-deploy z Gitea (webhook)
 
@@ -26,13 +26,7 @@ AI: Google Gemini (`gemini-2.5-flash`, function calling)
 
 STYLE:
 
-https://nostalgic-css.github.io/NES.css/
-
-https://github.com/nostalgic-css/NES.css
-
-https://github.com/matt-auckland/retro-css
-
-https://github.com/N-Ziermann/NesPaletteEditor
+stonowany motyw Gotham / Arkham: ciemne turkusowo-grafitowe tło, światło latarni (bursztyn) jako akcent, patyna dla danych; czytelny Inter, Cinzel tylko w nagłówkach; w tle sylwetka azylu, brama i deszcz
 
 DESCRIPTION:
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { PixelAvatar } from '@/components/retro'
+import { Avatar } from '@/components/ui'
 import { api } from '@/lib/api'
 
 /** Signed-in user and a logout button; a missing session sends the browser to /login. */
@@ -19,19 +19,17 @@ export function SessionBar() {
     : null
 
   return (
-    <div className="flex items-center gap-4 border border-steel-500 bg-steel-900/80 px-3 py-2 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.7)]">
+    <div className="flex items-center gap-3">
       {me && (
         <>
-          <PixelAvatar user={{ username: me.username, avatar }} size={40} />
+          <Avatar user={{ username: me.username, avatar }} size={34} />
           <span className="flex flex-col leading-tight">
-            <span className="hud-label text-hazard">Operator</span>
-            <span className="font-display text-sm font-semibold tracking-wide text-ivory">
-              {me.username}
-            </span>
+            <span className="text-xs text-fg-faint">Signed in as</span>
+            <span className="text-sm font-semibold text-fg">{me.username}</span>
           </span>
         </>
       )}
-      <button type="button" onClick={logout} className="nes-btn is-error ml-2">
+      <button type="button" onClick={logout} className="btn btn-quiet ml-2">
         Log out
       </button>
     </div>
