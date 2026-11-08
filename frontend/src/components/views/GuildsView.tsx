@@ -101,7 +101,7 @@ function GuildDetail({
       <div className="nes-container is-dark flex flex-col gap-2">
         <h2 className="text-base sm:text-lg">{guildName(g)}</h2>
         {g.description?.value && <p className="text-nes-muted">{g.description.value}</p>}
-        <span className="text-lg text-nes-muted">
+        <span className="text-sm text-nes-muted">
           {textChannels.length} text · {voiceChannels.length} voice · {realRoles(g.roles).length}{' '}
           roles · tracked since {new Date(g.createdAt).toLocaleDateString()}
         </span>
@@ -172,7 +172,7 @@ function GuildDetail({
                     <button
                       type="button"
                       onClick={() => onOpenUser(m.userId)}
-                      className="flex items-center gap-3 font-terminal text-xl hover:text-nes-primary"
+                      className="flex items-center gap-3 font-hud text-base hover:text-hazard"
                     >
                       <PixelAvatar user={m.user} size={28} />
                       {m.user.username}

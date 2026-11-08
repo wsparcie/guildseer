@@ -1,8 +1,23 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Empty, ErrorText, Loading, Meter, Panel, formatNumber } from '@/components/retro'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import {
+  Empty,
+  ErrorText,
+  Loading,
+  Meter,
+  Panel,
+  formatNumber,
+} from '@/components/retro'
 import { api } from '@/lib/api'
 import { REFRESH_MS } from '@/lib/queries'
 
@@ -17,24 +32,31 @@ function useActivity(guildId: string, userId?: string) {
 }
 
 /** When people write: by hour of day and by weekday (Polish time). */
-export function RhythmCharts({ guildId, userId }: { guildId: string; userId?: string }) {
+export function RhythmCharts({
+  guildId,
+  userId,
+}: {
+  guildId: string
+  userId?: string
+}) {
   const activity = useActivity(guildId, userId)
   if (activity.isPending) return <Loading />
   if (activity.error) return <ErrorText error={activity.error} />
   const { byHour, byWeekday } = activity.data.rhythm
-  if (byHour.every((v) => v === 0)) return <Empty>No messages in the last 14 days.</Empty>
+  if (byHour.every((v) => v === 0))
+    return <Empty>No messages in the last 14 days.</Empty>
 
   return (
     <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
       <Bars
         title="By hour (Polish time)"
         data={byHour.map((count, hour) => ({ label: String(hour), count }))}
-        color="#209cee"
+        color="#b06bff"
       />
       <Bars
         title="By weekday"
         data={byWeekday.map((count, i) => ({ label: WEEKDAYS[i], count }))}
-        color="#f7d51d"
+        color="#5dd600"
       />
     </div>
   )
@@ -56,11 +78,20 @@ export function VoicePanel({ guildId }: { guildId: string }) {
       ) : (
         <ul className="flex flex-col gap-3">
           {voice.map((v) => (
-            <li key={v.channelId} className="grid grid-cols-[minmax(0,10rem)_1fr_6rem] items-center gap-3">
+            <li
+              key={v.channelId}
+              className="grid grid-cols-[minmax(0,10rem)_1fr_6rem] items-center gap-3"
+            >
               <span className="truncate">&gt; {v.name ?? v.channelId}</span>
-              <Meter value={v.joins} max={top} tone="success" label={`${v.joins} joins`} />
+              <Meter
+                value={v.joins}
+                max={top}
+                tone="success"
+                label={`${v.joins} joins`}
+              />
               <span className="text-right">
-                {formatNumber(v.joins)} <span className="text-nes-muted">/ {v.members}p</span>
+                {formatNumber(v.joins)}{' '}
+                <span className="text-nes-muted">/ {v.members}p</span>
               </span>
             </li>
           ))}
@@ -70,21 +101,55 @@ export function VoicePanel({ guildId }: { guildId: string }) {
   )
 }
 
-function Bars({ title, data, color }: { title: string; data: { label: string; count: number }[]; color: string }) {
+function Bars({
+  title,
+  data,
+  color,
+}: {
+  title: string
+  data: { label: string; count: number }[]
+  color: string
+}) {
   return (
     <figure className="flex flex-col gap-3">
-      <figcaption className="font-pixel text-xs">{title}</figcaption>
+      <figcaption className="hud-label">{title}</figcaption>
       <div className="h-48" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -24 }}>
-            <CartesianGrid vertical={false} stroke="#4a5059" strokeDasharray="4 4" />
-            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: '#adafbc' }} tick={{ fill: '#adafbc', fontSize: 16 }} interval="preserveStartEnd" />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: '#adafbc', fontSize: 16 }} />
+          <BarChart
+            data={data}
+            margin={{ top: 8, right: 4, bottom: 0, left: -24 }}
+          >
+            <CartesianGrid
+              vertical={false}
+              stroke="#321a52"
+              strokeDasharray="2 4"
+            />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={{ stroke: '#7a52a0' }}
+              tick={{
+                fill: '#b89fda',
+                fontSize: 13,
+                fontFamily: 'var(--font-comic)',
+              }}
+              interval="preserveStartEnd"
+            />
+            <YAxis
+              allowDecimals={false}
+              tickLine={false}
+              axisLine={false}
+              tick={{
+                fill: '#b89fda',
+                fontSize: 13,
+                fontFamily: 'var(--font-comic)',
+              }}
+            />
             <Tooltip
-              cursor={{ fill: 'rgba(255,255,255,0.08)' }}
+              cursor={{ fill: 'rgba(176,107,255,0.14)' }}
               content={({ active, payload, label }) =>
                 active && payload?.length ? (
-                  <div className="border-4 border-nes-white bg-nes-bg px-3 py-1 text-lg">
+                  <div className="border-[3px] border-ink bg-hazard px-3 py-1 font-hud text-sm font-bold text-ink shadow-[4px_4px_0_0_#0b0414]">
                     {label}: {payload[0].value} messages
                   </div>
                 ) : null

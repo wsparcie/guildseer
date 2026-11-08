@@ -51,8 +51,8 @@ export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
     <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="flex items-center gap-3">
-          <span className="inline-block size-3 animate-pulse bg-nes-error" aria-hidden />
-          <span className="font-pixel text-xs text-nes-error">LIVE</span>
+          <span className="inline-block size-3 pulse-alert bg-blood" aria-hidden />
+          <span className="font-display text-xs font-bold tracking-wider text-blood">LIVE</span>
           <span className="text-nes-muted">
             refreshes every {LIVE_REFRESH_MS / 1000} s
             {live.dataUpdatedAt > 0 && `, last at ${clock(new Date(live.dataUpdatedAt).toISOString())}`}
@@ -92,7 +92,7 @@ export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate">{user.username}</span>
                       {user.activities?.[0]?.name && (
-                        <span className="truncate text-lg text-nes-primary">
+                        <span className="truncate text-lg text-ion">
                           &gt; {user.activities[0].name}
                         </span>
                       )}
@@ -120,7 +120,7 @@ export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
                     <PixelAvatar user={user} size={32} />
                     <span className="min-w-0 flex-1 truncate">{user.username}</span>
                     <StatusBadge status={statusOf(user)} compact />
-                    <span className="text-lg text-nes-muted">{timeAgo(user.updatedAt)}</span>
+                    <span className="text-sm text-nes-muted">{timeAgo(user.updatedAt)}</span>
                   </RowButton>
                 </li>
               ))}
@@ -176,13 +176,13 @@ function VoiceList({
             <PixelAvatar user={state.user} size={32} />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate">{state.user?.username ?? state.userId}</span>
-              <span className="truncate text-lg text-nes-muted">&gt; {state.channelName ?? 'voice'}</span>
+              <span className="truncate text-sm text-nes-muted">&gt; {state.channelName ?? 'voice'}</span>
             </span>
             <span className="flex flex-wrap justify-end gap-1 text-lg">
-              {state.isMuted && <Flag tone="text-nes-warning">MUTE</Flag>}
-              {state.isDeafened && <Flag tone="text-nes-error">DEAF</Flag>}
-              {state.hasCamera && <Flag tone="text-nes-primary">CAM</Flag>}
-              {state.isStreaming && <Flag tone="text-nes-success">LIVE</Flag>}
+              {state.isMuted && <Flag tone="text-hazard">MUTE</Flag>}
+              {state.isDeafened && <Flag tone="text-blood">DEAF</Flag>}
+              {state.hasCamera && <Flag tone="text-ion">CAM</Flag>}
+              {state.isStreaming && <Flag tone="text-toxic">LIVE</Flag>}
             </span>
           </RowButton>
         </li>
@@ -208,14 +208,14 @@ function MessageFeed({ messages, guild }: { messages: any[]; guild: any }) {
           <PixelAvatar user={m.user} size={32} />
           <div className="flex min-w-0 flex-col">
             <span className="text-lg">
-              <span className="text-nes-primary">{m.user?.username ?? m.userId}</span>{' '}
+              <span className="text-ion">{m.user?.username ?? m.userId}</span>{' '}
               <span className="text-nes-muted">
                 in #{channelNames.get(m.channelId) ?? m.channelId} at {clock(m.timestamp)}
               </span>
             </span>
             <p className="break-words">
               {m.content || (m.hasMedia ? '' : <span className="text-nes-muted">(empty)</span>)}
-              {m.hasMedia && <span className="text-nes-warning"> [{m.media?.name ?? 'attachment'}]</span>}
+              {m.hasMedia && <span className="text-hazard"> [{m.media?.name ?? 'attachment'}]</span>}
             </p>
           </div>
         </li>
