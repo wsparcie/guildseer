@@ -3,7 +3,7 @@
 SOGGA Bot is a Discord bot that archives guild/user/message/voice activity into databases and exposes it through a REST API and a dashboard.
 
 - `backend/` – NestJS (Fastify) app: Discord gateway and slash commands (necord/discord.js), Prisma + PostgreSQL/TimescaleDB, Redis cache, Discord OAuth dashboard login, Gemini AI, Swagger. Modules live in `backend/src/modules/` (`ai`, `analytics`, `api`, `auth`, `database`, `discord`).
-- `frontend/` – Next.js 15 dashboard (React 19, Tailwind v4, NES.css) consuming the backend `/api` endpoints; Next rewrites `/api` and `/auth` to the backend.
+- `frontend/` – Next.js 15 dashboard (React 19, Tailwind v4, Joker comic-book theme) consuming the backend `/api` endpoints; Next rewrites `/api` and `/auth` to the backend.
 - `docker-compose.yml` – local infrastructure. `README.md` is the project brief (stack, style, data model, features, commands, privacy rules); the other `*.md` files at the root are planning notes.
 
 Note: `.github/copilot-instructions.md` does not exist in this repo, so this file is based on the code and `package.json` files.
@@ -42,10 +42,15 @@ make test    # runs all backend unit tests (Jest + ts-jest)
 
 ## Frontend style
 
-- Retro NES look, as the README's STYLE section asks: NES.css 2.3.0, its `nes-core.min.css` (no character icons) imported into Tailwind's `base` layer in `globals.css`, so Tailwind utilities always override it. Use NES classes (`nes-container is-dark with-title`, `nes-btn`, `nes-progress`, `nes-table is-dark`, `nes-input is-dark`, `nes-text`) plus Tailwind for layout.
-- Fonts via `next/font` in `layout.tsx`: Press Start 2P for headings and buttons (`font-pixel`), VT323 for text and data (`font-terminal`). Colours are the `nes-*` tokens in `@theme` (`text-nes-primary`, `bg-nes-success`...).
-- Shared building blocks are in `src/components/retro.tsx` (Panel, StatTile, StatusBadge, Meter, PixelAvatar, RowButton...), one file per view in `src/components/views/`, and the README logo is drawn as SVG pixels in `PixelLogo.tsx`.
-- No shadcn/ui, Radix or icon libraries.
+- The dashboard uses a Joker comic-book skin ("Why So Serious?"): loud pop-art colours (Joker purple + acid green, hot magenta, comic red), thick black ink outlines, hard offset "sticker" shadows, Ben-Day halftone dots and a Bangers display face. It replaced an earlier NES.css retro skin (and a short-lived Arkham/Batman variant); there is no theme switch.
+- The design system lives in `src/app/globals.css`. Tailwind v4 `@theme` defines the fonts and palette, then a `@layer components` block re-skins NES.css 2.3.0. NES.css is still imported (`nes-core.min.css`, no character icons) into Tailwind's `base` layer, but only for Bootstrap Reboot: every NES class the markup uses (`nes-container`, `nes-btn`, `nes-progress`, `nes-table is-dark`, `nes-input is-dark`, `nes-text`) is fully overridden by that block and is now just a styling hook. Re-pointing the `nes-*` tokens is deliberate, so components that still use `text-nes-muted` / `bg-nes-bg` inherit the look without edits. Use those classes plus Tailwind for layout; never rely on NES.css's own 8-bit appearance.
+- Palette tokens (`@theme`), kept by name but repointed to the comic palette: `void` / `abyss` / `steel-900..700` are aubergine surfaces, `steel-600/500` are near-black ink (so `border-steel-500` reads as an outline), `ash` / `bone` / `ivory` are text; `hazard` (+ `-hi` / `-dim`) = acid green (the main accent: selected, titles, corner brackets), `ion` (+ `-dim`) = Joker purple (data, links, meters), `toxic` green, `blood` comic red, `violet` hot magenta, `pow` comic yellow, `ink` outline black.
+- Fonts via `next/font` in `layout.tsx`: Bangers (`font-display` — headings, buttons, labels), Comic Neue (`font-hud` — body and data); CSS vars `--font-bangers` / `--font-comic`. `font-pixel` / `font-terminal` are kept as aliases so older class names still resolve.
+- Comic idioms in `globals.css`: `--comic-border` (3px solid ink), `--comic-shadow` (hard black offset, no blur), rotated green title tabs, pill progress gauges, white inked input boxes, a Ben-Day `body::before` dot overlay, plus `.halftone`, `.hazard-tape` (green/black), `.scan-rule` (green→purple→magenta sweep), `.pulse-alert` (magenta), `.hud-label`, `.speech-bubble` (the AI's lines, with a left tail) and `.sticker` (rotated comic badge). Animations respect `prefers-reduced-motion`.
+- Shared building blocks are in `src/components/retro.tsx` (`Panel`, `StatTile`, `StatusBadge`, `Meter`, `PixelAvatar`, `RowButton`, `RoleList`...), one file per view in `src/components/views/`. `PixelLogo.tsx` is a Joker playing-card crest (SVG, grinning clown face); `PixelAvatar` is an ink-framed image. Charts (`ActivityChart`, `RhythmCharts`) use the purple/green palette with a comic-sticker tooltip.
+- Branding copy: header "Why So Serious? / Clown Prince Analytics", login "Why So Serious? / Join With Discord / Awaiting the punchline...", a crashed view shows a "Kapow!" panel; keep that playful Joker tone for new UI text.
+- AI in the UI: `AiSummary` (backend `/api/guilds/:id/summary` + `/api/ai/status`, Gemini) renders on the Overview, Guilds and Users views — the Joker "reads the room" from a `.speech-bubble` with the model on a `.sticker`. The backend AI already existed; this surfaces it in the dashboard.
+- No shadcn/ui, Radix or icon libraries; icons are inline SVG or characters.
 
 ## Bot features (see README.md)
 

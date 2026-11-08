@@ -56,7 +56,7 @@ export function UsersView({
           <input
             id="user-search"
             type="search"
-            className="nes-input is-dark font-terminal text-xl"
+            className="nes-input is-dark font-hud text-base"
             placeholder="Search..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -118,7 +118,7 @@ function UserDetail({ userId }: { userId: string }) {
             <StatusBadge status={statusOf(u)} />
             {u.customStatus?.text && <span>&quot;{u.customStatus.text}&quot;</span>}
             {(u.activities ?? []).map((a: any) => (
-              <span key={a.name} className="text-nes-primary">
+              <span key={a.name} className="text-ion">
                 &gt; {a.name}
               </span>
             ))}
@@ -143,13 +143,13 @@ function UserDetail({ userId }: { userId: string }) {
             <DailyBars
               title="Messages"
               unit="messages"
-              color="#209cee"
+              color="#b06bff"
               timestamps={messages.map((m) => m.timestamp)}
             />
             <DailyBars
               title="Voice"
               unit="events"
-              color="#92cc41"
+              color="#4be06a"
               timestamps={voice.map((v) => v.timestamp)}
             />
           </div>
@@ -165,8 +165,8 @@ function UserDetail({ userId }: { userId: string }) {
               {memberships.map((m) => (
                 <li key={m.guildId} className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-nes-primary">{guildName(m.guild ?? m)}</span>
-                    <span className="text-lg text-nes-muted">
+                    <span className="text-ion">{guildName(m.guild ?? m)}</span>
+                    <span className="text-sm text-nes-muted">
                       joined {new Date(m.joinedAt).toLocaleDateString()}
                     </span>
                   </div>
@@ -189,13 +189,13 @@ function UserDetail({ userId }: { userId: string }) {
           ) : (
             <ul className="scrollbox flex max-h-80 flex-col gap-2 pr-1">
               {logs.map((log) => (
-                <li key={log.id} className="flex flex-col border-l-4 border-nes-line pl-3">
+                <li key={log.id} className="flex flex-col border-l-2 border-ion/50 bg-steel-800/40 pl-3">
                   <span>
-                    <span className="text-nes-warning">{log.field}</span>{' '}
+                    <span className="text-hazard">{log.field}</span>{' '}
                     <span className="text-nes-muted">{logValue(log.oldValue)}</span> &rarr;{' '}
                     {logValue(log.newValue)}
                   </span>
-                  <span className="text-lg text-nes-muted">{timeAgo(log.timestamp)}</span>
+                  <span className="text-sm text-nes-muted">{timeAgo(log.timestamp)}</span>
                 </li>
               ))}
             </ul>

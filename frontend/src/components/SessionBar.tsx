@@ -19,17 +19,19 @@ export function SessionBar() {
     : null
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-4 border border-steel-500 bg-steel-900/80 px-3 py-2 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.7)]">
       {me && (
         <>
           <PixelAvatar user={{ username: me.username, avatar }} size={40} />
           <span className="flex flex-col leading-tight">
-            <span className="font-pixel text-[0.6rem] text-nes-warning">PLAYER 1</span>
-            <span>{me.username}</span>
+            <span className="hud-label text-hazard">Operator</span>
+            <span className="font-display text-sm font-semibold tracking-wide text-ivory">
+              {me.username}
+            </span>
           </span>
         </>
       )}
-      <button type="button" onClick={logout} className="nes-btn is-error">
+      <button type="button" onClick={logout} className="nes-btn is-error ml-2">
         Log out
       </button>
     </div>

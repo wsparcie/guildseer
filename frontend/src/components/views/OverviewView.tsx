@@ -18,6 +18,7 @@ import {
   type Status,
 } from '@/components/retro'
 import { useGuilds, useUsers } from '@/lib/queries'
+import { AiSummary } from '@/components/AiSummary'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -71,6 +72,8 @@ export function OverviewView({
         <StatTile label="Voice events" value={formatNumber(totalVoice)} hint="joins, mutes, streams" />
       </div>
 
+      {guildList[0] && <AiSummary guildId={guildList[0].id} />}
+
       <div className="grid items-start gap-10 lg:grid-cols-2">
         <div className="flex flex-col gap-10">
           <Panel title="Status">
@@ -98,7 +101,7 @@ export function OverviewView({
                 {talkers.map((user, i) => (
                   <li key={user.id}>
                     <RowButton onClick={() => onOpenUser(user.id)}>
-                      <span className="w-6 font-pixel text-xs text-nes-warning">{i + 1}</span>
+                      <span className="w-6 font-display text-xs font-bold text-hazard">{i + 1}</span>
                       <PixelAvatar user={user} size={32} />
                       <span className="min-w-0 flex-1 truncate">{user.username}</span>
                       <span className="w-24 shrink-0">

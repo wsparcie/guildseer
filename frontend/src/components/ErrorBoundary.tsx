@@ -11,7 +11,7 @@ interface State {
   error: Error | null
 }
 
-/** Catches render errors in a view and shows a retro "game over" box instead of a blank page. */
+/** Catches render errors in a view and shows an Arkham-style system-failure panel instead of a blank page. */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null }
 
@@ -33,9 +33,9 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <section className="nes-container is-dark with-title mx-auto flex w-full max-w-xl flex-col gap-5">
-        <h2 className="title">Game over</h2>
-        <p className="nes-text is-error">This view crashed.</p>
-        <pre className="font-terminal overflow-x-auto whitespace-pre-wrap break-words text-lg text-nes-muted">
+        <h2 className="title">Kapow!</h2>
+        <p className="hud-label text-blood">Well, this view fell apart</p>
+        <pre className="font-mono overflow-x-auto whitespace-pre-wrap break-words text-sm text-nes-muted">
           {this.state.error.message || 'Unknown error'}
         </pre>
         {process.env.NODE_ENV === 'development' && this.state.error.stack && (
@@ -46,7 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
         )}
         <div className="flex flex-wrap gap-3">
           <button type="button" className="nes-btn is-primary" onClick={this.handleReset}>
-            Continue
+            Try Again
           </button>
           <button type="button" className="nes-btn" onClick={() => window.location.assign('/')}>
             Reload
