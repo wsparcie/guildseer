@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { ApiService } from './api.service';
 
 describe('ApiService', () => {
@@ -53,6 +54,13 @@ describe('ApiService', () => {
     });
   });
 
+  it('getUser throws NotFoundException when user is missing', async () => {
+    prisma.user.findUnique.mockResolvedValue(null);
+    await expect(service.getUser('missing')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
   it('getUserActivity returns messages, voice states and logs since N days', async () => {
     prisma.message.findMany.mockResolvedValue([{ id: 'm' }]);
     const result = await service.getUserActivity('u1', 2);
@@ -84,6 +92,13 @@ describe('ApiService', () => {
       activeVoiceUsers: 4,
       channelStats: [{ channelId: 'c1', messageCount: 9 }],
     });
+  });
+
+  it('getGuild throws NotFoundException when guild is missing', async () => {
+    prisma.guild.findUnique.mockResolvedValue(null);
+    await expect(service.getGuild('missing')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it('getLiveUsers returns cached data without hitting the database', async () => {
