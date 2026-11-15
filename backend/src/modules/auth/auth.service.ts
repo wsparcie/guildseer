@@ -29,7 +29,14 @@ export class AuthService {
   constructor(
     private config: ConfigService,
     private jwt: JwtService,
-  ) {}
+  ) {
+    const secret = this.config.get<string>('JWT_SECRET') ?? '';
+    if (secret.length < 32) {
+      throw new Error(
+        'JWT_SECRET must be set (at least 32 characters) before starting the API.',
+      );
+    }
+  }
 
   private get secret(): string {
     return this.config.get<string>('JWT_SECRET') ?? '';

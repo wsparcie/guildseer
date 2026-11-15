@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { JwtAuthGuard } from './jwt-auth.guard';
 import { SessionGuard } from './session.guard';
 
 @Module({
@@ -9,7 +10,7 @@ import { SessionGuard } from './session.guard';
   // missing secret disables the login instead of falling back to a default key.
   imports: [JwtModule.register({})],
   controllers: [AuthController],
-  providers: [AuthService, SessionGuard],
-  exports: [AuthService, SessionGuard],
+  providers: [AuthService, SessionGuard, JwtAuthGuard],
+  exports: [AuthService, SessionGuard, JwtAuthGuard],
 })
 export class AuthModule {}

@@ -10,16 +10,17 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { ApiService } from './api.service';
-import { SessionGuard } from '../auth/session.guard';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { SessionUser } from '../auth/auth.service';
 import { ActivityService } from '../analytics/activity.service';
 import { AiRateLimitError, AiService } from '../ai/ai.service';
 
 @ApiTags('api')
 @Controller('api')
-@UseGuards(SessionGuard)
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 export class ApiController {
   constructor(
     private apiService: ApiService,

@@ -38,6 +38,7 @@ async function bootstrap() {
       .setTitle('SOGGA Bot API')
       .setDescription('Discord bot API for guild and user tracking')
       .setVersion('1.0')
+      .addBearerAuth()
       .build();
 
     const document = SwaggerModule.createDocument(app, config);
