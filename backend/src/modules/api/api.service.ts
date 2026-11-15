@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { RedisService } from '../database/redis.service';
 
@@ -65,6 +65,10 @@ export class ApiService {
         },
       },
     });
+
+    if (!user) {
+      throw new NotFoundException(`User ${userId} not found`);
+    }
 
     const stats = await this.getUserStats(userId);
     return { ...user, stats };
@@ -137,6 +141,10 @@ export class ApiService {
         },
       },
     });
+
+    if (!guild) {
+      throw new NotFoundException(`Guild ${guildId} not found`);
+    }
 
     const stats = await this.getGuildStats(guildId);
     return { ...guild, stats };
