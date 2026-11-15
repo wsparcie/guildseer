@@ -11,11 +11,31 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import { ApiService } from './api.service';
 import { SessionGuard } from '../auth/session.guard';
 import type { SessionUser } from '../auth/auth.service';
 import { ActivityService } from '../analytics/activity.service';
 import { AiRateLimitError, AiService } from '../ai/ai.service';
+
+export class LimitQueryDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(200)
+  limit?: number;
+}
+
+export class DaysQueryDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(30)
+  days?: number;
+}
 
 @ApiTags('api')
 @Controller('api')
@@ -86,14 +106,16 @@ export class ApiController {
   // Global scope endpoints
   @Get('users')
   @ApiOperation({ summary: 'Get all users with stats' })
-  async getUsers(@Query('limit') limit?: number) {
-    return this.apiService.getUsers(limit || 50);
+  async getUsers(@Query() query: LimitQueryDto) {
+    const limit = query.limit ?? 50;
+    return this.apiService.getUsers(limit);
   }
 
   @Get('guilds')
   @ApiOperation({ summary: 'Get all guilds with stats' })
-  async getGuilds(@Query('limit') limit?: number) {
-    return this.apiService.getGuilds(limit || 50);
+  async getGuilds(@Query() query: LimitQueryDto) {
+    const limit = query.limit ?? 50;
+    return this.apiService.getGuilds(limit);
   }
 
   // User scope endpoints
@@ -113,8 +135,9 @@ export class ApiController {
   @ApiOperation({ summary: 'Get user activity timeline' })
   async getUserActivity(
     @Param('userId') userId: string,
-    @Query('days') days: number = 7,
+    @Query() query: DaysQueryDto,
   ) {
+    const days = query.days ?? 7;
     return this.apiService.getUserActivity(userId, days);
   }
 
@@ -142,8 +165,9 @@ export class ApiController {
   async getChannelMessages(
     @Param('guildId') guildId: string,
     @Param('channelId') channelId: string,
-    @Query('days') days: number = 7,
+    @Query() query: DaysQueryDto,
   ) {
+    const days = query.days ?? 7;
     return this.apiService.getChannelMessages(guildId, channelId, days);
   }
 
