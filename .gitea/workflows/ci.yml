@@ -27,6 +27,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -85,4 +86,7 @@ jobs:
         run: npm run build --if-present
       - name: e2e (not blocking yet)
         continue-on-error: true
-        run: npm run test:e2e --if-present
+        timeout-minutes: 10
+        # --forceExit: open handles (Discord/Redis clients) kept jest alive for 25+ min in guild_bot
+        run: |
+          if npm run | grep -qE '^  test:e2e$'; then npm run test:e2e -- --forceExit; else echo "no e2e script"; fi
