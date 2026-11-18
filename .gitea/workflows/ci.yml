@@ -78,7 +78,9 @@ jobs:
         run: npm run lint --if-present
       - name: typecheck
         run: |
-          if npm run | grep -qE '^  typecheck$'; then npm run typecheck; elif npm run | grep -qE '^  type-check$'; then npm run type-check; else echo "no typecheck script"; fi
+          # read package.json (npm run | grep -q breaks under pipefail: grep exits early, npm gets SIGPIPE)
+          t=$(node -p "const s=require('./package.json').scripts||{}; s.typecheck?'typecheck':(s['type-check']?'type-check':'')")
+          if [ -n "$t" ]; then npm run "$t"; else echo "no typecheck script"; fi
       - name: unit tests
         run: |
           if grep -q '"jest"' package.json; then npm test -- --passWithNoTests; else npm test --if-present; fi
@@ -89,4 +91,4 @@ jobs:
         timeout-minutes: 10
         # --forceExit: open handles (Discord/Redis clients) kept jest alive for 25+ min in guild_bot
         run: |
-          if npm run | grep -qE '^  test:e2e$'; then npm run test:e2e -- --forceExit; else echo "no e2e script"; fi
+          if node -e "process.exit((require('./package.json').scripts||{})['test:e2e']?0:1)"; then npm run test:e2e -- --forceExit; else echo "no e2e script"; fi
