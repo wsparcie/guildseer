@@ -3,6 +3,8 @@
 import { Fragment } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -235,6 +237,49 @@ export function ActivityHeatmap({
         Messages by weekday and hour (Polish time), last 14 days. Darker = busier.
       </p>
     </div>
+  )
+}
+
+/** Messages per day from the long-term aggregate (survives message retention). */
+export function LongTermTrend({ guildId }: { guildId: string }) {
+  const activity = useActivity(guildId)
+  const data = activity.data?.longTerm ?? []
+  const total = data.reduce((n, d) => n + d.count, 0)
+
+  if (activity.isPending) return <Loading />
+  if (activity.error) return <ErrorText error={activity.error} />
+  if (total === 0)
+    return <Empty>No long-term data yet (it builds up as the aggregate refreshes).</Empty>
+
+  return (
+    <figure className="flex flex-col gap-3">
+      <figcaption className="eyebrow">Messages per day (up to a year)</figcaption>
+      <div className="h-48" aria-hidden>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -24 }}>
+            <CartesianGrid vertical={false} stroke={CHART.grid} />
+            <XAxis
+              dataKey="day"
+              tickLine={false}
+              axisLine={{ stroke: CHART.axis }}
+              tick={CHART.tick}
+              interval="preserveStartEnd"
+              minTickGap={40}
+            />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={CHART.tick} />
+            <Tooltip cursor={{ fill: CHART.cursor }} content={chartTooltip('messages')} />
+            <Area
+              dataKey="count"
+              stroke={CHART.patina}
+              fill={CHART.patina}
+              fillOpacity={0.18}
+              strokeWidth={1.5}
+              isAnimationActive={false}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </figure>
   )
 }
 

@@ -54,13 +54,16 @@ make test    # runs all backend unit tests (Jest + ts-jest)
 
 ## Bot features (see README.md)
 
-- Commands are Necord classes in `modules/discord/`: `discord.commands.ts` (/help, /ping, /stats, /top, /activity), `ai.commands.ts` (/ask, /summary, /forget), `config.commands.ts` (/config group, Manage Server), `ai.listener.ts` (answers @mentions). Texts come from `messages.ts` in the server's language (pl/en); `widgets.ts` draws text charts for embeds.
+- Commands are Necord classes in `modules/discord/`: `discord.commands.ts` (/help, /ping, /stats, /top, /activity), `ai.commands.ts` (/ask, /summary, /forget), `config.commands.ts` (/config group, Manage Server), `privacy.commands.ts` (/privacy, /forget-me), `setup.commands.ts` (/setup buttons, Manage Server), `ai.listener.ts` (answers @mentions). Texts come from `messages.ts` in the server's language (pl/en); `widgets.ts` draws text charts for embeds.
 - `modules/analytics/activity.service.ts`: all activity aggregates (raw SQL on the hypertables, Polish time). Counts only: never return message contents from here. `test/ai-integration.ts` checks the SQL against a real PostgreSQL.
 - Member growth: `guildMemberAdd`/`guildMemberRemove` write a `membership_events` row (join/leave) and set/clear `UserGuild.leftAt` (soft leave), so member counts stay current and `ActivityService.memberTrend` shows joins/leaves per day.
 - `modules/database/write-buffer.service.ts`: message and voice rows are buffered and written with `createMany` every 2 s; the queue is bounded (5000) and drops the oldest row under a flood, so a busy server cannot exhaust memory or do one write per event.
 - `modules/ai/`: Gemini over REST (`gemini.client.ts`, no SDK), tools for the model (`ai-tools.ts`), prompts, per-member memory (`ai_messages`, `user_notes`) and per-server profile and notes (`guild_profiles`, `guild_notes`).
 - Rules the AI tools enforce: read-only and bound to the asking server; another member's data needs Manage Server (same as /activity); server notes need Manage Server. Keep these when adding tools.
 - AI is optional: without `GEMINI_API_KEY` everything else works and the AI commands say so. Limits in Redis: 10 AI requests per member per 10 minutes, plus per-member, per-guild and global daily budgets (`AI_USER_DAILY_LIMIT`, `AI_GUILD_DAILY_LIMIT`, `AI_GLOBAL_DAILY_LIMIT`) and an `AI_KILL_SWITCH`. The tools are read-only and fixed to the asking guild (arguments cannot change that); the prompts tell the model that notes and member text are data, not instructions.
+
+- Access tiers (dashboard): the OAuth `guilds` scope produces `adminGuilds` (owner / Manage Server) and `guilds` (admins plus moderators). Aggregate routes use the read set; member data, message content, settings, export and delete require the admin set. The frontend hides the Users/Live tabs and the settings/export/delete controls for non-admins.
+- Live view: the guild view subscribes to an SSE stream (`GET /api/guilds/:id/live`, 10 s) for live counts. WebSocket is not reachable through the single-port Next proxy, so SSE is used; the rest of the dashboard still polls.
 
 ## Code style
 

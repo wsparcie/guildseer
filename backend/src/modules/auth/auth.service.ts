@@ -11,16 +11,29 @@ const SESSION_SECONDS = 12 * 60 * 60;
 const STATE_SECONDS = 10 * 60;
 const DISCORD = 'https://discord.com';
 
-// Discord permission bits for "this person may administer a guild".
+// Discord permission bits. Admins manage a guild; moderators get read-only aggregates.
 const ADMINISTRATOR = 0x8n;
 const MANAGE_GUILD = 0x20n;
+const MODERATION =
+  (1n << 1n) | // KICK_MEMBERS
+  (1n << 2n) | // BAN_MEMBERS
+  (1n << 6n) | // MUTE_MEMBERS
+  (1n << 7n) | // DEAFEN_MEMBERS
+  (1n << 8n) | // MOVE_MEMBERS
+  (1n << 13n) | // MANAGE_MESSAGES
+  (1n << 40n); // MODERATE_MEMBERS
 
 export interface SessionUser {
   id: string;
   username: string;
   avatar: string | null;
-  /** Guilds the user owns or can Manage Server, where the bot is allowed to show data. */
+  /**
+   * Guilds the user can read in the dashboard: admins (owner / Manage Server) and
+   * moderators (any moderation permission). Queries are scoped to this set.
+   */
   guilds: string[];
+  /** Guilds the user fully administers; destructive/member/content routes need this. */
+  adminGuilds: string[];
 }
 
 interface DiscordGuild {
@@ -108,7 +121,12 @@ export class AuthService {
       this.fetchIdentity(access_token),
       this.fetchGuilds(access_token),
     ]);
-    return { ...identity, guilds: this.managedGuildIds(guilds) };
+    const adminGuilds = this.managedGuildIds(guilds);
+    return {
+      ...identity,
+      guilds: this.readableGuildIds(guilds),
+      adminGuilds,
+    };
   }
 
   private async exchange(code: string): Promise<{ access_token: string }> {
@@ -131,7 +149,7 @@ export class AuthService {
 
   private async fetchIdentity(
     accessToken: string,
-  ): Promise<Omit<SessionUser, 'guilds'>> {
+  ): Promise<Omit<SessionUser, 'guilds' | 'adminGuilds'>> {
     const response = await fetch(`${DISCORD}/api/users/@me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -156,7 +174,7 @@ export class AuthService {
     return (await response.json()) as DiscordGuild[];
   }
 
-  /** The guilds where the user is the owner or can Manage Server. */
+  /** The guilds where the user is the owner or can Manage Server (full access). */
   managedGuildIds(guilds: DiscordGuild[]): string[] {
     return guilds
       .filter(
@@ -168,6 +186,19 @@ export class AuthService {
       .map((guild) => guild.id);
   }
 
+  /** The guilds the user can read: admins plus anyone with a moderation permission. */
+  readableGuildIds(guilds: DiscordGuild[]): string[] {
+    return guilds
+      .filter((guild) => {
+        const permissions = safeBigInt(guild.permissions);
+        return (
+          guild.owner ||
+          (permissions & (ADMINISTRATOR | MANAGE_GUILD | MODERATION)) !== 0n
+        );
+      })
+      .map((guild) => guild.id);
+  }
+
   signSession(user: SessionUser, epoch = 0): string {
     return this.jwt.sign(
       {
@@ -175,6 +206,7 @@ export class AuthService {
         username: user.username,
         avatar: user.avatar,
         guilds: user.guilds,
+        adminGuilds: user.adminGuilds,
         epoch,
       },
       { secret: this.secret, expiresIn: SESSION_SECONDS, algorithm: 'HS256' },
@@ -190,6 +222,7 @@ export class AuthService {
         username: string;
         avatar: string | null;
         guilds: string[];
+        adminGuilds?: string[];
         epoch?: number;
       }>(token, { secret: this.secret, algorithms: ['HS256'] });
       return {
@@ -197,6 +230,9 @@ export class AuthService {
         username: payload.username,
         avatar: payload.avatar,
         guilds: Array.isArray(payload.guilds) ? payload.guilds : [],
+        adminGuilds: Array.isArray(payload.adminGuilds)
+          ? payload.adminGuilds
+          : [],
         epoch: Number(payload.epoch) || 0,
       };
     } catch {
@@ -222,7 +258,8 @@ export class AuthService {
     const decoded = this.decode(token);
     if (!decoded) return null;
     try {
-      const current = Number(await this.redis.get(this.epochKey(decoded.id))) || 0;
+      const current =
+        Number(await this.redis.get(this.epochKey(decoded.id))) || 0;
       if (decoded.epoch !== current) return null;
     } catch {
       // Redis unavailable: fall back to the signature check.

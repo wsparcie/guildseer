@@ -134,8 +134,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
         else await this.$executeRawUnsafe(step.sql);
         console.log(`🗜️  ${step.label} ready`);
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : String(error);
+        const message = error instanceof Error ? error.message : String(error);
         console.log(`⏳ ${step.label} skipped: ${message}`);
       }
     }

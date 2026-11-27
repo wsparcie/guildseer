@@ -16,7 +16,7 @@ async function main() {
   const prisma = new PrismaClient();
   const api = new ApiService(
     { prisma } as any,
-    { get: async () => null, set: async () => undefined } as any,
+    { get: () => null, set: () => undefined } as any,
     {} as any,
     {} as any,
   );
@@ -110,7 +110,7 @@ async function main() {
   await prisma.$disconnect();
 }
 
-main().catch(async (error) => {
+main().catch((error) => {
   console.error(error);
   process.exit(1);
 });
