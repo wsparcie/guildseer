@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { randomBytes, timingSafeEqual } from 'crypto';
+import { RedisService } from '../database/redis.service';
 import { serializeCookie } from './cookies';
 
 export const SESSION_COOKIE = 'sogga_session';
@@ -31,6 +32,7 @@ export class AuthService {
   constructor(
     private config: ConfigService,
     private jwt: JwtService,
+    private redis: RedisService,
   ) {}
 
   private get secret(): string {
@@ -149,19 +151,20 @@ export class AuthService {
       .map((guild) => guild.id);
   }
 
-  signSession(user: SessionUser): string {
+  signSession(user: SessionUser, epoch = 0): string {
     return this.jwt.sign(
       {
         sub: user.id,
         username: user.username,
         avatar: user.avatar,
         guilds: user.guilds,
+        epoch,
       },
       { secret: this.secret, expiresIn: SESSION_SECONDS, algorithm: 'HS256' },
     );
   }
 
-  verifySession(token?: string): SessionUser | null {
+  private decode(token?: string): (SessionUser & { epoch: number }) | null {
     if (!token || !this.isConfigured()) return null;
     try {
       const payload = this.jwt.verify<{
@@ -169,16 +172,53 @@ export class AuthService {
         username: string;
         avatar: string | null;
         guilds: string[];
+        epoch?: number;
       }>(token, { secret: this.secret, algorithms: ['HS256'] });
       return {
         id: payload.sub,
         username: payload.username,
         avatar: payload.avatar,
         guilds: Array.isArray(payload.guilds) ? payload.guilds : [],
+        epoch: Number(payload.epoch) || 0,
       };
     } catch {
       return null;
     }
+  }
+
+  verifySession(token?: string): SessionUser | null {
+    const decoded = this.decode(token);
+    if (!decoded) return null;
+    const { epoch, ...user } = decoded;
+    return user;
+  }
+
+  async authorize(token?: string): Promise<SessionUser | null> {
+    const decoded = this.decode(token);
+    if (!decoded) return null;
+    try {
+      const current = Number(await this.redis.get(this.epochKey(decoded.id))) || 0;
+      if (decoded.epoch !== current) return null;
+    } catch {
+    }
+    const { epoch, ...user } = decoded;
+    return user;
+  }
+
+  async currentEpoch(userId: string): Promise<number> {
+    try {
+      return Number(await this.redis.get(this.epochKey(userId))) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  async logoutEverywhere(userId: string): Promise<void> {
+    await this.redis.incrNoExpiry(this.epochKey(userId));
+  }
+
+  private epochKey(userId: string): string {
+    return `sess:epoch:${userId}`;
   }
 
   private cookie(name: string, value: string, maxAge: number, path: string) {
