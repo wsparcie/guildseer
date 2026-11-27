@@ -1,21 +1,10 @@
 import type { Metadata } from 'next'
-import { Cinzel, Inter } from 'next/font/google'
 import './globals.css'
 import { Backdrop } from '@/components/Backdrop'
 import { QueryProvider } from '@/components/QueryProvider'
 
-// Inter: everything you read. Cinzel: engraved capitals for the wordmark and panel titles.
-// next/font downloads both at build time and serves them from this site, so browsers never
-// contact Google.
-const sans = Inter({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-inter',
-})
-const display = Cinzel({
-  weight: ['600', '700'],
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-cinzel',
-})
+// Fonts (Inter, Cinzel) are self-hosted and declared with @font-face in globals.css, so
+// there is no build-time request to Google Fonts.
 
 export const metadata: Metadata = {
   title: 'SOGGA · Arkham Archive',
@@ -29,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable}`}>
+    <html lang="en">
       <body>
         <Backdrop />
         <QueryProvider>{children}</QueryProvider>
