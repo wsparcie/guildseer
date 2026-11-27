@@ -74,6 +74,7 @@ describe('AuthController', () => {
       username: 'kamil',
       avatar: null,
       guilds: ['g1', 'g2'],
+      adminGuilds: ['g1', 'g2'],
     });
     const reply = fakeReply();
     await controller.callback(withState('s') as any, reply, 'code', 's');
@@ -87,6 +88,7 @@ describe('AuthController', () => {
       username: 'kamil',
       avatar: null,
       guilds: ['g1', 'g2'],
+      adminGuilds: ['g1', 'g2'],
     });
   });
 
@@ -107,7 +109,15 @@ describe('AuthController', () => {
       .mockResolvedValue(undefined);
     const reply = fakeReply();
     await controller.logoutAll(
-      { user: { id: '111', username: 'k', avatar: null, guilds: [] } } as any,
+      {
+        user: {
+          id: '111',
+          username: 'k',
+          avatar: null,
+          guilds: [],
+          adminGuilds: [],
+        },
+      } as any,
       reply,
     );
     expect(spy).toHaveBeenCalledWith('111');
@@ -137,6 +147,7 @@ describe('SessionGuard', () => {
       username: 'b',
       avatar: null,
       guilds: [],
+      adminGuilds: [],
     });
     const { request, ctx } = context(`other=1; sogga_session=${token}`);
     await expect(guard.canActivate(ctx)).resolves.toBe(true);

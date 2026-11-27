@@ -85,6 +85,9 @@ function GuildDetail({
     queryFn: () => api.getGuild(guildId),
     refetchInterval: REFRESH_MS,
   })
+  const me = useQuery({ queryKey: ['me'], queryFn: api.getMe })
+  // Settings, export and delete need full admin access to this guild.
+  const isAdmin = me.data?.adminGuilds?.includes(guildId) ?? false
 
   if (guild.isPending) return <Loading />
   if (guild.error) return <ErrorText error={guild.error} />
@@ -213,9 +216,11 @@ function GuildDetail({
         </Panel>
       </div>
 
-      <GuildSettingsPanel guildId={g.id} channels={textChannels} />
+      {isAdmin && (
+        <GuildSettingsPanel guildId={g.id} channels={textChannels} />
+      )}
 
-      <GuildData guildId={g.id} guildLabel={guildName(g)} />
+      {isAdmin && <GuildData guildId={g.id} guildLabel={guildName(g)} />}
     </div>
   )
 }

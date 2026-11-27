@@ -8,6 +8,10 @@ export interface SessionUser {
   id: string
   username: string
   avatar: string | null
+  /** Guilds the user can read (admin or moderator). */
+  guilds?: string[]
+  /** Guilds the user fully administers (web settings, export, delete, members). */
+  adminGuilds?: string[]
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
