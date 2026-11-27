@@ -22,14 +22,18 @@ const id = (value: string) => encodeURIComponent(value)
 
 export interface GuildActivity {
   daily: { day: string; count: number }[]
+  longTerm?: { day: string; count: number }[]
   rhythm: { days: number; byHour: number[]; byWeekday: number[] }
+  heatmap?: number[][]
   channels: { channelId: string; name: string; count: number }[]
   voice: { channelId: string; name: string | null; joins: number; members: number }[]
+  membership?: { day: string; joins: number; leaves: number }[]
 }
 
 export const api = {
   getMe: () => request<SessionUser>('/auth/me'),
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
+  logoutAll: () => request<void>('/auth/logout-all', { method: 'POST' }),
 
   getUsers: (limit = 50) => request<any>(`/api/users?limit=${limit}`),
   getUser: (userId: string) => request<any>(`/api/users/${id(userId)}`),
@@ -57,4 +61,11 @@ export const api = {
   getLiveUsers: () => request<any>('/api/live/users'),
   getLiveGuild: (guildId: string) =>
     request<any>(`/api/live/guilds/${id(guildId)}`),
+
+  exportGuildUrl: (guildId: string, format: 'json' | 'csv') =>
+    `/api/guilds/${id(guildId)}/export?format=${format}`,
+  deleteGuildData: (guildId: string) =>
+    request<{ deleted: boolean }>(`/api/guilds/${id(guildId)}/data`, {
+      method: 'DELETE',
+    }),
 }

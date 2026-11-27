@@ -58,6 +58,17 @@ model UserGuild {
   @@map("user_guilds")
 }
 
+model MembershipEvent {
+  id        String   @default(cuid())
+  guildId   String
+  userId    String
+  type      String // join | leave
+  timestamp DateTime @default(now()) // partitioning key
+
+  @@id([id, timestamp])
+  @@map("membership_events")
+}
+
 model Message {
   id        String   @default(cuid()) // Remove @id, use regular field
   channelId String
@@ -144,6 +155,10 @@ model GuildProfile {
   tone         String   @default("friendly") // friendly | formal | playful | concise
   aiEnabled    Boolean  @default(true)
   aiChannelIds String[] @default([])
+  storeContent       Boolean  @default(true) // keep message text, or counts only
+  retentionDays      Int      @default(30) // how long messages are kept
+  excludedChannelIds String[] @default([]) // never track these text channels
+  skipNsfw           Boolean  @default(true) // skip age-restricted channels
   updatedAt    DateTime @updatedAt
 
   @@map("guild_profiles")
@@ -190,4 +205,17 @@ model AiMessage {
 
   @@index([userId, guildId, createdAt])
   @@map("ai_messages")
+}
+
+/**
+ * A member who ran /forget-me: we stop tracking them on that server until they ask to
+ * be tracked again, and keep this row to remember the opt-out.
+ */
+model PrivacyOptOut {
+  userId    String
+  guildId   String
+  createdAt DateTime @default(now())
+
+  @@id([userId, guildId])
+  @@map("privacy_opt_outs")
 }

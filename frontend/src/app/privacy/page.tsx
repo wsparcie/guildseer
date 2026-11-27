@@ -1,0 +1,81 @@
+import type { Metadata } from 'next'
+import { Legal, Section } from '@/components/Legal'
+
+export const metadata: Metadata = {
+  title: 'SOGGA — Privacy Policy',
+  robots: { index: false, follow: false },
+}
+
+export default function PrivacyPage() {
+  return (
+    <Legal title="Privacy Policy">
+      <p>
+        SOGGA is a Discord bot that records activity on servers for the people who run
+        them, and shows it on a private dashboard. This policy explains what is collected,
+        why, how long it is kept, and how to delete it.
+      </p>
+
+      <Section title="Data controller">
+        <p>
+          The operator of the SOGGA bot (the person who runs the bot and the dashboard).
+          Contact: <code className="chip">support@example.com</code> (replace with the
+          operator&apos;s address before going public).
+        </p>
+      </Section>
+
+      <Section title="What we collect">
+        <ul className="flex flex-col gap-1.5">
+          <li>Users: id, username/tag, avatar, status, custom status and activity, plus a log of changes.</li>
+          <li>Memberships: who is on a server, when they joined, their roles.</li>
+          <li>Messages: id, channel, timestamp, text and attachment metadata.</li>
+          <li>Voice states: channel, mute/deafen, camera and streaming, with a timestamp.</li>
+          <li>Servers: name, description, channels and roles, with a log of changes.</li>
+          <li>AI memory: per-member, per-server notes and short conversation history.</li>
+        </ul>
+        <p>
+          The bot uses the privileged intents MessageContent, GuildPresences and
+          GuildMembers. It never sells data and only shows it to the server&apos;s own
+          administrators.
+        </p>
+      </Section>
+
+      <Section title="Who can see it">
+        <p>
+          Only the administrators of a server see that server&apos;s data on the dashboard.
+          Message contents are visible only to those administrators.
+        </p>
+      </Section>
+
+      <Section title="Retention">
+        <ul className="flex flex-col gap-1.5">
+          <li>Messages and AI memory: 30 days (configurable per server).</li>
+          <li>Voice states: 7 days.</li>
+          <li>Change logs: 14 days.</li>
+          <li>User / guild / membership records: kept while the bot is on the server.</li>
+        </ul>
+        <p>A daily job deletes data older than these limits.</p>
+      </Section>
+
+      <Section title="Your choices">
+        <ul className="flex flex-col gap-1.5">
+          <li><code className="chip">/privacy</code> — see this summary in Discord.</li>
+          <li><code className="chip">/forget-me</code> — delete your data on a server and stop being tracked there.</li>
+          <li><code className="chip">/forget</code> — clear the AI&apos;s memory of you on a server.</li>
+          <li>Removing SOGGA from a server deletes all of that server&apos;s data.</li>
+        </ul>
+      </Section>
+
+      <Section title="Where the data lives">
+        <p>
+          In a self-hosted PostgreSQL/TimescaleDB database and Redis cache, operated by the
+          data controller. The AI summary feature sends aggregated numbers (never message
+          text) to Google Gemini; when the AI is off, nothing is sent.
+        </p>
+      </Section>
+
+      <Section title="Contact">
+        <p>Contact the data controller at the address above to access, correct or delete your data.</p>
+      </Section>
+    </Legal>
+  )
+}

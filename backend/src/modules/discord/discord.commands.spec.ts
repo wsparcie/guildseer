@@ -27,13 +27,11 @@ describe('DiscordCommands', () => {
         { day: '2026-10-26', count: 0 },
         { day: '2026-10-27', count: 7 },
       ]),
-      rhythm: jest
-        .fn()
-        .mockResolvedValue({
-          days: 7,
-          byHour: new Array(24).fill(1),
-          byWeekday: new Array(7).fill(0),
-        }),
+      rhythm: jest.fn().mockResolvedValue({
+        days: 7,
+        byHour: new Array(24).fill(1),
+        byWeekday: new Array(7).fill(0),
+      }),
       topChannels: jest
         .fn()
         .mockResolvedValue([{ channelId: 'c1', name: 'general', count: 80 }]),

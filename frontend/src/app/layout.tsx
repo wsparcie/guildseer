@@ -1,18 +1,7 @@
 import type { Metadata } from 'next'
-import { Cinzel, Inter } from 'next/font/google'
 import './globals.css'
 import { Backdrop } from '@/components/Backdrop'
 import { QueryProvider } from '@/components/QueryProvider'
-
-const sans = Inter({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-inter',
-})
-const display = Cinzel({
-  weight: ['600', '700'],
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-cinzel',
-})
 
 export const metadata: Metadata = {
   title: 'Arkham Archive',
@@ -26,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable}`}>
+    <html lang="en">
       <body>
         <Backdrop />
         <QueryProvider>{children}</QueryProvider>

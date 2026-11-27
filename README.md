@@ -38,7 +38,7 @@ Instances:
 
 - jedna baza PostgreSQL z TimescaleDB: tabele z najnowszymi wartościami (users, guilds, user_guilds) do wykrywania zmian oraz hypertabele z historią (messages, voice_states, user_logs, guild_logs, user_guild_logs)
 - Redis: cache wartości na żywo (30 s użytkownicy, 10 s gildia), podsumowań AI (30 min) i limity zapytań do AI
-- retencja: wiadomości 30 dni, stany głosowe 7 dni, logi zmian 14 dni, pamięć rozmów AI 30 dni
+- retencja: wiadomości 30 dni, stany głosowe 7 dni, logi zmian 14 dni, pamięć rozmów AI 30 dni, zdarzenia dołączeń/odejść 90 dni
 
 Models:
 
@@ -112,13 +112,14 @@ USER_NOTE / AI_MESSAGE {
 
 }
 
-DASHBOARD: (https://sogga.wsparcie.dev, logowanie przez Discord, tylko ADMIN_DISCORD_IDS)
+DASHBOARD: (https://sogga.wsparcie.dev, logowanie przez Discord — widzisz tylko serwery, którymi zarządzasz)
 
 - [x] zakres globalny: użytkownicy, gildie, statusy, najaktywniejsi, ostatnio widziani
 - [x] zakres użytkowników: gildie użytkownika z rolami, aktywność 7 dni (wykresy), zmiany profilu, podsumowanie AI
-- [x] zakres gildii: statystyki gildii, statystyki kanałów tekstowych, statystyki kanałów głosowych, rytm aktywności (godziny, dni tygodnia), członkowie, role, podsumowanie AI
+- [x] zakres gildii: statystyki gildii, statystyki kanałów tekstowych, statystyki kanałów głosowych, rytm aktywności (godziny, dni tygodnia), wzrost członków (dołączenia/odejścia), członkowie, role, podsumowanie AI
 - [x] zmiany na żywo: kto jest online, zmiany z ostatniej minuty, kanały głosowe, wiadomości z 5 minut
 - [x] zakres gildii użytkownika i użytkowników gildii: statystyki użytkownika w gildii + podsumowanie AI
+- [x] eksport statystyk gildii (CSV / JSON) i „usuń dane serwera" (z potwierdzeniem)
 
 FEATURES:
 
@@ -143,22 +144,30 @@ COMMANDS:
 | `@Sogga …` | to samo przez wzmiankę na kanale | każdy |
 | `/summary [member]` | podsumowanie AI serwera, siebie albo (z uprawnieniem) innego członka | każdy |
 | `/forget` | AI zapomina Twoją rozmowę i notatki na tym serwerze | każdy |
-| `/config show / language / tone / ai / channel / forget-notes` | ustawienia bota na serwerze | Zarządzanie serwerem |
+| `/privacy` | co bot o Tobie przechowuje i jak długo | każdy |
+| `/forget-me` | usuń swoje dane na tym serwerze i przestań być śledzony | każdy |
+| `/config show / language / tone / ai / channel / content / retention / nsfw / track-channel / forget-notes` | ustawienia bota na serwerze | Zarządzanie serwerem |
 
 PRIVACY:
 
 - odpowiedzi komend i narzędzia AI nie pokazują treści wiadomości, tylko liczby (treść widać jedynie w widoku Live dashboardu, dostępnym dla administratorów)
+- dashboard widzi tylko administrator danego serwera (logowanie przez Discord, zakres gildii), każdy widzi tylko serwery, którymi zarządza
 - dane innego członka (`/activity`, `/summary member`, pytania do AI o kogoś) tylko z uprawnieniem Zarządzanie serwerem; o siebie może pytać każdy
 - notatki o serwerze może zapisać tylko członek z uprawnieniem Zarządzanie serwerem
 - limit: 10 zapytań do AI na osobę w 10 minut
 - `/forget` usuwa rozmowę i notatki użytkownika, `/config forget-notes` notatki o serwerze
+- `/forget-me` usuwa dane członka na serwerze i przestaje go śledzić; `/privacy` wyjaśnia co jest przechowywane i jak długo
+- `/config content` (czy zapisywać treść wiadomości), `/config retention` (ile dni trzymać wiadomości), `/config nsfw` i `/config track-channel` (pomiń kanały NSFW/wybrane kanały)
+- usunięcie bota z serwera usuwa wszystkie dane tego serwera
+- polityka prywatności i regulamin: `docs/PRIVACY.md`, `docs/TERMS.md`
 
 CONFIGURATION: (zmienne środowiskowe w Coolify, tylko runtime)
 
 - `DISCORD_TOKEN`, `DISCORD_DEVELOPMENT_GUILD_ID` (opcjonalnie: komendy od razu na wybranych serwerach)
 - `POSTGRES_PASSWORD`
-- `JWT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `ADMIN_DISCORD_IDS`, `PUBLIC_URL`: logowanie do dashboardu
+- `JWT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `PUBLIC_URL`: logowanie do dashboardu (zakres OAuth `identify guilds`)
 - `GEMINI_API_KEY` (bez niego AI jest wyłączone, reszta działa), `GEMINI_MODEL` (domyślnie `gemini-2.5-flash`)
+- `AI_KILL_SWITCH` (np. `true` wyłącza AI bez zmiany klucza), `AI_USER_DAILY_LIMIT` / `AI_GUILD_DAILY_LIMIT` / `AI_GLOBAL_DAILY_LIMIT` (dzienne budżety zapytań do AI)
 
 DEPLOY:
 
@@ -172,3 +181,14 @@ DEPLOY:
 - backend: `cd backend && npm run start:dev`
 - frontend: `cd frontend && npm run dev`
 - testy: `make test`
+- test autoryzacji na prawdziwej bazie (per-guild): `npx prisma db push`, potem
+  `DATABASE_URL=... npx ts-node test/authorization-integration.ts`
+
+## Backups
+
+- `DATABASE_URL=... BACKUP_DIR=/backups ./scripts/backup.sh` writes a gzipped `pg_dump`
+  and prunes old dumps (`BACKUP_KEEP`, default 7). Schedule it from cron.
+- Restore with `RESTORE_FORCE=1 DATABASE_URL=... ./scripts/restore.sh <dump.sql.gz>`.
+  For TimescaleDB, wrap the restore in `timescaledb_pre_restore()` / `timescaledb_post_restore()`;
+  the backend recreates hypertables, compression and the continuous aggregate on start.
+- The `pg_dump` client must be the same major version as the server (PostgreSQL 17).

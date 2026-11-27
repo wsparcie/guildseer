@@ -9,6 +9,7 @@ import { AnalyticsModule } from '../analytics/analytics.module';
 import { AiModule } from '../ai/ai.module';
 import { AiCommands } from './ai.commands';
 import { ConfigCommands } from './config.commands';
+import { PrivacyCommands } from './privacy.commands';
 import { AiListener } from './ai.listener';
 import { developmentGuilds } from '../../config/discord.config';
 
@@ -49,6 +50,7 @@ import { developmentGuilds } from '../../config/discord.config';
     DiscordCommands,
     AiCommands,
     ConfigCommands,
+    PrivacyCommands,
     AiListener,
   ],
   exports: [DiscordService],

@@ -12,6 +12,7 @@ import {
   ChannelOption,
   Context,
   createCommandGroupDecorator,
+  IntegerOption,
   Options,
   StringOption,
   Subcommand,
@@ -73,6 +74,35 @@ export class ChannelOptions {
   channel?: GuildChannel;
 }
 
+export class ContentOptions {
+  @BooleanOption({
+    name: 'enabled',
+    description: 'Store message text, or only counts',
+    required: true,
+  })
+  enabled!: boolean;
+}
+
+export class RetentionOptions {
+  @IntegerOption({
+    name: 'days',
+    description: 'How many days messages are kept (1-365)',
+    min_value: 1,
+    max_value: 365,
+    required: true,
+  })
+  days!: number;
+}
+
+export class NsfwOptions {
+  @BooleanOption({
+    name: 'skip',
+    description: 'Skip age-restricted channels',
+    required: true,
+  })
+  skip!: boolean;
+}
+
 @ConfigCommand()
 @Injectable()
 export class ConfigCommands {
@@ -107,6 +137,15 @@ export class ConfigCommands {
             : en
               ? 'every channel'
               : 'każdy kanał',
+        },
+        {
+          name: en ? 'Tracking' : 'Śledzenie',
+          value: [
+            `${en ? 'message content' : 'treść wiadomości'}: ${profile.storeContent ? 'on' : 'off'}`,
+            `${en ? 'retention' : 'retencja'}: ${profile.retentionDays} ${en ? 'days' : 'dni'}`,
+            `${en ? 'skip NSFW' : 'pomiń NSFW'}: ${profile.skipNsfw ? 'on' : 'off'}`,
+            `${en ? 'excluded channels' : 'wykluczone kanały'}: ${profile.excludedChannelIds.length ? profile.excludedChannelIds.map((id) => `<#${id}>`).join(', ') : '—'}`,
+          ].join('\n'),
         },
         {
           name: en
@@ -206,6 +245,81 @@ export class ConfigCommands {
     ]);
     return interaction.reply({
       content: t(profile.language).notesCleared(count),
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  @Subcommand({
+    name: 'content',
+    description: 'Store message text, or only counts',
+  })
+  public async onContent(
+    @Context() [interaction]: SlashCommandContext,
+    @Options() { enabled }: ContentOptions,
+  ) {
+    const profile = await this.profiles.update(interaction.guildId!, {
+      storeContent: enabled,
+    });
+    return interaction.reply({
+      content: t(profile.language).configSaved,
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  @Subcommand({
+    name: 'retention',
+    description: 'How many days messages are kept (1-365)',
+  })
+  public async onRetention(
+    @Context() [interaction]: SlashCommandContext,
+    @Options() { days }: RetentionOptions,
+  ) {
+    const profile = await this.profiles.update(interaction.guildId!, {
+      retentionDays: days,
+    });
+    return interaction.reply({
+      content: t(profile.language).configSaved,
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  @Subcommand({
+    name: 'nsfw',
+    description: 'Skip age-restricted channels',
+  })
+  public async onNsfw(
+    @Context() [interaction]: SlashCommandContext,
+    @Options() { skip }: NsfwOptions,
+  ) {
+    const profile = await this.profiles.update(interaction.guildId!, {
+      skipNsfw: skip,
+    });
+    return interaction.reply({
+      content: t(profile.language).configSaved,
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  @Subcommand({
+    name: 'track-channel',
+    description: 'Exclude or include a channel from tracking',
+  })
+  public async onTrackChannel(
+    @Context() [interaction]: SlashCommandContext,
+    @Options() { channel }: ChannelOptions,
+  ) {
+    const guildId = interaction.guildId!;
+    const current = await this.profiles.get(guildId);
+    const ids = !channel
+      ? []
+      : current.excludedChannelIds.includes(channel.id)
+        ? current.excludedChannelIds.filter((id) => id !== channel.id)
+        : [...current.excludedChannelIds, channel.id];
+    const profile = await this.profiles.update(guildId, {
+      excludedChannelIds: ids,
+    });
+    return interaction.reply({
+      content: t(profile.language).configSaved,
       flags: MessageFlags.Ephemeral,
     });
   }

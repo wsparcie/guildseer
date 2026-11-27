@@ -12,11 +12,11 @@ import { readCookie } from './cookies';
 export class SessionGuard implements CanActivate {
   constructor(private auth: AuthService) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context
       .switchToHttp()
       .getRequest<FastifyRequest & { user?: SessionUser }>();
-    const user = this.auth.verifySession(
+    const user = await this.auth.authorize(
       readCookie(request.headers.cookie, SESSION_COOKIE),
     );
     if (!user) throw new UnauthorizedException();

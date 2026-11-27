@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthService, STATE_COOKIE, type SessionUser } from './auth.service';
 import { readCookie } from './cookies';
@@ -16,12 +17,14 @@ import { SessionGuard } from './session.guard';
 
 @ApiExcludeController()
 @Controller('auth')
+@Throttle({ default: { limit: 30, ttl: 60_000 } })
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);
 
   constructor(private auth: AuthService) {}
 
   @Get('discord')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   login(@Res() reply: FastifyReply) {
     if (!this.auth.isConfigured()) {
       return reply
@@ -37,6 +40,7 @@ export class AuthController {
   }
 
   @Get('discord/callback')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async callback(
     @Req() request: FastifyRequest,
     @Res() reply: FastifyReply,
@@ -63,20 +67,19 @@ export class AuthController {
 
     let user: SessionUser;
     try {
-      user = await this.auth.fetchDiscordUser(code);
+      user = await this.auth.login(code);
     } catch (error) {
       this.logger.warn(`Discord login failed: ${(error as Error).message}`);
       return redirect('/login?error=failed', [clearState]);
     }
-    if (!this.auth.isAllowed(user.id)) {
-      this.logger.warn(`Login refused for ${user.username} (${user.id})`);
-      return redirect('/login?error=forbidden', [clearState]);
-    }
 
-    this.logger.log(`Dashboard login: ${user.username} (${user.id})`);
-    return redirect('/', [
+    this.logger.log(
+      `Dashboard login: ${user.username} (${user.id}, ${user.guilds.length} guilds)`,
+    );
+    const epoch = await this.auth.currentEpoch(user.id);
+    return redirect('/dashboard', [
       clearState,
-      this.auth.sessionCookie(this.auth.signSession(user)),
+      this.auth.sessionCookie(this.auth.signSession(user, epoch)),
     ]);
   }
 
@@ -88,6 +91,19 @@ export class AuthController {
 
   @Post('logout')
   logout(@Res() reply: FastifyReply) {
+    return reply
+      .status(204)
+      .header('Set-Cookie', this.auth.clearSessionCookie())
+      .send();
+  }
+
+  @Post('logout-all')
+  @UseGuards(SessionGuard)
+  async logoutAll(
+    @Req() request: FastifyRequest & { user: SessionUser },
+    @Res() reply: FastifyReply,
+  ) {
+    await this.auth.logoutEverywhere(request.user.id);
     return reply
       .status(204)
       .header('Set-Cookie', this.auth.clearSessionCookie())

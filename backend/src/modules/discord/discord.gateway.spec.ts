@@ -29,7 +29,11 @@ describe('DiscordGateway', () => {
     syncGuild: jest.Mock;
     syncUser: jest.Mock;
     syncUserGuild: jest.Mock;
+    recordMembership: jest.Mock;
+    removeMembership: jest.Mock;
   };
+  let privacy: { isOptedOut: jest.Mock };
+  let profiles: { get: jest.Mock };
   let guild: any;
 
   beforeEach(() => {
@@ -39,8 +43,22 @@ describe('DiscordGateway', () => {
       syncGuild: jest.fn().mockResolvedValue(undefined),
       syncUser: jest.fn().mockResolvedValue(undefined),
       syncUserGuild: jest.fn().mockResolvedValue(undefined),
+      recordMembership: jest.fn(),
+      removeMembership: jest.fn().mockResolvedValue(undefined),
     };
-    gateway = new DiscordGateway(discordService as any);
+    privacy = { isOptedOut: jest.fn().mockReturnValue(false) };
+    profiles = {
+      get: jest.fn().mockResolvedValue({
+        excludedChannelIds: [],
+        skipNsfw: true,
+        storeContent: true,
+      }),
+    };
+    gateway = new DiscordGateway(
+      discordService as any,
+      privacy as any,
+      profiles as any,
+    );
     const members = new Collection<string, any>([
       ['1', fakeMember('1', 'online')],
       ['2', fakeMember('2', 'idle')],
@@ -107,5 +125,41 @@ describe('DiscordGateway', () => {
     expect(discordService.syncUser).toHaveBeenCalledWith(
       expect.objectContaining({ id: '3', tag: 'carol', presence }),
     );
+  });
+
+  it('records a join when a member is added', async () => {
+    const member = { ...fakeMember('4', 'online'), guild };
+
+    await gateway.onGuildMemberAdd([member] as any);
+
+    expect(discordService.syncUserGuild).toHaveBeenCalledWith(member, 'g1');
+    expect(discordService.recordMembership).toHaveBeenCalledWith(
+      'g1',
+      '4',
+      'join',
+    );
+  });
+
+  it('marks a member left and records the leave', async () => {
+    await gateway.onGuildMemberRemove([{ id: '5', guild }] as any);
+
+    expect(discordService.removeMembership).toHaveBeenCalledWith('g1', '5');
+    expect(discordService.recordMembership).toHaveBeenCalledWith(
+      'g1',
+      '5',
+      'leave',
+    );
+  });
+
+  it('does not track opted-out members joining or leaving', async () => {
+    privacy.isOptedOut.mockReturnValue(true);
+    const member = { ...fakeMember('6', 'online'), guild };
+
+    await gateway.onGuildMemberAdd([member] as any);
+    await gateway.onGuildMemberRemove([member] as any);
+
+    expect(discordService.syncUserGuild).not.toHaveBeenCalled();
+    expect(discordService.recordMembership).not.toHaveBeenCalled();
+    expect(discordService.removeMembership).not.toHaveBeenCalled();
   });
 });

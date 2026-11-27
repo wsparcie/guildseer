@@ -1,5 +1,6 @@
 'use client'
 
+import { Fragment } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Bar,
@@ -100,6 +101,136 @@ export function VoicePanel({ guildId }: { guildId: string }) {
         </ul>
       )}
     </Panel>
+  )
+}
+
+export function MemberGrowth({ guildId }: { guildId: string }) {
+  const activity = useActivity(guildId)
+  const membership = activity.data?.membership ?? []
+  const joins = membership.reduce((n, d) => n + d.joins, 0)
+  const leaves = membership.reduce((n, d) => n + d.leaves, 0)
+  const net = joins - leaves
+
+  return (
+    <Panel
+      title="Member growth"
+      aside={<span className="text-xs text-fg-faint">joins / leaves, 30 days</span>}
+    >
+      {activity.isPending ? (
+        <Loading />
+      ) : activity.error ? (
+        <ErrorText error={activity.error} />
+      ) : membership.length === 0 ? (
+        <Empty>No join or leave events yet.</Empty>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap gap-6 text-sm">
+            <span>
+              <span className="font-semibold text-moss">{formatNumber(joins)}</span>{' '}
+              <span className="text-fg-muted">joined</span>
+            </span>
+            <span>
+              <span className="font-semibold text-crimson">{formatNumber(leaves)}</span>{' '}
+              <span className="text-fg-muted">left</span>
+            </span>
+            <span className="tabular-nums text-fg-muted">
+              net <span className="text-fg">{net >= 0 ? `+${net}` : net}</span>
+            </span>
+          </div>
+          <div className="h-40" aria-hidden>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={membership}
+                margin={{ top: 8, right: 4, bottom: 0, left: -24 }}
+              >
+                <CartesianGrid vertical={false} stroke={CHART.grid} />
+                <XAxis
+                  dataKey="day"
+                  tickLine={false}
+                  axisLine={{ stroke: CHART.axis }}
+                  tick={CHART.tick}
+                  interval="preserveStartEnd"
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tickLine={false}
+                  axisLine={false}
+                  tick={CHART.tick}
+                />
+                <Tooltip cursor={{ fill: CHART.cursor }} content={chartTooltip('members')} />
+                <Bar
+                  dataKey="joins"
+                  fill={CHART.moss}
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="leaves"
+                  fill={CHART.crimson}
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+    </Panel>
+  )
+}
+
+export function ActivityHeatmap({
+  guildId,
+  userId,
+}: {
+  guildId: string
+  userId?: string
+}) {
+  const activity = useActivity(guildId, userId)
+  const matrix = activity.data?.heatmap ?? []
+  const total = matrix.flat().reduce((sum, n) => sum + n, 0)
+  const max = Math.max(1, ...matrix.flat())
+
+  if (activity.isPending) return <Loading />
+  if (activity.error) return <ErrorText error={activity.error} />
+  if (total === 0) return <Empty>No messages in the last 14 days.</Empty>
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="overflow-x-auto">
+        <div
+          className="grid min-w-[560px] gap-[3px]"
+          style={{ gridTemplateColumns: '2.4rem repeat(24, minmax(0, 1fr))' }}
+        >
+          <span />
+          {Array.from({ length: 24 }, (_, hour) => (
+            <span key={hour} className="text-center text-[10px] text-fg-faint">
+              {hour % 3 === 0 ? hour : ''}
+            </span>
+          ))}
+          {matrix.map((row, weekday) => (
+            <Fragment key={weekday}>
+              <span className="eyebrow text-[10px] leading-4">
+                {WEEKDAYS[weekday]}
+              </span>
+              {row.map((count, hour) => (
+                <span
+                  key={hour}
+                  title={`${WEEKDAYS[weekday]} ${hour}:00 — ${formatNumber(count)} messages`}
+                  className="h-4 rounded-[2px] bg-patina"
+                  style={{
+                    opacity: count === 0 ? 0.05 : 0.18 + 0.82 * (count / max),
+                  }}
+                />
+              ))}
+            </Fragment>
+          ))}
+        </div>
+      </div>
+      <p className="text-xs text-fg-faint">
+        Messages by weekday and hour (Polish time), last 14 days. Darker = busier.
+      </p>
+    </div>
   )
 }
 

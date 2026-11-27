@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Avatar,
@@ -19,7 +20,12 @@ import {
 import { api } from '@/lib/api'
 import { REFRESH_MS, useGuilds } from '@/lib/queries'
 import { AiSummary } from '@/components/AiSummary'
-import { RhythmCharts, VoicePanel } from '@/components/RhythmCharts'
+import {
+  RhythmCharts,
+  VoicePanel,
+  MemberGrowth,
+  ActivityHeatmap,
+} from '@/components/RhythmCharts'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -144,6 +150,12 @@ function GuildDetail({
         <RhythmCharts guildId={g.id} />
       </Panel>
 
+      <Panel title="Activity heatmap, last 14 days">
+        <ActivityHeatmap guildId={g.id} />
+      </Panel>
+
+      <MemberGrowth guildId={g.id} />
+
       <AiSummary guildId={g.id} />
 
       <Panel title={`Members (${members.length})`}>
@@ -198,7 +210,87 @@ function GuildDetail({
           <RoleList roles={g.roles} />
         </Panel>
       </div>
+
+      <GuildData guildId={g.id} guildLabel={guildName(g)} />
     </div>
+  )
+}
+
+function GuildData({
+  guildId,
+  guildLabel,
+}: {
+  guildId: string
+  guildLabel: string
+}) {
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function remove() {
+    setBusy(true)
+    setError(null)
+    try {
+      await api.deleteGuildData(guildId)
+      window.location.reload()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Delete failed')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Panel title="Your data">
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-fg-muted">
+          Download this server&apos;s stats, or remove everything SOGGA stores for it.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <a className="btn" href={api.exportGuildUrl(guildId, 'json')} download>
+            Download JSON
+          </a>
+          <a className="btn" href={api.exportGuildUrl(guildId, 'csv')} download>
+            Download CSV
+          </a>
+        </div>
+        {!confirming ? (
+          <button
+            type="button"
+            className="btn btn-quiet self-start text-crimson"
+            onClick={() => setConfirming(true)}
+          >
+            Delete server data…
+          </button>
+        ) : (
+          <div className="flex flex-col gap-3 rounded-[5px] border border-crimson/40 p-3">
+            <p className="text-sm text-crimson">
+              Delete all data SOGGA stores for {guildLabel}? This cannot be undone.
+              While the bot stays on the server it will start recording again; remove
+              the bot to stop it.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn"
+                disabled={busy}
+                onClick={remove}
+              >
+                {busy ? 'Deleting…' : 'Yes, delete'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-quiet"
+                disabled={busy}
+                onClick={() => setConfirming(false)}
+              >
+                Cancel
+              </button>
+            </div>
+            {error && <ErrorText error={error} />}
+          </div>
+        )}
+      </div>
+    </Panel>
   )
 }
 

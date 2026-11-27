@@ -80,10 +80,68 @@ export class DatabaseService {
     });
   }
 
+  async removeMembership(guildId: string, userId: string): Promise<void> {
+    await this.prisma.userGuild.deleteMany({ where: { userId, guildId } });
+  }
+
   async createMessage(messageData: any): Promise<Message> {
     return this.prisma.message.create({
       data: messageData,
     });
+  }
+
+  async deleteGuildData(guildId: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.message.deleteMany({ where: { guildId } }),
+      this.prisma.voiceState.deleteMany({ where: { guildId } }),
+      this.prisma.userGuildLog.deleteMany({ where: { guildId } }),
+      this.prisma.guildLog.deleteMany({ where: { guildId } }),
+      this.prisma.guildNote.deleteMany({ where: { guildId } }),
+      this.prisma.userNote.deleteMany({ where: { guildId } }),
+      this.prisma.aiMessage.deleteMany({ where: { guildId } }),
+      this.prisma.guildProfile.deleteMany({ where: { guildId } }),
+      this.prisma.userGuild.deleteMany({ where: { guildId } }),
+      this.prisma.guild.delete({ where: { id: guildId } }),
+    ]);
+    this.logger.log(`Deleted all data for guild ${guildId}`);
+  }
+
+  async forgetUser(guildId: string, userId: string) {
+    const [
+      messages,
+      voiceStates,
+      userGuild,
+      userGuildLogs,
+      userNotes,
+      aiMessages,
+    ] = await this.prisma.$transaction([
+      this.prisma.message.deleteMany({ where: { userId, guildId } }),
+      this.prisma.voiceState.deleteMany({ where: { userId, guildId } }),
+      this.prisma.userGuild.deleteMany({ where: { userId, guildId } }),
+      this.prisma.userGuildLog.deleteMany({ where: { userId, guildId } }),
+      this.prisma.userNote.deleteMany({ where: { userId, guildId } }),
+      this.prisma.aiMessage.deleteMany({ where: { userId, guildId } }),
+    ]);
+
+    const remaining = await this.prisma.userGuild.count({ where: { userId } });
+    let userLogs = 0;
+    let userDeleted = false;
+    if (remaining === 0) {
+      userLogs = (await this.prisma.userLog.deleteMany({ where: { userId } }))
+        .count;
+      await this.prisma.user.delete({ where: { id: userId } });
+      userDeleted = true;
+    }
+
+    return {
+      messages: messages.count,
+      voiceStates: voiceStates.count,
+      memberships: userGuild.count,
+      changeLogs: userGuildLogs.count + userLogs,
+      notes: userNotes.count,
+      aiMessages: aiMessages.count,
+      userDeleted,
+    };
   }
 
   async createVoiceState(voiceData: any): Promise<VoiceState> {
