@@ -2,6 +2,8 @@ export interface SessionUser {
   id: string
   username: string
   avatar: string | null
+  guilds?: string[]
+  adminGuilds?: string[]
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

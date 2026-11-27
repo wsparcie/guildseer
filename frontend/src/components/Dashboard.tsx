@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Emblem } from '@/components/Emblem'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { SessionBar } from '@/components/SessionBar'
@@ -8,6 +9,7 @@ import { GuildsView } from '@/components/views/GuildsView'
 import { LiveView } from '@/components/views/LiveView'
 import { OverviewView } from '@/components/views/OverviewView'
 import { UsersView } from '@/components/views/UsersView'
+import { api } from '@/lib/api'
 
 const VIEWS = [
   { id: 'overview', label: 'Overview' },
@@ -22,6 +24,11 @@ export function Dashboard() {
   const [view, setView] = useState<View>('overview')
   const [userId, setUserId] = useState<string | null>(null)
   const [guildId, setGuildId] = useState<string | null>(null)
+  const { data: me } = useQuery({ queryKey: ['me'], queryFn: api.getMe })
+  const isAdmin = (me?.adminGuilds?.length ?? 0) > 0
+  const views = VIEWS.filter((v) =>
+    v.id === 'users' || v.id === 'live' ? isAdmin : true,
+  )
 
   const openUser = (id: string) => {
     setUserId(id)
@@ -50,7 +57,7 @@ export function Dashboard() {
           aria-label="Views"
           className="flex gap-6 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-line)]"
         >
-          {VIEWS.map((v) => (
+          {views.map((v) => (
             <button
               key={v.id}
               type="button"

@@ -8,7 +8,9 @@ describe('WriteBufferService', () => {
     prisma = {
       message: { createMany: jest.fn().mockResolvedValue({ count: 0 }) },
       voiceState: { createMany: jest.fn().mockResolvedValue({ count: 0 }) },
-      membershipEvent: { createMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      membershipEvent: {
+        createMany: jest.fn().mockResolvedValue({ count: 0 }),
+      },
     };
     service = new WriteBufferService(prisma);
     jest.spyOn((service as any).logger, 'warn').mockImplementation();
@@ -42,12 +44,20 @@ describe('WriteBufferService', () => {
   });
 
   it('buffers membership events with an id and timestamp', async () => {
-    service.enqueueMembershipEvent({ guildId: 'g1', userId: 'u1', type: 'join' });
+    service.enqueueMembershipEvent({
+      guildId: 'g1',
+      userId: 'u1',
+      type: 'join',
+    });
 
     await service.flush();
 
     const arg = prisma.membershipEvent.createMany.mock.calls[0][0];
-    expect(arg.data[0]).toMatchObject({ guildId: 'g1', userId: 'u1', type: 'join' });
+    expect(arg.data[0]).toMatchObject({
+      guildId: 'g1',
+      userId: 'u1',
+      type: 'join',
+    });
     expect(typeof arg.data[0].id).toBe('string');
     expect(arg.data[0].timestamp).toBeInstanceOf(Date);
   });

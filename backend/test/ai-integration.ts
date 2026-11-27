@@ -175,10 +175,10 @@ async function main() {
   };
   const store = new Map<string, string>();
   const redis: any = {
-    incr: async (k: string) =>
+    incr: (k: string) =>
       Number(store.set(k, String(Number(store.get(k) ?? 0) + 1)).get(k)),
-    get: async (k: string) => store.get(k) ?? null,
-    set: async (k: string, v: string) => void store.set(k, v),
+    get: (k: string) => store.get(k) ?? null,
+    set: (k: string, v: string) => void store.set(k, v),
   };
   const profiles = new GuildProfileService(prisma as any);
   const memory = new AiMemoryService(prisma as any);
@@ -249,4 +249,6 @@ main()
     console.error(e);
     process.exitCode = 1;
   })
-  .finally(() => prisma.$disconnect());
+  .finally(() => {
+    void prisma.$disconnect();
+  });

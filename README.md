@@ -121,6 +121,8 @@ DASHBOARD: (https://sogga.wsparcie.dev, logowanie przez Discord — widzisz tylk
 - [x] zakres gildii użytkownika i użytkowników gildii: statystyki użytkownika w gildii + podsumowanie AI
 - [x] eksport statystyk gildii (CSV / JSON) i „usuń dane serwera" (z potwierdzeniem)
 - [x] ustawienia serwera w dashboardzie: język, ton AI, zapis treści wiadomości, retencja, pomijanie NSFW, wykluczone kanały
+- [x] transmisja na żywo (SSE, co 10 s) liczników aktywności na widoku gildii + wykres długoterminowy (z agregatu)
+- [x] poziomy dostępu: administrator widzi wszystko, moderator tylko zagregowane statystyki
 
 FEATURES:
 
@@ -148,6 +150,7 @@ COMMANDS:
 | `/privacy` | co bot o Tobie przechowuje i jak długo | każdy |
 | `/forget-me` | usuń swoje dane na tym serwerze i przestań być śledzony | każdy |
 | `/config show / language / tone / ai / channel / content / retention / nsfw / track-channel / forget-notes` | ustawienia bota na serwerze | Zarządzanie serwerem |
+| `/setup` | kreator: język, AI, zapis treści, retencja (przyciski) | Zarządzanie serwerem |
 
 PRIVACY:
 
@@ -182,6 +185,9 @@ DEPLOY:
 - backend: `cd backend && npm run start:dev`
 - frontend: `cd frontend && npm run dev`
 - testy: `make test`
+- lint: `make lint` (backend + frontend; errors block, only the untyped discord.js
+  `no-unsafe-*` warnings remain)
+- zależności: `make audit` (`npm audit --audit-level=high` w obu pakietach)
 - test autoryzacji na prawdziwej bazie (per-guild): `npx prisma db push`, potem
   `DATABASE_URL=... npx ts-node test/authorization-integration.ts`
 

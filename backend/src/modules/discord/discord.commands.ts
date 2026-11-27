@@ -109,6 +109,11 @@ const COMMANDS: [string, string, string][] = [
     'język, ton, AI, kanały, notatki (Zarządzanie serwerem)',
     'language, tone, AI, channels, notes (Manage Server)',
   ],
+  [
+    '/setup',
+    'kreator konfiguracji serwera (Zarządzanie serwerem)',
+    'guided server setup (Manage Server)',
+  ],
 ];
 
 @Injectable()

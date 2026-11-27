@@ -196,17 +196,25 @@ export class AiService {
   }
 
   private async serverData(guildId: string) {
-    const [overview, perDay, rhythm, heatmap, channels, voice, members, growth] =
-      await Promise.all([
-        this.activity.overview(guildId, 7),
-        this.activity.daily(guildId, 14),
-        this.activity.rhythm(guildId, 14),
-        this.activity.heatmap(guildId, 14),
-        this.activity.topChannels(guildId, 7, 8),
-        this.activity.voiceChannels(guildId, 7, 5),
-        this.activity.topMembers(guildId, 7, 5),
-        this.activity.memberTrend(guildId, 30),
-      ]);
+    const [
+      overview,
+      perDay,
+      rhythm,
+      heatmap,
+      channels,
+      voice,
+      members,
+      growth,
+    ] = await Promise.all([
+      this.activity.overview(guildId, 7),
+      this.activity.daily(guildId, 14),
+      this.activity.rhythm(guildId, 14),
+      this.activity.heatmap(guildId, 14),
+      this.activity.topChannels(guildId, 7, 8),
+      this.activity.voiceChannels(guildId, 7, 5),
+      this.activity.topMembers(guildId, 7, 5),
+      this.activity.memberTrend(guildId, 30),
+    ]);
     return {
       overview,
       messagesPerDay: perDay,
