@@ -7,6 +7,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
     await this.$connect();
 
     await this.createHypertables();
+
+    await this.configureStorage();
   }
 
   private async createHypertables() {
@@ -75,6 +77,41 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
             errorMessage,
           );
         }
+      }
+    }
+  }
+
+  private async configureStorage(): Promise<void> {
+    const steps: { label: string; sql: string; query?: boolean }[] = [
+      {
+        label: 'messages compression',
+        sql: `ALTER TABLE messages SET (timescaledb.compress, timescaledb.compress_segmentby = '"guildId", "channelId"', timescaledb.compress_orderby = 'timestamp DESC')`,
+      },
+      {
+        label: 'messages compression policy',
+        sql: `SELECT add_compression_policy('messages', INTERVAL '7 days', if_not_exists => TRUE)`,
+        query: true,
+      },
+      {
+        label: 'voice_states compression',
+        sql: `ALTER TABLE voice_states SET (timescaledb.compress, timescaledb.compress_segmentby = '"guildId"', timescaledb.compress_orderby = 'timestamp DESC')`,
+      },
+      {
+        label: 'voice_states compression policy',
+        sql: `SELECT add_compression_policy('voice_states', INTERVAL '3 days', if_not_exists => TRUE)`,
+        query: true,
+      },
+    ];
+
+    for (const step of steps) {
+      try {
+        if (step.query) await this.$queryRawUnsafe(step.sql);
+        else await this.$executeRawUnsafe(step.sql);
+        console.log(`🗜️  ${step.label} ready`);
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : String(error);
+        console.log(`⏳ ${step.label} skipped: ${message}`);
       }
     }
   }
