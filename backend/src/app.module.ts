@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { DiscordModule } from './modules/discord/discord.module';
 import { DatabaseModule } from './modules/database/database.module';
 import { ApiModule } from './modules/api/api.module';
@@ -16,11 +18,13 @@ import discordConfig from './config/discord.config';
       load: [databaseConfig, discordConfig],
     }),
     ScheduleModule.forRoot(),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 600 }]),
     DatabaseModule,
     DiscordModule,
     ApiModule,
     AuthModule,
   ],
   controllers: [HealthController],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

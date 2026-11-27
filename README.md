@@ -166,6 +166,7 @@ CONFIGURATION: (zmienne środowiskowe w Coolify, tylko runtime)
 - `POSTGRES_PASSWORD`
 - `JWT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `PUBLIC_URL`: logowanie do dashboardu (zakres OAuth `identify guilds`)
 - `GEMINI_API_KEY` (bez niego AI jest wyłączone, reszta działa), `GEMINI_MODEL` (domyślnie `gemini-2.5-flash`)
+- `AI_KILL_SWITCH` (np. `true` wyłącza AI bez zmiany klucza), `AI_USER_DAILY_LIMIT` / `AI_GUILD_DAILY_LIMIT` / `AI_GLOBAL_DAILY_LIMIT` (dzienne budżety zapytań do AI)
 
 DEPLOY:
 
