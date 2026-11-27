@@ -84,12 +84,9 @@ export class DatabaseService {
     });
   }
 
-  /** Marks a membership as left (soft leave); the row is kept for history. */
-  async markMemberLeft(guildId: string, userId: string): Promise<void> {
-    await this.prisma.userGuild.updateMany({
-      where: { userId, guildId },
-      data: { leftAt: new Date() },
-    });
+  /** Removes a membership on leave; the join/leave history stays in MembershipEvent. */
+  async removeMembership(guildId: string, userId: string): Promise<void> {
+    await this.prisma.userGuild.deleteMany({ where: { userId, guildId } });
   }
 
   async createMessage(messageData: any): Promise<Message> {

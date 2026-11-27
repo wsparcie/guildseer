@@ -31,7 +31,7 @@ describe('DiscordGateway', () => {
     syncUser: jest.Mock;
     syncUserGuild: jest.Mock;
     recordMembership: jest.Mock;
-    markMemberLeft: jest.Mock;
+    removeMembership: jest.Mock;
   };
   let privacy: { isOptedOut: jest.Mock };
   let profiles: { get: jest.Mock };
@@ -45,7 +45,7 @@ describe('DiscordGateway', () => {
       syncUser: jest.fn().mockResolvedValue(undefined),
       syncUserGuild: jest.fn().mockResolvedValue(undefined),
       recordMembership: jest.fn(),
-      markMemberLeft: jest.fn().mockResolvedValue(undefined),
+      removeMembership: jest.fn().mockResolvedValue(undefined),
     };
     privacy = { isOptedOut: jest.fn().mockReturnValue(false) };
     profiles = {
@@ -144,7 +144,7 @@ describe('DiscordGateway', () => {
   it('marks a member left and records the leave', async () => {
     await gateway.onGuildMemberRemove([{ id: '5', guild }] as any);
 
-    expect(discordService.markMemberLeft).toHaveBeenCalledWith('g1', '5');
+    expect(discordService.removeMembership).toHaveBeenCalledWith('g1', '5');
     expect(discordService.recordMembership).toHaveBeenCalledWith(
       'g1',
       '5',
@@ -161,6 +161,6 @@ describe('DiscordGateway', () => {
 
     expect(discordService.syncUserGuild).not.toHaveBeenCalled();
     expect(discordService.recordMembership).not.toHaveBeenCalled();
-    expect(discordService.markMemberLeft).not.toHaveBeenCalled();
+    expect(discordService.removeMembership).not.toHaveBeenCalled();
   });
 });

@@ -51,9 +51,6 @@ model UserGuild {
   guildId   String
   guildName Json // {value: string, timestamp: DateTime}
   joinedAt  DateTime
-  // Set when the member leaves (soft leave) so member counts stay accurate; cleared on
-  // rejoin. The event history itself is in MembershipEvent.
-  leftAt    DateTime?
   roles     Json[] // [{id: string, name: string, timestamp: DateTime}]
 
   // Relations
@@ -64,7 +61,9 @@ model UserGuild {
   @@map("user_guilds")
 }
 
-// Join/leave history (hypertable) for member growth and retention trends.
+// Join/leave history (hypertable) for member growth and retention trends. The
+// UserGuild row itself is removed on leave, so member counts stay current; this table
+// keeps the events.
 model MembershipEvent {
   id        String   @default(cuid())
   guildId   String

@@ -91,7 +91,6 @@ export class DiscordService {
         timestamp: new Date(),
       },
       joinedAt: discordMember.joinedAt || new Date(),
-      leftAt: null,
       roles: discordMember.roles.cache.map((role) => ({
         id: role.id,
         name: role.name,
@@ -107,9 +106,9 @@ export class DiscordService {
     this.buffer.enqueueMembershipEvent({ guildId, userId, type });
   }
 
-  /** Marks a member as having left, keeping the membership row for history. */
-  async markMemberLeft(guildId: string, userId: string): Promise<void> {
-    await this.databaseService.markMemberLeft(guildId, userId);
+  /** Removes a membership on leave; the event history is kept. */
+  async removeMembership(guildId: string, userId: string): Promise<void> {
+    await this.databaseService.removeMembership(guildId, userId);
   }
 
   async trackVoiceState(voiceState: any): Promise<void> {
