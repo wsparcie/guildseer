@@ -20,7 +20,12 @@ import {
 import { api } from '@/lib/api'
 import { REFRESH_MS, useGuilds } from '@/lib/queries'
 import { AiSummary } from '@/components/AiSummary'
-import { RhythmCharts, VoicePanel, MemberGrowth } from '@/components/RhythmCharts'
+import {
+  RhythmCharts,
+  VoicePanel,
+  MemberGrowth,
+  ActivityHeatmap,
+} from '@/components/RhythmCharts'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -143,6 +148,10 @@ function GuildDetail({
 
       <Panel title="Activity rhythm, last 14 days">
         <RhythmCharts guildId={g.id} />
+      </Panel>
+
+      <Panel title="Activity heatmap, last 14 days">
+        <ActivityHeatmap guildId={g.id} />
       </Panel>
 
       <MemberGrowth guildId={g.id} />

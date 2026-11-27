@@ -65,3 +65,23 @@ describe('ActivityService.memberTrend', () => {
     ]);
   });
 });
+
+describe('ActivityService.heatmap', () => {
+  it('builds a filled 7x24 matrix from weekday/hour counts', async () => {
+    const prisma = {
+      $queryRaw: jest.fn().mockResolvedValue([
+        { wd: 0, hr: 9, count: 5 },
+        { wd: 6, hr: 23, count: 2 },
+      ]),
+    };
+    const service = new ActivityService(prisma as any);
+
+    const matrix = await service.heatmap('g1', 14);
+
+    expect(matrix).toHaveLength(7);
+    expect(matrix[0]).toHaveLength(24);
+    expect(matrix[0][9]).toBe(5);
+    expect(matrix[6][23]).toBe(2);
+    expect(matrix[3][3]).toBe(0);
+  });
+});
