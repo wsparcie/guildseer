@@ -7,7 +7,7 @@ import { QueryProvider } from '@/components/QueryProvider'
 // there is no build-time request to Google Fonts.
 
 export const metadata: Metadata = {
-  title: 'SOGGA · Arkham Archive',
+  title: 'Arkham Archive',
   description: 'Discord guild and user activity archive',
   robots: { index: false, follow: false },
 }

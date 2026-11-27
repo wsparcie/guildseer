@@ -1,4 +1,4 @@
-// The SOGGA mark: a wrought-iron gate between two lamplit pillars, drawn as a thin line so it
+// The Arkham Archive mark: a wrought-iron gate between two lamplit pillars, drawn as a thin line so it
 // sits quietly next to the wordmark. Takes the text colour; the lamps are amber. No
 // 'use client': the login page (a server component) renders it too.
 
@@ -7,7 +7,7 @@ export function Emblem({ className }: { className?: string }) {
     <svg
       viewBox="0 0 48 48"
       role="img"
-      aria-label="SOGGA"
+      aria-label="Arkham Archive"
       className={className}
       fill="none"
       stroke="currentColor"

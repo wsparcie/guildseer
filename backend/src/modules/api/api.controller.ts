@@ -13,6 +13,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import type { FastifyReply } from 'fastify';
 import { ApiService } from './api.service';
 import { SessionGuard } from '../auth/session.guard';
@@ -24,6 +26,24 @@ import { PrivacyService } from '../database/privacy.service';
 /** The signed-in user attached by SessionGuard. */
 interface AuthedRequest {
   user: SessionUser;
+}
+
+export class LimitQueryDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(200)
+  limit?: number;
+}
+
+export class DaysQueryDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(30)
+  days?: number;
 }
 
 @ApiTags('api')
@@ -108,10 +128,10 @@ export class ApiController {
   @Get('users')
   @ApiOperation({ summary: 'Get all users with stats (scoped to your guilds)' })
   async getUsers(
-    @Query('limit') limit: number | undefined,
+    @Query() query: LimitQueryDto,
     @Req() request: AuthedRequest,
   ) {
-    return this.apiService.getUsers(limit || 50, this.guilds(request));
+    return this.apiService.getUsers(query.limit ?? 50, this.guilds(request));
   }
 
   @Get('guilds')
@@ -119,10 +139,10 @@ export class ApiController {
     summary: 'Get all guilds with stats (only the ones you manage)',
   })
   async getGuilds(
-    @Query('limit') limit: number | undefined,
+    @Query() query: LimitQueryDto,
     @Req() request: AuthedRequest,
   ) {
-    return this.apiService.getGuilds(limit || 50, this.guilds(request));
+    return this.apiService.getGuilds(query.limit ?? 50, this.guilds(request));
   }
 
   // User scope endpoints
@@ -148,10 +168,14 @@ export class ApiController {
   @ApiOperation({ summary: 'Get user activity timeline' })
   async getUserActivity(
     @Param('userId') userId: string,
-    @Query('days') days: number = 7,
+    @Query() query: DaysQueryDto,
     @Req() request: AuthedRequest,
   ) {
-    return this.apiService.getUserActivity(userId, days, this.guilds(request));
+    return this.apiService.getUserActivity(
+      userId,
+      query.days ?? 7,
+      this.guilds(request),
+    );
   }
 
   // Guild scope endpoints
@@ -187,13 +211,13 @@ export class ApiController {
   async getChannelMessages(
     @Param('guildId') guildId: string,
     @Param('channelId') channelId: string,
-    @Query('days') days: number = 7,
+    @Query() query: DaysQueryDto,
     @Req() request: AuthedRequest,
   ) {
     return this.apiService.getChannelMessages(
       guildId,
       channelId,
-      days,
+      query.days ?? 7,
       this.guilds(request),
     );
   }

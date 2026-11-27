@@ -93,7 +93,9 @@ export class ApiService {
       },
     });
 
-    if (!user) throw new NotFoundException('User not found');
+    if (!user) {
+      throw new NotFoundException(`User ${userId} not found`);
+    }
     const stats = await this.getUserStats(userId, allowed);
     return { ...user, stats };
   }
@@ -169,7 +171,9 @@ export class ApiService {
       },
     });
 
-    if (!guild) throw new NotFoundException('Guild not found');
+    if (!guild) {
+      throw new NotFoundException(`Guild ${guildId} not found`);
+    }
     const stats = await this.getGuildStats(guildId, allowed);
     return { ...guild, stats };
   }

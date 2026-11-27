@@ -95,9 +95,9 @@ describe('ApiService', () => {
     );
   });
 
-  it('getUser returns 404 for a user outside the managed guilds', async () => {
+  it('getUser returns 404 for a user outside the managed guilds or missing', async () => {
     prisma.user.findFirst.mockResolvedValue(null);
-    await expect(service.getUser('u2', allowed)).rejects.toThrow(
+    await expect(service.getUser('u2', allowed)).rejects.toBeInstanceOf(
       NotFoundException,
     );
   });
@@ -136,6 +136,13 @@ describe('ApiService', () => {
     expect(prisma.guild.findUnique).not.toHaveBeenCalled();
   });
 
+  it('getGuild throws NotFoundException when the guild is missing', async () => {
+    prisma.guild.findUnique.mockResolvedValue(null);
+    await expect(service.getGuild('g1', allowed)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
   it('getGuildStats aggregates counts and channel stats for a managed guild', async () => {
     prisma.message.count
       .mockResolvedValueOnce(100)
@@ -152,6 +159,14 @@ describe('ApiService', () => {
       activeVoiceUsers: 4,
       channelStats: [{ channelId: 'c1', messageCount: 9 }],
     });
+  });
+
+  it('getLiveUsers returns cached data without hitting the database', async () => {
+    redis.get.mockResolvedValue(JSON.stringify([{ id: 'cached' }]));
+    await expect(service.getLiveUsers(allowed)).resolves.toEqual([
+      { id: 'cached' },
+    ]);
+    expect(prisma.user.findMany).not.toHaveBeenCalled();
   });
 
   it('getLiveUsers scopes the query and caches per guild set', async () => {
