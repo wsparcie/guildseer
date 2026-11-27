@@ -181,6 +181,8 @@ DEPLOY:
 - backend: `cd backend && npm run start:dev`
 - frontend: `cd frontend && npm run dev`
 - testy: `make test`
+- test autoryzacji na prawdziwej bazie (per-guild): `npx prisma db push`, potem
+  `DATABASE_URL=... npx ts-node test/authorization-integration.ts`
 
 ## Backups
 
