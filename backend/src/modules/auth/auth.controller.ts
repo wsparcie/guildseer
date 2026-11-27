@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthService, STATE_COOKIE, type SessionUser } from './auth.service';
 import { readCookie } from './cookies';
@@ -16,6 +17,8 @@ import { SessionGuard } from './session.guard';
 
 @ApiExcludeController()
 @Controller('auth')
+// Stricter than the global limiter: login is the unauthenticated surface.
+@Throttle({ default: { limit: 30, ttl: 60_000 } })
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);
 
@@ -23,6 +26,7 @@ export class AuthController {
 
   /** Starts the Discord login: sets the `state` cookie and redirects to Discord. */
   @Get('discord')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   login(@Res() reply: FastifyReply) {
     if (!this.auth.isConfigured()) {
       return reply
@@ -38,6 +42,7 @@ export class AuthController {
   }
 
   @Get('discord/callback')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async callback(
     @Req() request: FastifyRequest,
     @Res() reply: FastifyReply,

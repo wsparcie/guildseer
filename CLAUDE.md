@@ -58,7 +58,7 @@ make test    # runs all backend unit tests (Jest + ts-jest)
 - `modules/analytics/activity.service.ts`: all activity aggregates (raw SQL on the hypertables, Polish time). Counts only: never return message contents from here. `test/ai-integration.ts` checks the SQL against a real PostgreSQL.
 - `modules/ai/`: Gemini over REST (`gemini.client.ts`, no SDK), tools for the model (`ai-tools.ts`), prompts, per-member memory (`ai_messages`, `user_notes`) and per-server profile and notes (`guild_profiles`, `guild_notes`).
 - Rules the AI tools enforce: read-only and bound to the asking server; another member's data needs Manage Server (same as /activity); server notes need Manage Server. Keep these when adding tools.
-- AI is optional: without `GEMINI_API_KEY` everything else works and the AI commands say so. 10 AI requests per member per 10 minutes (Redis).
+- AI is optional: without `GEMINI_API_KEY` everything else works and the AI commands say so. Limits in Redis: 10 AI requests per member per 10 minutes, plus per-member, per-guild and global daily budgets (`AI_USER_DAILY_LIMIT`, `AI_GUILD_DAILY_LIMIT`, `AI_GLOBAL_DAILY_LIMIT`) and an `AI_KILL_SWITCH`. The tools are read-only and fixed to the asking guild (arguments cannot change that); the prompts tell the model that notes and member text are data, not instructions.
 
 ## Code style
 

@@ -10,7 +10,9 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ logger: true }),
+    // trustProxy: behind the dashboard proxy/tunnel, rule limits and rate limiting on
+    // the real client IP via X-Forwarded-For instead of the proxy's IP.
+    new FastifyAdapter({ logger: true, trustProxy: true }),
   );
 
   // Enable CORS. In production the dashboard proxies /api and /auth (same origin),
