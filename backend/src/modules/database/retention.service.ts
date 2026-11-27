@@ -81,13 +81,20 @@ export class RetentionService {
       },
     });
 
+    // Membership events feed growth trends; keep a longer window (90 days).
+    const membershipCutoff = new Date(now.getTime() - 90 * DAY);
+    const deletedMembership = await this.prisma.membershipEvent.deleteMany({
+      where: { timestamp: { lt: membershipCutoff } },
+    });
+
     this.logger.log(`Cleanup completed:
       AI messages: ${deletedAiMessages.count}
       Messages: ${deletedMessages}
       Voice States: ${deletedVoice.count} 
       User Logs: ${deletedUserLogs.count}
       Guild Logs: ${deletedGuildLogs.count}
-      UserGuild Logs: ${deletedUserGuildLogs.count}`);
+      UserGuild Logs: ${deletedUserGuildLogs.count}
+      Membership events: ${deletedMembership.count}`);
   }
 
   @Cron(CronExpression.EVERY_WEEK)

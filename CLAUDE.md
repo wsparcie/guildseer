@@ -56,6 +56,7 @@ make test    # runs all backend unit tests (Jest + ts-jest)
 
 - Commands are Necord classes in `modules/discord/`: `discord.commands.ts` (/help, /ping, /stats, /top, /activity), `ai.commands.ts` (/ask, /summary, /forget), `config.commands.ts` (/config group, Manage Server), `ai.listener.ts` (answers @mentions). Texts come from `messages.ts` in the server's language (pl/en); `widgets.ts` draws text charts for embeds.
 - `modules/analytics/activity.service.ts`: all activity aggregates (raw SQL on the hypertables, Polish time). Counts only: never return message contents from here. `test/ai-integration.ts` checks the SQL against a real PostgreSQL.
+- Member growth: `guildMemberAdd`/`guildMemberRemove` write a `membership_events` row (join/leave) and set/clear `UserGuild.leftAt` (soft leave), so member counts stay current and `ActivityService.memberTrend` shows joins/leaves per day.
 - `modules/database/write-buffer.service.ts`: message and voice rows are buffered and written with `createMany` every 2 s; the queue is bounded (5000) and drops the oldest row under a flood, so a busy server cannot exhaust memory or do one write per event.
 - `modules/ai/`: Gemini over REST (`gemini.client.ts`, no SDK), tools for the model (`ai-tools.ts`), prompts, per-member memory (`ai_messages`, `user_notes`) and per-server profile and notes (`guild_profiles`, `guild_notes`).
 - Rules the AI tools enforce: read-only and bound to the asking server; another member's data needs Manage Server (same as /activity); server notes need Manage Server. Keep these when adding tools.

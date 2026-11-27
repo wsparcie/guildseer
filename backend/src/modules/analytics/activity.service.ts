@@ -48,7 +48,7 @@ export class ActivityService {
     const previous = { gte: since(2 * d), lt: since(d) };
     const [members, messages, before, active, voiceJoins, voiceMembers] =
       await Promise.all([
-        this.prisma.userGuild.count({ where: { guildId } }),
+        this.prisma.userGuild.count({ where: { guildId, leftAt: null } }),
         this.prisma.message.count({ where: { guildId, timestamp: current } }),
         this.prisma.message.count({ where: { guildId, timestamp: previous } }),
         this.prisma.message.findMany({
@@ -118,6 +118,34 @@ export class ActivityService {
     } catch {
       return this.daily(guildId, Math.min(d, RETENTION_DAYS.messages));
     }
+  }
+
+  /**
+   * Joins and leaves per day, for member growth and retention. Empty days are filled
+   * with zeros. Falls back to an empty series if the events table is missing.
+   */
+  async memberTrend(guildId: string, days = 30) {
+    const d = Math.min(Math.max(Math.round(days) || 1, 1), 365);
+    let rows: { day: string; joins: number; leaves: number }[] = [];
+    try {
+      rows = await this.prisma.$queryRaw<
+        { day: string; joins: number; leaves: number }[]
+      >`
+        SELECT to_char((timestamp AT TIME ZONE 'UTC') AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day,
+          count(*) FILTER (WHERE type = 'join')::int AS joins,
+          count(*) FILTER (WHERE type = 'leave')::int AS leaves
+        FROM membership_events
+        WHERE "guildId" = ${guildId} AND timestamp >= ${since(d)}
+        GROUP BY day ORDER BY day`;
+    } catch {
+      rows = [];
+    }
+    const byDay = new Map(rows.map((r) => [r.day, r]));
+    return Array.from({ length: d }, (_, i) => {
+      const day = localDay(new Date(Date.now() - (d - 1 - i) * DAY_MS));
+      const row = byDay.get(day);
+      return { day, joins: row?.joins ?? 0, leaves: row?.leaves ?? 0 };
+    });
   }
 
   /** Messages by hour of day (0-23) and by weekday (Monday first). */

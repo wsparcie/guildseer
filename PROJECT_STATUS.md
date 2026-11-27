@@ -30,7 +30,8 @@ The frontend serves a public landing page at `/` (what SOGGA tracks, privacy pro
 ## Privacy
 
 - Retention: messages 30 days (per-server configurable via `/config retention`),
-  voice 7 days, change logs 14 days, AI memory 30 days. Cleanup runs daily at 02:00.
+  voice 7 days, change logs 14 days, AI memory 30 days, membership events 90 days.
+  Cleanup runs daily at 02:00.
 - `/privacy` explains what is stored; `/forget-me` deletes a member's data and stops
   tracking them; `/forget` clears the AI's memory.
 - Removing the bot from a server deletes that server's data.

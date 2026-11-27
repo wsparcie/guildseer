@@ -38,7 +38,7 @@ Instances:
 
 - jedna baza PostgreSQL z TimescaleDB: tabele z najnowszymi wartościami (users, guilds, user_guilds) do wykrywania zmian oraz hypertabele z historią (messages, voice_states, user_logs, guild_logs, user_guild_logs)
 - Redis: cache wartości na żywo (30 s użytkownicy, 10 s gildia), podsumowań AI (30 min) i limity zapytań do AI
-- retencja: wiadomości 30 dni, stany głosowe 7 dni, logi zmian 14 dni, pamięć rozmów AI 30 dni
+- retencja: wiadomości 30 dni, stany głosowe 7 dni, logi zmian 14 dni, pamięć rozmów AI 30 dni, zdarzenia dołączeń/odejść 90 dni
 
 Models:
 
@@ -116,7 +116,7 @@ DASHBOARD: (https://sogga.wsparcie.dev, logowanie przez Discord — widzisz tylk
 
 - [x] zakres globalny: użytkownicy, gildie, statusy, najaktywniejsi, ostatnio widziani
 - [x] zakres użytkowników: gildie użytkownika z rolami, aktywność 7 dni (wykresy), zmiany profilu, podsumowanie AI
-- [x] zakres gildii: statystyki gildii, statystyki kanałów tekstowych, statystyki kanałów głosowych, rytm aktywności (godziny, dni tygodnia), członkowie, role, podsumowanie AI
+- [x] zakres gildii: statystyki gildii, statystyki kanałów tekstowych, statystyki kanałów głosowych, rytm aktywności (godziny, dni tygodnia), wzrost członków (dołączenia/odejścia), członkowie, role, podsumowanie AI
 - [x] zmiany na żywo: kto jest online, zmiany z ostatniej minuty, kanały głosowe, wiadomości z 5 minut
 - [x] zakres gildii użytkownika i użytkowników gildii: statystyki użytkownika w gildii + podsumowanie AI
 - [x] eksport statystyk gildii (CSV / JSON) i „usuń dane serwera" (z potwierdzeniem)

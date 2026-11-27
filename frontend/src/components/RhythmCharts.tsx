@@ -105,6 +105,82 @@ export function VoicePanel({ guildId }: { guildId: string }) {
   )
 }
 
+/** Member growth: joins and leaves per day, last 30 days. */
+export function MemberGrowth({ guildId }: { guildId: string }) {
+  const activity = useActivity(guildId)
+  const membership = activity.data?.membership ?? []
+  const joins = membership.reduce((n, d) => n + d.joins, 0)
+  const leaves = membership.reduce((n, d) => n + d.leaves, 0)
+  const net = joins - leaves
+
+  return (
+    <Panel
+      title="Member growth"
+      aside={<span className="text-xs text-fg-faint">joins / leaves, 30 days</span>}
+    >
+      {activity.isPending ? (
+        <Loading />
+      ) : activity.error ? (
+        <ErrorText error={activity.error} />
+      ) : membership.length === 0 ? (
+        <Empty>No join or leave events yet.</Empty>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap gap-6 text-sm">
+            <span>
+              <span className="font-semibold text-moss">{formatNumber(joins)}</span>{' '}
+              <span className="text-fg-muted">joined</span>
+            </span>
+            <span>
+              <span className="font-semibold text-crimson">{formatNumber(leaves)}</span>{' '}
+              <span className="text-fg-muted">left</span>
+            </span>
+            <span className="tabular-nums text-fg-muted">
+              net <span className="text-fg">{net >= 0 ? `+${net}` : net}</span>
+            </span>
+          </div>
+          <div className="h-40" aria-hidden>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={membership}
+                margin={{ top: 8, right: 4, bottom: 0, left: -24 }}
+              >
+                <CartesianGrid vertical={false} stroke={CHART.grid} />
+                <XAxis
+                  dataKey="day"
+                  tickLine={false}
+                  axisLine={{ stroke: CHART.axis }}
+                  tick={CHART.tick}
+                  interval="preserveStartEnd"
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tickLine={false}
+                  axisLine={false}
+                  tick={CHART.tick}
+                />
+                <Tooltip cursor={{ fill: CHART.cursor }} content={chartTooltip('members')} />
+                <Bar
+                  dataKey="joins"
+                  fill={CHART.moss}
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="leaves"
+                  fill={CHART.crimson}
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+    </Panel>
+  )
+}
+
 function Bars({
   title,
   data,

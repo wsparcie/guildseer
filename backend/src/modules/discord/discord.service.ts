@@ -91,6 +91,7 @@ export class DiscordService {
         timestamp: new Date(),
       },
       joinedAt: discordMember.joinedAt || new Date(),
+      leftAt: null,
       roles: discordMember.roles.cache.map((role) => ({
         id: role.id,
         name: role.name,
@@ -99,6 +100,16 @@ export class DiscordService {
     };
 
     await this.databaseService.upsertUserGuild(userGuildData);
+  }
+
+  /** Records a join/leave for the member-growth trend. */
+  recordMembership(guildId: string, userId: string, type: 'join' | 'leave'): void {
+    this.buffer.enqueueMembershipEvent({ guildId, userId, type });
+  }
+
+  /** Marks a member as having left, keeping the membership row for history. */
+  async markMemberLeft(guildId: string, userId: string): Promise<void> {
+    await this.databaseService.markMemberLeft(guildId, userId);
   }
 
   async trackVoiceState(voiceState: any): Promise<void> {

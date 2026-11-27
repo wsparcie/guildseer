@@ -84,6 +84,14 @@ export class DatabaseService {
     });
   }
 
+  /** Marks a membership as left (soft leave); the row is kept for history. */
+  async markMemberLeft(guildId: string, userId: string): Promise<void> {
+    await this.prisma.userGuild.updateMany({
+      where: { userId, guildId },
+      data: { leftAt: new Date() },
+    });
+  }
+
   async createMessage(messageData: any): Promise<Message> {
     return this.prisma.message.create({
       data: messageData,

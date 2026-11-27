@@ -1,4 +1,4 @@
-import { ActivityService } from './activity.service';
+import { ActivityService, localDay } from './activity.service';
 
 describe('ActivityService.dailyLongTerm', () => {
   let service: ActivityService;
@@ -29,5 +29,39 @@ describe('ActivityService.dailyLongTerm', () => {
     const result = await service.dailyLongTerm('g1', 400); // clamped to 365, fallback clamps to 30
     expect(result).toHaveLength(30);
     expect(prisma.$queryRaw).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('ActivityService.memberTrend', () => {
+  let service: ActivityService;
+  let prisma: { $queryRaw: jest.Mock };
+
+  beforeEach(() => {
+    prisma = { $queryRaw: jest.fn() };
+    service = new ActivityService(prisma as any);
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  it('fills every day and maps joins/leaves from the events table', async () => {
+    const now = new Date('2026-01-10T12:00:00Z');
+    jest.useFakeTimers().setSystemTime(now);
+    const today = localDay(now);
+    prisma.$queryRaw.mockResolvedValue([{ day: today, joins: 2, leaves: 1 }]);
+
+    const trend = await service.memberTrend('g1', 3);
+
+    expect(trend).toHaveLength(3);
+    expect(trend[2]).toEqual({ day: today, joins: 2, leaves: 1 });
+    expect(trend[0]).toEqual({ day: expect.any(String), joins: 0, leaves: 0 });
+  });
+
+  it('returns zeros when the events table is missing', async () => {
+    prisma.$queryRaw.mockRejectedValue(new Error('relation does not exist'));
+    const trend = await service.memberTrend('g1', 2);
+    expect(trend).toEqual([
+      { day: expect.any(String), joins: 0, leaves: 0 },
+      { day: expect.any(String), joins: 0, leaves: 0 },
+    ]);
   });
 });

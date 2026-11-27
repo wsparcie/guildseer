@@ -56,14 +56,16 @@ export class ApiController {
     @Req() request: AuthedRequest,
   ) {
     this.apiService.assertGuildPublic(guildId, this.guilds(request));
-    const [daily, longTerm, rhythm, channels, voice] = await Promise.all([
-      this.activity.daily(guildId, 14, userId),
-      this.activity.dailyLongTerm(guildId, 180),
-      this.activity.rhythm(guildId, 14, userId),
-      this.activity.topChannels(guildId, 14, 8, userId),
-      this.activity.voiceChannels(guildId, 7, 8, userId),
-    ]);
-    return { daily, longTerm, rhythm, channels, voice };
+    const [daily, longTerm, rhythm, channels, voice, membership] =
+      await Promise.all([
+        this.activity.daily(guildId, 14, userId),
+        this.activity.dailyLongTerm(guildId, 180),
+        this.activity.rhythm(guildId, 14, userId),
+        this.activity.topChannels(guildId, 14, 8, userId),
+        this.activity.voiceChannels(guildId, 7, 8, userId),
+        this.activity.memberTrend(guildId, 30),
+      ]);
+    return { daily, longTerm, rhythm, channels, voice, membership };
   }
 
   @Post('guilds/:guildId/summary')
