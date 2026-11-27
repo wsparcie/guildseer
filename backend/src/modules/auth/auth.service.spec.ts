@@ -30,6 +30,7 @@ describe('AuthService', () => {
     username: 'kamil',
     avatar: null,
     guilds: ['g1', 'g2'],
+    adminGuilds: ['g1'],
   };
 
   const build = (config = fakeConfig(), store = fakeRedis()) =>
@@ -73,9 +74,17 @@ describe('AuthService', () => {
         { id: 'managed', owner: false, permissions: '32' }, // MANAGE_GUILD
         { id: 'admin', owner: false, permissions: '8' }, // ADMINISTRATOR
         { id: 'plain', owner: false, permissions: '1024' },
+        { id: 'mod', owner: false, permissions: '2' }, // KICK_MEMBERS
         { id: 'broken', owner: false, permissions: 'not-a-number' },
       ]),
     ).toEqual(['owned', 'managed', 'admin']);
+    const guilds = [
+      { id: 'owned', owner: true, permissions: '0' },
+      { id: 'plain', owner: false, permissions: '1024' },
+      { id: 'mod', owner: false, permissions: '2' },
+    ];
+    expect(service.readableGuildIds(guilds)).toEqual(['owned', 'mod']);
+    expect(service.managedGuildIds(guilds)).toEqual(['owned']);
   });
 
   it('compares states exactly', () => {
@@ -157,6 +166,7 @@ describe('AuthService', () => {
       username: 'kamil',
       avatar: 'a1',
       guilds: ['g1', 'g2'],
+      adminGuilds: ['g1', 'g2'],
     });
     const body = fetchMock.mock.calls[0][1]?.body as URLSearchParams;
     expect(body.get('code')).toBe('code1');
