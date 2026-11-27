@@ -19,7 +19,9 @@ describe('RetentionService', () => {
       guildLog: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       userGuildLog: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       aiMessage: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
-      membershipEvent: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      membershipEvent: {
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+      },
       user: { findMany: jest.fn().mockResolvedValue([]) },
     };
     service = new RetentionService(prisma);

@@ -2,7 +2,9 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import { HealthController } from './health.controller';
 
 describe('HealthController', () => {
-  const prisma = { $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }]) };
+  const prisma = {
+    $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }]),
+  };
   const redis = { ping: jest.fn().mockResolvedValue(1) };
   const client = { isReady: jest.fn().mockReturnValue(true) };
   let controller: HealthController;

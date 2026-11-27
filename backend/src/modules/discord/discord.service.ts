@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { WriteBufferService } from '../database/write-buffer.service';
-import { User, Guild, VoiceState } from '@prisma/client';
+import { User, Guild } from '@prisma/client';
 
 @Injectable()
 export class DiscordService {
@@ -102,7 +102,11 @@ export class DiscordService {
   }
 
   /** Records a join/leave for the member-growth trend. */
-  recordMembership(guildId: string, userId: string, type: 'join' | 'leave'): void {
+  recordMembership(
+    guildId: string,
+    userId: string,
+    type: 'join' | 'leave',
+  ): void {
     this.buffer.enqueueMembershipEvent({ guildId, userId, type });
   }
 
@@ -111,7 +115,7 @@ export class DiscordService {
     await this.databaseService.removeMembership(guildId, userId);
   }
 
-  async trackVoiceState(voiceState: any): Promise<void> {
+  trackVoiceState(voiceState: any): void {
     const voiceData = {
       userId: voiceState.member.user.id,
       guildId: voiceState.guild.id,
@@ -131,10 +135,7 @@ export class DiscordService {
     this.buffer.enqueueVoiceState(voiceData);
   }
 
-  async trackMessage(
-    message: any,
-    opts: { storeContent?: boolean } = {},
-  ): Promise<void> {
+  trackMessage(message: any, opts: { storeContent?: boolean } = {}): void {
     const messageData = {
       id: message.id,
       channelId: message.channel.id,

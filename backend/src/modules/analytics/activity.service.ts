@@ -164,7 +164,9 @@ export class ActivityService {
         extract(hour FROM ${local})::int AS hr,
         count(*)::int AS count
       FROM messages WHERE ${filter} GROUP BY wd, hr`;
-    const matrix = Array.from({ length: 7 }, () => new Array<number>(24).fill(0));
+    const matrix = Array.from({ length: 7 }, () =>
+      new Array<number>(24).fill(0),
+    );
     for (const r of rows) {
       if (r.wd >= 0 && r.wd < 7 && r.hr >= 0 && r.hr < 24) {
         matrix[r.wd][r.hr] = r.count;

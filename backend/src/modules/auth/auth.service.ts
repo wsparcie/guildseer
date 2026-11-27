@@ -222,7 +222,8 @@ export class AuthService {
     const decoded = this.decode(token);
     if (!decoded) return null;
     try {
-      const current = Number(await this.redis.get(this.epochKey(decoded.id))) || 0;
+      const current =
+        Number(await this.redis.get(this.epochKey(decoded.id))) || 0;
       if (decoded.epoch !== current) return null;
     } catch {
       // Redis unavailable: fall back to the signature check.

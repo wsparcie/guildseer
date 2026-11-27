@@ -19,7 +19,7 @@ export class DatabaseService {
 
     // Filter out undefined values for update
     const updateData = Object.fromEntries(
-      Object.entries(userData).filter(([_, value]) => value !== undefined),
+      Object.entries(userData).filter(([, value]) => value !== undefined),
     );
 
     // Prepare create data with required fields

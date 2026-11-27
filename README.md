@@ -182,6 +182,9 @@ DEPLOY:
 - backend: `cd backend && npm run start:dev`
 - frontend: `cd frontend && npm run dev`
 - testy: `make test`
+- lint: `make lint` (backend + frontend; errors block, only the untyped discord.js
+  `no-unsafe-*` warnings remain)
+- zależności: `make audit` (`npm audit --audit-level=high` w obu pakietach)
 - test autoryzacji na prawdziwej bazie (per-guild): `npx prisma db push`, potem
   `DATABASE_URL=... npx ts-node test/authorization-integration.ts`
 
