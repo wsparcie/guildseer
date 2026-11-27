@@ -43,6 +43,8 @@ export interface GuildActivity {
 export const api = {
   getMe: () => request<SessionUser>('/auth/me'),
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
+  /** Invalidate every session for this account, on all devices. */
+  logoutAll: () => request<void>('/auth/logout-all', { method: 'POST' }),
 
   getUsers: (limit = 50) => request<any>(`/api/users?limit=${limit}`),
   getUser: (userId: string) => request<any>(`/api/users/${id(userId)}`),

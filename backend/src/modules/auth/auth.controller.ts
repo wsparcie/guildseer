@@ -78,9 +78,10 @@ export class AuthController {
     this.logger.log(
       `Dashboard login: ${user.username} (${user.id}, ${user.guilds.length} guilds)`,
     );
+    const epoch = await this.auth.currentEpoch(user.id);
     return redirect('/dashboard', [
       clearState,
-      this.auth.sessionCookie(this.auth.signSession(user)),
+      this.auth.sessionCookie(this.auth.signSession(user, epoch)),
     ]);
   }
 
@@ -92,6 +93,20 @@ export class AuthController {
 
   @Post('logout')
   logout(@Res() reply: FastifyReply) {
+    return reply
+      .status(204)
+      .header('Set-Cookie', this.auth.clearSessionCookie())
+      .send();
+  }
+
+  /** Invalidates every session for this user, on every device. */
+  @Post('logout-all')
+  @UseGuards(SessionGuard)
+  async logoutAll(
+    @Req() request: FastifyRequest & { user: SessionUser },
+    @Res() reply: FastifyReply,
+  ) {
+    await this.auth.logoutEverywhere(request.user.id);
     return reply
       .status(204)
       .header('Set-Cookie', this.auth.clearSessionCookie())

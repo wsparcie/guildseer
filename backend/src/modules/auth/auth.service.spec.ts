@@ -14,8 +14,17 @@ export function fakeConfig(overrides: Record<string, string> = {}) {
   return { get: (key: string) => values[key] } as any;
 }
 
+export function fakeRedis() {
+  return {
+    get: jest.fn().mockResolvedValue(null),
+    incr: jest.fn(),
+    incrNoExpiry: jest.fn().mockResolvedValue(1),
+  };
+}
+
 describe('AuthService', () => {
   let service: AuthService;
+  let redis: ReturnType<typeof fakeRedis>;
   const user = {
     id: '111',
     username: 'kamil',
@@ -23,8 +32,12 @@ describe('AuthService', () => {
     guilds: ['g1', 'g2'],
   };
 
+  const build = (config = fakeConfig(), store = fakeRedis()) =>
+    new AuthService(config, new JwtService({}), store as any);
+
   beforeEach(() => {
-    service = new AuthService(fakeConfig(), new JwtService({}));
+    redis = fakeRedis();
+    service = build(fakeConfig(), redis);
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -37,9 +50,7 @@ describe('AuthService', () => {
       { 'discord.clientId': '' },
       { PUBLIC_URL: '' },
     ]) {
-      expect(
-        new AuthService(fakeConfig(missing), new JwtService({})).isConfigured(),
-      ).toBe(false);
+      expect(build(fakeConfig(missing)).isConfigured()).toBe(false);
     }
   });
 
@@ -84,6 +95,30 @@ describe('AuthService', () => {
     );
     expect(service.verifySession(foreign)).toBeNull();
     expect(service.verifySession(undefined)).toBeNull();
+  });
+
+  it('authorize accepts a session whose epoch matches the current one', async () => {
+    redis.get.mockResolvedValue('0');
+    const token = service.signSession(user, 0);
+    await expect(service.authorize(token)).resolves.toEqual(user);
+  });
+
+  it('authorize rejects a session issued before logout-everywhere', async () => {
+    // Signed at epoch 0, but the current epoch is 1 after logout-everywhere.
+    const token = service.signSession(user, 0);
+    redis.get.mockResolvedValue('1');
+    await expect(service.authorize(token)).resolves.toBeNull();
+  });
+
+  it('authorize falls back to the signature check when Redis is down', async () => {
+    redis.get.mockRejectedValue(new Error('redis down'));
+    const token = service.signSession(user, 5);
+    await expect(service.authorize(token)).resolves.toEqual(user);
+  });
+
+  it('logoutEverywhere bumps the persistent session epoch', async () => {
+    await service.logoutEverywhere('111');
+    expect(redis.incrNoExpiry).toHaveBeenCalledWith('sess:epoch:111');
   });
 
   it('marks cookies HttpOnly, SameSite=Lax and Secure over https', () => {
