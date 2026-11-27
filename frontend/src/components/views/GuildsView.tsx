@@ -19,6 +19,7 @@ import {
 } from '@/components/ui'
 import { api } from '@/lib/api'
 import type { GuildSettings } from '@/lib/api'
+import { useLiveActivity } from '@/lib/useLiveActivity'
 import { REFRESH_MS, useGuilds } from '@/lib/queries'
 import { AiSummary } from '@/components/AiSummary'
 import {
@@ -26,6 +27,7 @@ import {
   VoicePanel,
   MemberGrowth,
   ActivityHeatmap,
+  LongTermTrend,
 } from '@/components/RhythmCharts'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -88,6 +90,7 @@ function GuildDetail({
   const me = useQuery({ queryKey: ['me'], queryFn: api.getMe })
   // Settings, export and delete need full admin access to this guild.
   const isAdmin = me.data?.adminGuilds?.includes(guildId) ?? false
+  const live = useLiveActivity(guildId)
 
   if (guild.isPending) return <Loading />
   if (guild.error) return <ErrorText error={guild.error} />
@@ -115,6 +118,24 @@ function GuildDetail({
           roles · tracked since {new Date(g.createdAt).toLocaleDateString()}
         </span>
       </div>
+
+      <p className="flex flex-wrap items-center gap-2 text-sm">
+        <span
+          className={`live-dot ${live.connected ? '' : 'opacity-40'}`}
+          aria-hidden
+        />
+        <span className="eyebrow text-crimson">
+          {live.connected ? 'Live' : 'Live · connecting'}
+        </span>
+        {live.data && (
+          <span className="text-fg-muted">
+            {formatNumber(live.data.messages)} messages today ·{' '}
+            {formatNumber(live.data.activeMembers)} active ·{' '}
+            {formatNumber(live.data.joinsToday)} joined /{' '}
+            {formatNumber(live.data.leavesToday)} left
+          </span>
+        )}
+      </p>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         <StatTile label="Members" value={formatNumber(g._count?.userGuilds ?? 0)} />
@@ -157,6 +178,10 @@ function GuildDetail({
 
       <Panel title="Activity heatmap, last 14 days">
         <ActivityHeatmap guildId={g.id} />
+      </Panel>
+
+      <Panel title="Long-term trend">
+        <LongTermTrend guildId={g.id} />
       </Panel>
 
       <MemberGrowth guildId={g.id} />

@@ -5,12 +5,14 @@ import {
   Get,
   HttpException,
   HttpStatus,
+  MessageEvent,
   Param,
   Patch,
   Post,
   Query,
   Req,
   Res,
+  Sse,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
@@ -26,6 +28,8 @@ import {
   Min,
 } from 'class-validator';
 import type { FastifyReply } from 'fastify';
+import { Observable, from, interval } from 'rxjs';
+import { startWith, switchMap } from 'rxjs';
 import { ApiService } from './api.service';
 import { SessionGuard } from '../auth/session.guard';
 import type { SessionUser } from '../auth/auth.service';
@@ -343,6 +347,35 @@ export class ApiController {
     this.apiService.assertGuildPublic(guildId, this.adminGuilds(request));
     await this.privacy.deleteGuild(guildId);
     return { deleted: true };
+  }
+
+  /** Server-sent live counts (every 10 s), for the guild view. Read-level access. */
+  @Sse('guilds/:guildId/live')
+  @ApiOperation({ summary: 'Server-sent live activity counts (every 10s)' })
+  liveActivity(
+    @Param('guildId') guildId: string,
+    @Req() request: AuthedRequest,
+  ): Observable<MessageEvent> {
+    this.apiService.assertGuildPublic(guildId, this.readGuilds(request));
+    const build = async (): Promise<MessageEvent> => {
+      const [overview, trend] = await Promise.all([
+        this.activity.overview(guildId, 1),
+        this.activity.memberTrend(guildId, 1),
+      ]);
+      const today = trend[trend.length - 1] ?? { joins: 0, leaves: 0 };
+      return {
+        data: {
+          at: new Date().toISOString(),
+          ...overview,
+          joinsToday: today.joins,
+          leavesToday: today.leaves,
+        },
+      };
+    };
+    return interval(10_000).pipe(
+      startWith(0),
+      switchMap(() => from(build())),
+    );
   }
 
   // Live data endpoints (contain message content: admin only)
