@@ -63,17 +63,15 @@ export class AuthController {
 
     let user: SessionUser;
     try {
-      user = await this.auth.fetchDiscordUser(code);
+      user = await this.auth.login(code);
     } catch (error) {
       this.logger.warn(`Discord login failed: ${(error as Error).message}`);
       return redirect('/login?error=failed', [clearState]);
     }
-    if (!this.auth.isAllowed(user.id)) {
-      this.logger.warn(`Login refused for ${user.username} (${user.id})`);
-      return redirect('/login?error=forbidden', [clearState]);
-    }
 
-    this.logger.log(`Dashboard login: ${user.username} (${user.id})`);
+    this.logger.log(
+      `Dashboard login: ${user.username} (${user.id}, ${user.guilds.length} guilds)`,
+    );
     return redirect('/', [
       clearState,
       this.auth.sessionCookie(this.auth.signSession(user)),

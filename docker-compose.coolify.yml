@@ -2,14 +2,13 @@
 #
 # Only the dashboard (frontend) publishes a port. It proxies /api and /auth to the backend
 # over the stack network, so the backend, the databases and Redis have no published ports.
-# The API needs a dashboard session (Discord login, ADMIN_DISCORD_IDS only).
+# The API needs a dashboard session (Discord login; the user only sees guilds they manage).
 #
 # Set in Coolify (Environment Variables): DISCORD_TOKEN, POSTGRES_PASSWORD and optionally
 # DISCORD_DEVELOPMENT_GUILD_ID (comma-separated guild IDs for instant slash commands).
 # Dashboard login: JWT_SECRET (32+ random characters), DISCORD_CLIENT_ID,
-# DISCORD_CLIENT_SECRET, ADMIN_DISCORD_IDS (comma-separated Discord user IDs) and
-# PUBLIC_URL (e.g. https://sogga.wsparcie.dev). Until all are set, login is off and the
-# API answers 401; the bot runs either way.
+# DISCORD_CLIENT_SECRET and PUBLIC_URL (e.g. https://sogga.wsparcie.dev). Until all are
+# set, login is off and the API answers 401; the bot runs either way.
 # AI (/ask, /summary, mentions, dashboard summaries): GEMINI_API_KEY and optionally
 # GEMINI_MODEL (default gemini-2.5-flash). Without the key the AI commands say it is off.
 #
@@ -19,8 +18,7 @@
 # start: a new Postgres volume will not initialise without POSTGRES_PASSWORD, the backend
 # cannot connect to an existing one with an empty password, and it exits with
 # "Discord token is not configured" without DISCORD_TOKEN.
-# Only DATABASE_URL is used by the code (Prisma); the three DATABASE_*_URL settings in
-# database.config.ts are not read anywhere yet, so one TimescaleDB database is enough.
+# Only DATABASE_URL is used by the code (Prisma); one TimescaleDB database is enough.
 
 services:
   backend:
@@ -39,7 +37,6 @@ services:
       DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
-      ADMIN_DISCORD_IDS: ${ADMIN_DISCORD_IDS:-}
       PUBLIC_URL: ${PUBLIC_URL:-}
     depends_on:
       postgres:

@@ -51,31 +51,22 @@ describe('AuthController', () => {
   });
 
   it('callback rejects a missing or wrong state without calling Discord', async () => {
-    const fetchUser = jest.spyOn(auth, 'fetchDiscordUser');
+    const login = jest.spyOn(auth, 'login');
     const reply = fakeReply();
     await controller.callback(withState('a') as any, reply, 'code', 'b');
     expect(reply.headers.Location).toBe(
       'https://sogga.example/login?error=state',
     );
-    expect(fetchUser).not.toHaveBeenCalled();
+    expect(login).not.toHaveBeenCalled();
   });
 
-  it('callback refuses accounts that are not on the list', async () => {
-    jest
-      .spyOn(auth, 'fetchDiscordUser')
-      .mockResolvedValue({ id: '999', username: 'eve', avatar: null });
-    const reply = fakeReply();
-    await controller.callback(withState('s') as any, reply, 'code', 's');
-    expect(reply.headers.Location).toBe(
-      'https://sogga.example/login?error=forbidden',
-    );
-    expect(String(reply.headers['Set-Cookie'])).not.toContain('sogga_session=');
-  });
-
-  it('callback signs in an allowed account', async () => {
-    jest
-      .spyOn(auth, 'fetchDiscordUser')
-      .mockResolvedValue({ id: '111', username: 'kamil', avatar: null });
+  it('callback signs in and scopes the session to the managed guilds', async () => {
+    jest.spyOn(auth, 'login').mockResolvedValue({
+      id: '111',
+      username: 'kamil',
+      avatar: null,
+      guilds: ['g1', 'g2'],
+    });
     const reply = fakeReply();
     await controller.callback(withState('s') as any, reply, 'code', 's');
     expect(reply.headers.Location).toBe('https://sogga.example/');
@@ -83,12 +74,17 @@ describe('AuthController', () => {
       c.startsWith('sogga_session='),
     );
     const token = decodeURIComponent(session!.split(';')[0].split('=')[1]);
-    expect(auth.verifySession(token)?.id).toBe('111');
+    expect(auth.verifySession(token)).toEqual({
+      id: '111',
+      username: 'kamil',
+      avatar: null,
+      guilds: ['g1', 'g2'],
+    });
   });
 
   it('callback reports a failed code exchange', async () => {
     jest
-      .spyOn(auth, 'fetchDiscordUser')
+      .spyOn(auth, 'login')
       .mockRejectedValue(new Error('token exchange failed: HTTP 400'));
     const reply = fakeReply();
     await controller.callback(withState('s') as any, reply, 'code', 's');
@@ -110,7 +106,12 @@ describe('SessionGuard', () => {
   };
 
   it('accepts a valid session and sets request.user', () => {
-    const token = auth.signSession({ id: '222', username: 'b', avatar: null });
+    const token = auth.signSession({
+      id: '222',
+      username: 'b',
+      avatar: null,
+      guilds: [],
+    });
     const { request, ctx } = context(`other=1; sogga_session=${token}`);
     expect(guard.canActivate(ctx)).toBe(true);
     expect(request.user.id).toBe('222');

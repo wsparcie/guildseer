@@ -95,6 +95,16 @@ const COMMANDS: [string, string, string][] = [
     'the AI forgets your conversation and notes',
   ],
   [
+    '/privacy',
+    'co bot o Tobie przechowuje i jak długo',
+    'what the bot stores about you and for how long',
+  ],
+  [
+    '/forget-me',
+    'usuń swoje dane na tym serwerze',
+    'delete your data on this server',
+  ],
+  [
     '/config …',
     'język, ton, AI, kanały, notatki (Zarządzanie serwerem)',
     'language, tone, AI, channels, notes (Manage Server)',

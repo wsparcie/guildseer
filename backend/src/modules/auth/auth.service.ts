@@ -10,10 +10,20 @@ const SESSION_SECONDS = 12 * 60 * 60;
 const STATE_SECONDS = 10 * 60;
 const DISCORD = 'https://discord.com';
 
+const ADMINISTRATOR = 0x8n;
+const MANAGE_GUILD = 0x20n;
+
 export interface SessionUser {
   id: string;
   username: string;
   avatar: string | null;
+  guilds: string[];
+}
+
+interface DiscordGuild {
+  id: string;
+  owner: boolean;
+  permissions: string;
 }
 
 @Injectable()
@@ -43,27 +53,13 @@ export class AuthService {
     return `${this.publicUrl}/auth/discord/callback`;
   }
 
-  private adminIds(): Set<string> {
-    return new Set(
-      (this.config.get<string>('ADMIN_DISCORD_IDS') ?? '')
-        .split(',')
-        .map((id) => id.trim())
-        .filter(Boolean),
-    );
-  }
-
   isConfigured(): boolean {
     return (
       this.secret.length >= 32 &&
       !!this.clientId &&
       !!this.clientSecret &&
-      !!this.publicUrl &&
-      this.adminIds().size > 0
+      !!this.publicUrl
     );
-  }
-
-  isAllowed(discordUserId: string): boolean {
-    return this.adminIds().has(discordUserId);
   }
 
   newState(): string {
@@ -82,14 +78,23 @@ export class AuthService {
       client_id: this.clientId,
       redirect_uri: this.redirectUri,
       response_type: 'code',
-      scope: 'identify',
+      scope: 'identify guilds',
       state,
     });
     return `${DISCORD}/oauth2/authorize?${query.toString()}`;
   }
 
-  async fetchDiscordUser(code: string): Promise<SessionUser> {
-    const tokenResponse = await fetch(`${DISCORD}/api/oauth2/token`, {
+  async login(code: string): Promise<SessionUser> {
+    const { access_token } = await this.exchange(code);
+    const [identity, guilds] = await Promise.all([
+      this.fetchIdentity(access_token),
+      this.fetchGuilds(access_token),
+    ]);
+    return { ...identity, guilds: this.managedGuildIds(guilds) };
+  }
+
+  private async exchange(code: string): Promise<{ access_token: string }> {
+    const response = await fetch(`${DISCORD}/api/oauth2/token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -100,26 +105,58 @@ export class AuthService {
         redirect_uri: this.redirectUri,
       }),
     });
-    if (!tokenResponse.ok) {
-      throw new Error(`token exchange failed: HTTP ${tokenResponse.status}`);
+    if (!response.ok) {
+      throw new Error(`token exchange failed: HTTP ${response.status}`);
     }
-    const { access_token } = (await tokenResponse.json()) as {
-      access_token: string;
-    };
+    return (await response.json()) as { access_token: string };
+  }
 
-    const userResponse = await fetch(`${DISCORD}/api/users/@me`, {
-      headers: { Authorization: `Bearer ${access_token}` },
+  private async fetchIdentity(
+    accessToken: string,
+  ): Promise<Omit<SessionUser, 'guilds'>> {
+    const response = await fetch(`${DISCORD}/api/users/@me`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
     });
-    if (!userResponse.ok) {
-      throw new Error(`user lookup failed: HTTP ${userResponse.status}`);
+    if (!response.ok) {
+      throw new Error(`user lookup failed: HTTP ${response.status}`);
     }
-    const user = (await userResponse.json()) as SessionUser;
+    const user = (await response.json()) as {
+      id: string;
+      username: string;
+      avatar: string | null;
+    };
     return { id: user.id, username: user.username, avatar: user.avatar };
+  }
+
+  private async fetchGuilds(accessToken: string): Promise<DiscordGuild[]> {
+    const response = await fetch(`${DISCORD}/api/users/@me/guilds`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!response.ok) {
+      throw new Error(`guild lookup failed: HTTP ${response.status}`);
+    }
+    return (await response.json()) as DiscordGuild[];
+  }
+
+  managedGuildIds(guilds: DiscordGuild[]): string[] {
+    return guilds
+      .filter(
+        (guild) =>
+          guild.owner ||
+          (safeBigInt(guild.permissions) & (ADMINISTRATOR | MANAGE_GUILD)) !==
+            0n,
+      )
+      .map((guild) => guild.id);
   }
 
   signSession(user: SessionUser): string {
     return this.jwt.sign(
-      { sub: user.id, username: user.username, avatar: user.avatar },
+      {
+        sub: user.id,
+        username: user.username,
+        avatar: user.avatar,
+        guilds: user.guilds,
+      },
       { secret: this.secret, expiresIn: SESSION_SECONDS, algorithm: 'HS256' },
     );
   }
@@ -131,12 +168,13 @@ export class AuthService {
         sub: string;
         username: string;
         avatar: string | null;
+        guilds: string[];
       }>(token, { secret: this.secret, algorithms: ['HS256'] });
-      if (!this.isAllowed(payload.sub)) return null;
       return {
         id: payload.sub,
         username: payload.username,
         avatar: payload.avatar,
+        guilds: Array.isArray(payload.guilds) ? payload.guilds : [],
       };
     } catch {
       return null;
@@ -165,5 +203,13 @@ export class AuthService {
 
   clearStateCookie(): string {
     return this.cookie(STATE_COOKIE, '', 0, '/auth');
+  }
+}
+
+function safeBigInt(value: string | undefined): bigint {
+  try {
+    return BigInt(value ?? '0');
+  } catch {
+    return 0n;
   }
 }

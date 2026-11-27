@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { RedisService } from '../database/redis.service';
 
@@ -9,11 +9,25 @@ export class ApiService {
     private redisService: RedisService,
   ) {}
 
-  async getUsers(limit: number) {
+  assertGuildPublic(guildId: string, allowed: string[]): void {
+    if (!allowed.includes(guildId)) {
+      throw new NotFoundException('Guild not found');
+    }
+  }
+
+  private assertGuild(guildId: string, allowed: string[]): void {
+    this.assertGuildPublic(guildId, allowed);
+  }
+
+  async getUsers(limit: number, allowed: string[]) {
     return this.databaseService.prisma.user.findMany({
       take: limit,
+      where: {
+        userGuilds: { some: { guildId: { in: allowed } } },
+      },
       include: {
         userGuilds: {
+          where: { guildId: { in: allowed } },
           include: {
             guild: true,
           },
@@ -31,9 +45,10 @@ export class ApiService {
     });
   }
 
-  async getGuilds(limit: number) {
+  async getGuilds(limit: number, allowed: string[]) {
     return this.databaseService.prisma.guild.findMany({
       take: limit,
+      where: { id: { in: allowed } },
       include: {
         userGuilds: {
           include: {
@@ -54,11 +69,15 @@ export class ApiService {
     });
   }
 
-  async getUser(userId: string) {
-    const user = await this.databaseService.prisma.user.findUnique({
-      where: { id: userId },
+  async getUser(userId: string, allowed: string[]) {
+    const user = await this.databaseService.prisma.user.findFirst({
+      where: {
+        id: userId,
+        userGuilds: { some: { guildId: { in: allowed } } },
+      },
       include: {
         userGuilds: {
+          where: { guildId: { in: allowed } },
           include: {
             guild: true,
           },
@@ -66,13 +85,14 @@ export class ApiService {
       },
     });
 
-    const stats = await this.getUserStats(userId);
+    if (!user) throw new NotFoundException('User not found');
+    const stats = await this.getUserStats(userId, allowed);
     return { ...user, stats };
   }
 
-  async getUserGuilds(userId: string) {
-    return await this.databaseService.prisma.userGuild.findMany({
-      where: { userId },
+  async getUserGuilds(userId: string, allowed: string[]) {
+    return this.databaseService.prisma.userGuild.findMany({
+      where: { userId, guildId: { in: allowed } },
       include: {
         guild: {
           include: {
@@ -88,7 +108,7 @@ export class ApiService {
     });
   }
 
-  async getUserActivity(userId: string, days: number) {
+  async getUserActivity(userId: string, days: number, allowed: string[]) {
     const since = new Date();
     since.setDate(since.getDate() - days);
 
@@ -96,6 +116,7 @@ export class ApiService {
       this.databaseService.prisma.message.findMany({
         where: {
           userId,
+          guildId: { in: allowed },
           timestamp: { gte: since },
         },
         orderBy: { timestamp: 'desc' },
@@ -103,6 +124,7 @@ export class ApiService {
       this.databaseService.prisma.voiceState.findMany({
         where: {
           userId,
+          guildId: { in: allowed },
           timestamp: { gte: since },
         },
         orderBy: { timestamp: 'desc' },
@@ -119,7 +141,8 @@ export class ApiService {
     return { messages, voiceStates, logs };
   }
 
-  async getGuild(guildId: string) {
+  async getGuild(guildId: string, allowed: string[]) {
+    this.assertGuild(guildId, allowed);
     const guild = await this.databaseService.prisma.guild.findUnique({
       where: { id: guildId },
       include: {
@@ -138,11 +161,13 @@ export class ApiService {
       },
     });
 
-    const stats = await this.getGuildStats(guildId);
+    if (!guild) throw new NotFoundException('Guild not found');
+    const stats = await this.getGuildStats(guildId, allowed);
     return { ...guild, stats };
   }
 
-  async getGuildUsers(guildId: string) {
+  async getGuildUsers(guildId: string, allowed: string[]) {
+    this.assertGuild(guildId, allowed);
     return this.databaseService.prisma.userGuild.findMany({
       where: { guildId },
       include: {
@@ -154,7 +179,8 @@ export class ApiService {
     });
   }
 
-  async getGuildStats(guildId: string) {
+  async getGuildStats(guildId: string, allowed: string[]) {
+    this.assertGuild(guildId, allowed);
     const now = new Date();
     const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -194,7 +220,13 @@ export class ApiService {
     };
   }
 
-  async getChannelMessages(guildId: string, channelId: string, days: number) {
+  async getChannelMessages(
+    guildId: string,
+    channelId: string,
+    days: number,
+    allowed: string[],
+  ) {
+    this.assertGuild(guildId, allowed);
     const since = new Date();
     since.setDate(since.getDate() - days);
 
@@ -213,8 +245,9 @@ export class ApiService {
     });
   }
 
-  async getLiveUsers() {
-    const cached = await this.redisService.get('live:users');
+  async getLiveUsers(allowed: string[]) {
+    const cacheKey = `live:users:${allowed.slice().sort().join(',')}`;
+    const cached = await this.redisService.get(cacheKey);
     if (cached) return JSON.parse(cached);
 
     const users = await this.databaseService.prisma.user.findMany({
@@ -222,17 +255,19 @@ export class ApiService {
         updatedAt: {
           gte: new Date(Date.now() - 60000), // Last minute
         },
+        userGuilds: { some: { guildId: { in: allowed } } },
       },
       orderBy: {
         updatedAt: 'desc',
       },
     });
 
-    await this.redisService.set('live:users', JSON.stringify(users), 30);
+    await this.redisService.set(cacheKey, JSON.stringify(users), 30);
     return users;
   }
 
-  async getLiveGuild(guildId: string) {
+  async getLiveGuild(guildId: string, allowed: string[]) {
+    this.assertGuild(guildId, allowed);
     const cached = await this.redisService.get(`live:guild:${guildId}`);
     if (cached) return JSON.parse(cached);
 
@@ -278,13 +313,13 @@ export class ApiService {
     return result;
   }
 
-  private async getUserStats(userId: string) {
+  private async getUserStats(userId: string, allowed: string[]) {
     const [messageCount, voiceTime] = await Promise.all([
       this.databaseService.prisma.message.count({
-        where: { userId },
+        where: { userId, guildId: { in: allowed } },
       }),
       this.databaseService.prisma.voiceState.count({
-        where: { userId, isActive: true },
+        where: { userId, guildId: { in: allowed }, isActive: true },
       }),
     ]);
 

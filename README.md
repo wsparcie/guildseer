@@ -112,7 +112,7 @@ USER_NOTE / AI_MESSAGE {
 
 }
 
-DASHBOARD: (https://sogga.wsparcie.dev, logowanie przez Discord, tylko ADMIN_DISCORD_IDS)
+DASHBOARD: (https://sogga.wsparcie.dev, logowanie przez Discord — widzisz tylko serwery, którymi zarządzasz)
 
 - [x] zakres globalny: użytkownicy, gildie, statusy, najaktywniejsi, ostatnio widziani
 - [x] zakres użytkowników: gildie użytkownika z rolami, aktywność 7 dni (wykresy), zmiany profilu, podsumowanie AI
@@ -143,21 +143,28 @@ COMMANDS:
 | `@Sogga …` | to samo przez wzmiankę na kanale | każdy |
 | `/summary [member]` | podsumowanie AI serwera, siebie albo (z uprawnieniem) innego członka | każdy |
 | `/forget` | AI zapomina Twoją rozmowę i notatki na tym serwerze | każdy |
-| `/config show / language / tone / ai / channel / forget-notes` | ustawienia bota na serwerze | Zarządzanie serwerem |
+| `/privacy` | co bot o Tobie przechowuje i jak długo | każdy |
+| `/forget-me` | usuń swoje dane na tym serwerze i przestań być śledzony | każdy |
+| `/config show / language / tone / ai / channel / content / retention / nsfw / track-channel / forget-notes` | ustawienia bota na serwerze | Zarządzanie serwerem |
 
 PRIVACY:
 
 - odpowiedzi komend i narzędzia AI nie pokazują treści wiadomości, tylko liczby (treść widać jedynie w widoku Live dashboardu, dostępnym dla administratorów)
+- dashboard widzi tylko administrator danego serwera (logowanie przez Discord, zakres gildii), każdy widzi tylko serwery, którymi zarządza
 - dane innego członka (`/activity`, `/summary member`, pytania do AI o kogoś) tylko z uprawnieniem Zarządzanie serwerem; o siebie może pytać każdy
 - notatki o serwerze może zapisać tylko członek z uprawnieniem Zarządzanie serwerem
 - limit: 10 zapytań do AI na osobę w 10 minut
 - `/forget` usuwa rozmowę i notatki użytkownika, `/config forget-notes` notatki o serwerze
+- `/forget-me` usuwa dane członka na serwerze i przestaje go śledzić; `/privacy` wyjaśnia co jest przechowywane i jak długo
+- `/config content` (czy zapisywać treść wiadomości), `/config retention` (ile dni trzymać wiadomości), `/config nsfw` i `/config track-channel` (pomiń kanały NSFW/wybrane kanały)
+- usunięcie bota z serwera usuwa wszystkie dane tego serwera
+- polityka prywatności i regulamin: `docs/PRIVACY.md`, `docs/TERMS.md`
 
 CONFIGURATION: (zmienne środowiskowe w Coolify, tylko runtime)
 
 - `DISCORD_TOKEN`, `DISCORD_DEVELOPMENT_GUILD_ID` (opcjonalnie: komendy od razu na wybranych serwerach)
 - `POSTGRES_PASSWORD`
-- `JWT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `ADMIN_DISCORD_IDS`, `PUBLIC_URL`: logowanie do dashboardu
+- `JWT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `PUBLIC_URL`: logowanie do dashboardu (zakres OAuth `identify guilds`)
 - `GEMINI_API_KEY` (bez niego AI jest wyłączone, reszta działa), `GEMINI_MODEL` (domyślnie `gemini-2.5-flash`)
 
 DEPLOY:
