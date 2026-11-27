@@ -27,6 +27,9 @@ The frontend serves a public landing page at `/` (what SOGGA tracks, privacy pro
 "Sign in" and "Add to Discord" when `NEXT_PUBLIC_DISCORD_CLIENT_ID` is set) plus
 `/privacy` and `/terms`. The dashboard is at `/dashboard`, behind the Discord login.
 
+The guild view includes the activity rhythm, an hour-by-weekday heatmap, member growth
+(joins/leaves) and top channels/voice, and the AI summary sees the heatmap and growth.
+
 ## Privacy
 
 - Retention: messages 30 days (per-server configurable via `/config retention`),
@@ -40,8 +43,8 @@ The frontend serves a public landing page at `/` (what SOGGA tracks, privacy pro
 
 ## Remaining work (see the project brief)
 
-- Dashboard polish: a bot setup flow, live WebSocket updates (or keep the 10 s polling
-  claim), and more chart polish.
+- Dashboard polish: a bot setup flow and live WebSocket updates (or keep the 10 s
+  polling claim).
 - Operations: verify a backup/restore round-trip in the deployment environment with a
   matching `pg_dump` (the scripts are in `scripts/`), an outside probe against
   `/health/ready` plus alerting, CI making lint/typecheck blocking, dependency scanning.
