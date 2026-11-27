@@ -1,5 +1,9 @@
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
-import { LimitQueryDto, DaysQueryDto, GuildSettingsDto } from './api.controller';
+import {
+  LimitQueryDto,
+  DaysQueryDto,
+  GuildSettingsDto,
+} from './api.controller';
 
 describe('ApiController query validation', () => {
   const validationPipe = new ValidationPipe({ transform: true });

@@ -18,7 +18,7 @@ export class DatabaseService {
     }
 
     const updateData = Object.fromEntries(
-      Object.entries(userData).filter(([_, value]) => value !== undefined),
+      Object.entries(userData).filter(([, value]) => value !== undefined),
     );
 
     const createData = {

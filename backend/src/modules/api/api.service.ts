@@ -36,10 +36,7 @@ export class ApiService {
     if (!guild) throw new NotFoundException(`Guild ${guildId} not found`);
   }
 
-  async getSettings(
-    guildId: string,
-    allowed: string[],
-  ): Promise<GuildProfile> {
+  async getSettings(guildId: string, allowed: string[]): Promise<GuildProfile> {
     await this.assertGuildExists(guildId, allowed);
     return this.profiles.get(guildId);
   }

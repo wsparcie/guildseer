@@ -64,8 +64,8 @@ describe('ApiService', () => {
     service = new ApiService(
       { prisma } as any,
       redis as any,
-      activity as any,
-      profiles as any,
+      activity,
+      profiles,
     );
   });
 
@@ -243,7 +243,10 @@ describe('ApiService', () => {
   });
 
   it('exports a managed guild as CSV (section,label,value) without message text', async () => {
-    prisma.guild.findUnique.mockResolvedValue({ id: 'g1', name: { value: 'G' } });
+    prisma.guild.findUnique.mockResolvedValue({
+      id: 'g1',
+      name: { value: 'G' },
+    });
     prisma.message.count.mockResolvedValue(0);
     prisma.voiceState.count.mockResolvedValue(0);
 

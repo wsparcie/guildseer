@@ -96,7 +96,7 @@ export class DiscordGateway {
 
   @On('guildMemberUpdate')
   public async onGuildMemberUpdate(
-    @Context() [oldMember, newMember]: [GuildMember, GuildMember],
+    @Context() [_oldMember, newMember]: [GuildMember, GuildMember],
   ): Promise<void> {
     if (this.privacy.isOptedOut(newMember.guild.id, newMember.id)) return;
     await this.discordService.syncUser(newMember.user);
@@ -113,25 +113,25 @@ export class DiscordGateway {
     const nsfw = (message.channel as { nsfw?: boolean }).nsfw === true;
     if (profile.skipNsfw && nsfw) return;
 
-    await this.discordService.trackMessage(message, {
+    this.discordService.trackMessage(message, {
       storeContent: profile.storeContent,
     });
   }
 
   @On('voiceStateUpdate')
-  public async onVoiceStateUpdate(
-    @Context() [oldState, newState]: [VoiceState, VoiceState],
-  ): Promise<void> {
+  public onVoiceStateUpdate(
+    @Context() [_oldState, newState]: [VoiceState, VoiceState],
+  ): void {
     const userId = newState.member?.user.id ?? newState.id;
     if (!newState.guild || this.privacy.isOptedOut(newState.guild.id, userId)) {
       return;
     }
-    await this.discordService.trackVoiceState(newState);
+    this.discordService.trackVoiceState(newState);
   }
 
   @On('presenceUpdate')
   public async onPresenceUpdate(
-    @Context() [oldPresence, newPresence]: [any, any],
+    @Context() [_oldPresence, newPresence]: [any, any],
   ): Promise<void> {
     if (!newPresence?.user) return;
     if (
@@ -180,7 +180,7 @@ export class DiscordGateway {
   }
 
   @Cron(CronExpression.EVERY_10_SECONDS)
-  public async syncLiveData(): Promise<void> {
+  public syncLiveData(): void {
     this.logger.debug('Syncing live data...');
   }
 

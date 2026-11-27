@@ -152,15 +152,9 @@ describe('AiService.ask', () => {
       get: jest.fn().mockResolvedValue(null),
       set: jest.fn(),
     };
-    service = new AiService(
-      gemini,
-      tools,
-      memory,
-      profiles,
-      activity,
-      redis,
-      { get: (key: string) => configValues[key] } as any,
-    );
+    service = new AiService(gemini, tools, memory, profiles, activity, redis, {
+      get: (key: string) => configValues[key],
+    } as any);
   });
 
   const params = {
@@ -264,7 +258,9 @@ describe('AiService.summarize', () => {
       rhythm: jest.fn().mockResolvedValue({ byHour: [], byWeekday: [] }),
       heatmap: jest
         .fn()
-        .mockResolvedValue(Array.from({ length: 7 }, () => new Array(24).fill(0))),
+        .mockResolvedValue(
+          Array.from({ length: 7 }, () => new Array(24).fill(0)),
+        ),
       topChannels: jest.fn().mockResolvedValue([]),
       voiceChannels: jest.fn().mockResolvedValue([]),
       topMembers: jest.fn().mockResolvedValue([]),
@@ -307,7 +303,8 @@ describe('AiService.summarize', () => {
     expect(text).toBe('The server is busy in the evening.');
     expect(activity.overview).toHaveBeenCalledWith('g1', 7);
     expect(activity.topMembers).toHaveBeenCalledWith('g1', 7, 5);
-    const prompt: string = gemini.generate.mock.calls[0][0].contents[0].parts[0].text;
+    const prompt: string =
+      gemini.generate.mock.calls[0][0].contents[0].parts[0].text;
     expect(prompt).toContain('Data (JSON)');
     expect(prompt).not.toMatch(/"content":/);
     expect(redis.set).toHaveBeenCalledWith(

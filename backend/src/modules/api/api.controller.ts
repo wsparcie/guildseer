@@ -173,10 +173,7 @@ export class ApiController {
 
   @Get('users')
   @ApiOperation({ summary: 'Get all users with stats (scoped to your guilds)' })
-  async getUsers(
-    @Query() query: LimitQueryDto,
-    @Req() request: AuthedRequest,
-  ) {
+  async getUsers(@Query() query: LimitQueryDto, @Req() request: AuthedRequest) {
     return this.apiService.getUsers(query.limit ?? 50, this.guilds(request));
   }
 
@@ -266,11 +263,7 @@ export class ApiController {
     @Body() body: GuildSettingsDto,
     @Req() request: AuthedRequest,
   ) {
-    return this.apiService.updateSettings(
-      guildId,
-      this.guilds(request),
-      body,
-    );
+    return this.apiService.updateSettings(guildId, this.guilds(request), body);
   }
 
   @Get('guilds/:guildId/channels/:channelId/messages')

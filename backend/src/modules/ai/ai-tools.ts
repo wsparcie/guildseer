@@ -130,13 +130,15 @@ export class AiTools {
       switch (name) {
         case 'get_server_overview': {
           const d = num(args.days, 7);
-          const [overview, perDay, channels, voice, growth] = await Promise.all([
-            this.activity.overview(ctx.guildId, d),
-            this.activity.daily(ctx.guildId, d),
-            this.activity.topChannels(ctx.guildId, d, 5),
-            this.activity.voiceChannels(ctx.guildId, d, 5),
-            this.activity.memberTrend(ctx.guildId, 30),
-          ]);
+          const [overview, perDay, channels, voice, growth] = await Promise.all(
+            [
+              this.activity.overview(ctx.guildId, d),
+              this.activity.daily(ctx.guildId, d),
+              this.activity.topChannels(ctx.guildId, d, 5),
+              this.activity.voiceChannels(ctx.guildId, d, 5),
+              this.activity.memberTrend(ctx.guildId, 30),
+            ],
+          );
           const joins = growth.reduce((n, r) => n + r.joins, 0);
           const leaves = growth.reduce((n, r) => n + r.leaves, 0);
           return {
