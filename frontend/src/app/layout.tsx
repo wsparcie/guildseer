@@ -4,7 +4,7 @@ import { Backdrop } from '@/components/Backdrop'
 import { QueryProvider } from '@/components/QueryProvider'
 
 export const metadata: Metadata = {
-  title: 'SOGGA · Arkham Archive',
+  title: 'Arkham Archive',
   description: 'Discord guild and user activity archive',
   robots: { index: false, follow: false },
 }
