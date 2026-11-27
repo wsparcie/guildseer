@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Avatar,
   Empty,
@@ -18,6 +18,7 @@ import {
   statusOf,
 } from '@/components/ui'
 import { api } from '@/lib/api'
+import type { GuildSettings } from '@/lib/api'
 import { REFRESH_MS, useGuilds } from '@/lib/queries'
 import { AiSummary } from '@/components/AiSummary'
 import {
@@ -212,8 +213,181 @@ function GuildDetail({
         </Panel>
       </div>
 
+      <GuildSettingsPanel guildId={g.id} channels={textChannels} />
+
       <GuildData guildId={g.id} guildLabel={guildName(g)} />
     </div>
+  )
+}
+
+/** Per-guild settings (the web equivalent of /config). */
+function GuildSettingsPanel({
+  guildId,
+  channels,
+}: {
+  guildId: string
+  channels: any[]
+}) {
+  const qc = useQueryClient()
+  const settings = useQuery({
+    queryKey: ['guild-settings', guildId],
+    queryFn: () => api.getGuildSettings(guildId),
+  })
+  const [draft, setDraft] = useState<GuildSettings | null>(null)
+  const [status, setStatus] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (settings.data) setDraft(settings.data)
+  }, [settings.data])
+
+  const save = useMutation({
+    mutationFn: (patch: Partial<GuildSettings>) =>
+      api.updateGuildSettings(guildId, patch),
+    onSuccess: (data) => {
+      setDraft(data)
+      setStatus('Saved')
+      qc.invalidateQueries({ queryKey: ['guild-settings', guildId] })
+    },
+    onError: (e) => setStatus(e instanceof Error ? e.message : 'Could not save'),
+  })
+
+  if (settings.isPending || !draft) return <Loading />
+  if (settings.error) return <ErrorText error={settings.error} />
+
+  function set<K extends keyof GuildSettings>(key: K, value: GuildSettings[K]) {
+    setDraft({ ...draft, [key]: value } as GuildSettings)
+  }
+  function toggleChannel(id: string) {
+    set(
+      'excludedChannelIds',
+      draft!.excludedChannelIds.includes(id)
+        ? draft!.excludedChannelIds.filter((c) => c !== id)
+        : [...draft!.excludedChannelIds, id],
+    )
+  }
+
+  return (
+    <Panel title="Settings">
+      <form
+        className="flex flex-col gap-5"
+        onSubmit={(e) => {
+          e.preventDefault()
+          setStatus(null)
+          save.mutate({
+            language: draft.language,
+            tone: draft.tone,
+            aiEnabled: draft.aiEnabled,
+            storeContent: draft.storeContent,
+            retentionDays: draft.retentionDays,
+            skipNsfw: draft.skipNsfw,
+            excludedChannelIds: draft.excludedChannelIds,
+          })
+        }}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="eyebrow">Language</span>
+            <select
+              className="field"
+              value={draft.language}
+              onChange={(e) =>
+                set('language', e.target.value as GuildSettings['language'])
+              }
+            >
+              <option value="pl">Polski</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="eyebrow">AI tone</span>
+            <select
+              className="field"
+              value={draft.tone}
+              onChange={(e) =>
+                set('tone', e.target.value as GuildSettings['tone'])
+              }
+            >
+              {['friendly', 'formal', 'playful', 'concise'].map((tone) => (
+                <option key={tone} value={tone}>
+                  {tone}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="eyebrow">Keep messages for (days)</span>
+            <input
+              type="number"
+              min={1}
+              max={365}
+              className="field w-28"
+              value={draft.retentionDays}
+              onChange={(e) => set('retentionDays', Number(e.target.value))}
+            />
+          </label>
+        </div>
+
+        <div className="flex flex-col gap-2 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={draft.aiEnabled}
+              onChange={(e) => set('aiEnabled', e.target.checked)}
+            />
+            AI answers (/ask, /summary, mentions)
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={draft.storeContent}
+              onChange={(e) => set('storeContent', e.target.checked)}
+            />
+            Store message text (otherwise counts only)
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={draft.skipNsfw}
+              onChange={(e) => set('skipNsfw', e.target.checked)}
+            />
+            Skip age-restricted channels
+          </label>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <span className="eyebrow">Channels excluded from tracking</span>
+          {channels.length === 0 ? (
+            <Empty>No text channels recorded yet.</Empty>
+          ) : (
+            <ul className="scrollbox flex max-h-48 flex-col gap-1 pr-1 text-sm">
+              {channels.map((c) => (
+                <li key={c.id}>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={draft.excludedChannelIds.includes(c.id)}
+                      onChange={() => toggleChannel(c.id)}
+                    />
+                    <span className="text-fg-faint">#</span> {c.name}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={save.isPending}
+          >
+            {save.isPending ? 'Saving…' : 'Save settings'}
+          </button>
+          {status && <span className="text-sm text-fg-muted">{status}</span>}
+        </div>
+      </form>
+    </Panel>
   )
 }
 
