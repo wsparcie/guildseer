@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { NecordModule } from 'necord';
+import { MessageComponentsModule, NecordModule } from 'necord';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DiscordService } from './discord.service';
 import { DiscordGateway } from './discord.gateway';
@@ -10,6 +10,7 @@ import { AiModule } from '../ai/ai.module';
 import { AiCommands } from './ai.commands';
 import { ConfigCommands } from './config.commands';
 import { PrivacyCommands } from './privacy.commands';
+import { SetupCommands } from './setup.commands';
 import { AiListener } from './ai.listener';
 import { developmentGuilds } from '../../config/discord.config';
 
@@ -43,6 +44,7 @@ import { developmentGuilds } from '../../config/discord.config';
     DatabaseModule,
     AnalyticsModule,
     AiModule,
+    MessageComponentsModule,
   ],
   providers: [
     DiscordService,
@@ -51,6 +53,7 @@ import { developmentGuilds } from '../../config/discord.config';
     AiCommands,
     ConfigCommands,
     PrivacyCommands,
+    SetupCommands,
     AiListener,
   ],
   exports: [DiscordService],
