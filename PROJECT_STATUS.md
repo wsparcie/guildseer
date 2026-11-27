@@ -35,7 +35,7 @@ guilds, so one admin can never read another community's data.
 
 - Dashboard polish: a landing page, live WebSocket updates (or drop the claim), a bot
   setup flow, and more chart polish.
-- Operations: backups with tested restore, monitoring/alerting, CI making lint/typecheck
-  blocking, dependency scanning.
+- Operations: backups with tested restore, an outside probe against `/health/ready`
+  plus alerting, CI making lint/typecheck blocking, dependency scanning.
 - Exposure: Cloudflare tunnel + Access in front of the dashboard, then a pentest.
 
