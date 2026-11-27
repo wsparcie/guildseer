@@ -181,3 +181,12 @@ DEPLOY:
 - backend: `cd backend && npm run start:dev`
 - frontend: `cd frontend && npm run dev`
 - testy: `make test`
+
+## Backups
+
+- `DATABASE_URL=... BACKUP_DIR=/backups ./scripts/backup.sh` writes a gzipped `pg_dump`
+  and prunes old dumps (`BACKUP_KEEP`, default 7). Schedule it from cron.
+- Restore with `RESTORE_FORCE=1 DATABASE_URL=... ./scripts/restore.sh <dump.sql.gz>`.
+  For TimescaleDB, wrap the restore in `timescaledb_pre_restore()` / `timescaledb_post_restore()`;
+  the backend recreates hypertables, compression and the continuous aggregate on start.
+- The `pg_dump` client must be the same major version as the server (PostgreSQL 17).
