@@ -43,8 +43,8 @@ The guild view includes the activity rhythm, an hour-by-weekday heatmap, member 
 
 ## Remaining work (see the project brief)
 
-- Dashboard polish: a bot setup flow and live WebSocket updates (or keep the 10 s
-  polling claim).
+- Dashboard polish: a Discord `/setup` wizard (per-guild settings are editable in the
+  dashboard now) and live WebSocket updates (or keep the 10 s polling claim).
 - Operations: verify a backup/restore round-trip in the deployment environment with a
   matching `pg_dump` (the scripts are in `scripts/`), an outside probe against
   `/health/ready` plus alerting, CI making lint/typecheck blocking, dependency scanning.
