@@ -1,12 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { WriteBufferService } from '../database/write-buffer.service';
 import { User, Guild, VoiceState } from '@prisma/client';
 
 @Injectable()
 export class DiscordService {
   private readonly logger = new Logger(DiscordService.name);
 
-  constructor(private databaseService: DatabaseService) {}
+  constructor(
+    private databaseService: DatabaseService,
+    private buffer: WriteBufferService,
+  ) {}
 
   async syncUser(discordUser: any): Promise<User> {
     const userData = {
@@ -113,10 +117,10 @@ export class DiscordService {
         : null,
     };
 
-    await this.databaseService.createVoiceState(voiceData);
+    // Buffered and written in batches (WriteBufferService) to survive event floods.
+    this.buffer.enqueueVoiceState(voiceData);
   }
 
-  /** Removed from a server: delete everything we hold about it (privacy rule). */
   async trackMessage(
     message: any,
     opts: { storeContent?: boolean } = {},
@@ -139,6 +143,7 @@ export class DiscordService {
       guildId: message.guild.id,
     };
 
-    await this.databaseService.createMessage(messageData);
+    // Buffered and written in batches (WriteBufferService) to survive event floods.
+    this.buffer.enqueueMessage(messageData);
   }
 }
