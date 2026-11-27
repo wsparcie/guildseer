@@ -266,9 +266,15 @@ describe('AiService.summarize', () => {
       overview: jest.fn().mockResolvedValue({ members: 10, messages: 100 }),
       daily: jest.fn().mockResolvedValue([]),
       rhythm: jest.fn().mockResolvedValue({ byHour: [], byWeekday: [] }),
+      heatmap: jest
+        .fn()
+        .mockResolvedValue(Array.from({ length: 7 }, () => new Array(24).fill(0))),
       topChannels: jest.fn().mockResolvedValue([]),
       voiceChannels: jest.fn().mockResolvedValue([]),
       topMembers: jest.fn().mockResolvedValue([]),
+      memberTrend: jest
+        .fn()
+        .mockResolvedValue([{ day: '2026-01-01', joins: 1, leaves: 0 }]),
       member: jest.fn(),
     };
     redis = {

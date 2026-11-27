@@ -25,7 +25,7 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'get_server_overview',
     description:
-      'Activity of this server: members, messages and active members (with the period before for comparison), voice joins, messages per day, the busiest text and voice channels.',
+      'Activity of this server: members, messages and active members (with the period before for comparison), voice joins, messages per day, the busiest text and voice channels, and member growth (joins, leaves, net over 30 days).',
     parameters: { type: 'object', properties: { days: days(15, 7) } },
   },
   {
@@ -139,17 +139,21 @@ export class AiTools {
       switch (name) {
         case 'get_server_overview': {
           const d = num(args.days, 7);
-          const [overview, perDay, channels, voice] = await Promise.all([
+          const [overview, perDay, channels, voice, growth] = await Promise.all([
             this.activity.overview(ctx.guildId, d),
             this.activity.daily(ctx.guildId, d),
             this.activity.topChannels(ctx.guildId, d, 5),
             this.activity.voiceChannels(ctx.guildId, d, 5),
+            this.activity.memberTrend(ctx.guildId, 30),
           ]);
+          const joins = growth.reduce((n, r) => n + r.joins, 0);
+          const leaves = growth.reduce((n, r) => n + r.leaves, 0);
           return {
             ...overview,
             messagesPerDay: perDay,
             topTextChannels: channels,
             topVoiceChannels: voice,
+            memberGrowth: { joins, leaves, net: joins - leaves, days: 30 },
           };
         }
         case 'get_activity_rhythm': {
