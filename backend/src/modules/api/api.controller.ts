@@ -6,6 +6,7 @@ import {
   HttpException,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -14,13 +15,23 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+} from 'class-validator';
 import type { FastifyReply } from 'fastify';
 import { ApiService } from './api.service';
 import { SessionGuard } from '../auth/session.guard';
 import type { SessionUser } from '../auth/auth.service';
 import { ActivityService } from '../analytics/activity.service';
 import { AiRateLimitError, AiService } from '../ai/ai.service';
+import { LANGUAGES, TONES } from '../ai/guild-profile.service';
 import { PrivacyService } from '../database/privacy.service';
 
 /** The signed-in user attached by SessionGuard. */
@@ -44,6 +55,45 @@ export class DaysQueryDto {
   @Min(1)
   @Max(30)
   days?: number;
+}
+
+/** Editable per-guild settings (the web equivalent of /config). */
+export class GuildSettingsDto {
+  @IsOptional()
+  @IsIn([...LANGUAGES])
+  language?: string;
+
+  @IsOptional()
+  @IsIn([...TONES])
+  tone?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  aiEnabled?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  storeContent?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(365)
+  retentionDays?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  skipNsfw?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  excludedChannelIds?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  aiChannelIds?: string[];
 }
 
 @ApiTags('api')
@@ -204,6 +254,29 @@ export class ApiController {
     @Req() request: AuthedRequest,
   ) {
     return this.apiService.getGuildStats(guildId, this.guilds(request));
+  }
+
+  @Get('guilds/:guildId/settings')
+  @ApiOperation({ summary: 'Get per-guild tracking and AI settings' })
+  async getGuildSettings(
+    @Param('guildId') guildId: string,
+    @Req() request: AuthedRequest,
+  ) {
+    return this.apiService.getSettings(guildId, this.guilds(request));
+  }
+
+  @Patch('guilds/:guildId/settings')
+  @ApiOperation({ summary: 'Update per-guild tracking and AI settings' })
+  async updateGuildSettings(
+    @Param('guildId') guildId: string,
+    @Body() body: GuildSettingsDto,
+    @Req() request: AuthedRequest,
+  ) {
+    return this.apiService.updateSettings(
+      guildId,
+      this.guilds(request),
+      body,
+    );
   }
 
   @Get('guilds/:guildId/channels/:channelId/messages')

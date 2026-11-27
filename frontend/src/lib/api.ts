@@ -83,4 +83,25 @@ export const api = {
     request<{ deleted: boolean }>(`/api/guilds/${id(guildId)}/data`, {
       method: 'DELETE',
     }),
+
+  getGuildSettings: (guildId: string) =>
+    request<GuildSettings>(`/api/guilds/${id(guildId)}/settings`),
+  updateGuildSettings: (guildId: string, patch: Partial<GuildSettings>) =>
+    request<GuildSettings>(`/api/guilds/${id(guildId)}/settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    }),
+}
+
+/** Per-guild settings shared by the settings panel and the API client. */
+export interface GuildSettings {
+  language: 'pl' | 'en'
+  tone: 'friendly' | 'formal' | 'playful' | 'concise'
+  aiEnabled: boolean
+  storeContent: boolean
+  retentionDays: number
+  skipNsfw: boolean
+  excludedChannelIds: string[]
+  aiChannelIds: string[]
 }
