@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpException,
   HttpStatus,
@@ -8,14 +9,17 @@ import {
   Post,
   Query,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import type { FastifyReply } from 'fastify';
 import { ApiService } from './api.service';
 import { SessionGuard } from '../auth/session.guard';
 import type { SessionUser } from '../auth/auth.service';
 import { ActivityService } from '../analytics/activity.service';
 import { AiRateLimitError, AiService } from '../ai/ai.service';
+import { PrivacyService } from '../database/privacy.service';
 
 interface AuthedRequest {
   user: SessionUser;
@@ -29,6 +33,7 @@ export class ApiController {
     private apiService: ApiService,
     private activity: ActivityService,
     private ai: AiService,
+    private privacy: PrivacyService,
   ) {}
 
   private guilds(request: AuthedRequest): string[] {
@@ -182,6 +187,39 @@ export class ApiController {
       days,
       this.guilds(request),
     );
+  }
+
+  @Get('guilds/:guildId/export')
+  @ApiOperation({ summary: "Export a guild's stats as JSON or CSV" })
+  async exportGuild(
+    @Param('guildId') guildId: string,
+    @Query('format') format: string | undefined,
+    @Req() request: AuthedRequest,
+    @Res() reply: FastifyReply,
+  ) {
+    const result = await this.apiService.guildExport(
+      guildId,
+      this.guilds(request),
+      format === 'csv' ? 'csv' : 'json',
+    );
+    return reply
+      .header('Content-Type', result.contentType)
+      .header(
+        'Content-Disposition',
+        `attachment; filename="${result.filename}"`,
+      )
+      .send(result.body);
+  }
+
+  @Delete('guilds/:guildId/data')
+  @ApiOperation({ summary: 'Delete all data the bot holds for a guild' })
+  async deleteGuildData(
+    @Param('guildId') guildId: string,
+    @Req() request: AuthedRequest,
+  ) {
+    this.apiService.assertGuildPublic(guildId, this.guilds(request));
+    await this.privacy.deleteGuild(guildId);
+    return { deleted: true };
   }
 
   @Get('live/users')

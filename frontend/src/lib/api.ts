@@ -57,4 +57,11 @@ export const api = {
   getLiveUsers: () => request<any>('/api/live/users'),
   getLiveGuild: (guildId: string) =>
     request<any>(`/api/live/guilds/${id(guildId)}`),
+
+  exportGuildUrl: (guildId: string, format: 'json' | 'csv') =>
+    `/api/guilds/${id(guildId)}/export?format=${format}`,
+  deleteGuildData: (guildId: string) =>
+    request<{ deleted: boolean }>(`/api/guilds/${id(guildId)}/data`, {
+      method: 'DELETE',
+    }),
 }

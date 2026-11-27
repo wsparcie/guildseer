@@ -33,8 +33,8 @@ guilds, so one admin can never read another community's data.
 
 ## Remaining work (see the project brief)
 
-- AI budget (per-guild caps, kill switch), prompt-injection hardening and tests.
-- Dashboard polish: real charts, a landing page, CSV/JSON export and "delete my data".
+- Dashboard polish: a landing page, live WebSocket updates (or drop the claim), a bot
+  setup flow, and more chart polish.
 - Operations: backups with tested restore, monitoring/alerting, CI making lint/typecheck
   blocking, dependency scanning.
 - Exposure: Cloudflare tunnel + Access in front of the dashboard, then a pentest.

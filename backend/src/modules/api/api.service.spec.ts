@@ -5,6 +5,7 @@ describe('ApiService', () => {
   let service: ApiService;
   let prisma: any;
   let redis: { get: jest.Mock; set: jest.Mock };
+  let activity: any;
   const allowed = ['g1', 'g2'];
 
   beforeEach(() => {
@@ -28,7 +29,21 @@ describe('ApiService', () => {
       userGuild: { findMany: jest.fn() },
     };
     redis = { get: jest.fn(), set: jest.fn() };
-    service = new ApiService({ prisma } as any, redis as any);
+    activity = {
+      overview: jest.fn().mockResolvedValue({ members: 2, messages: 10 }),
+      daily: jest.fn().mockResolvedValue([{ day: '2026-01-01', count: 10 }]),
+      rhythm: jest
+        .fn()
+        .mockResolvedValue({ byHour: new Array(24).fill(0), byWeekday: [] }),
+      topChannels: jest
+        .fn()
+        .mockResolvedValue([{ channelId: 'c1', name: 'general', count: 10 }]),
+      voiceChannels: jest.fn().mockResolvedValue([]),
+      topMembers: jest
+        .fn()
+        .mockResolvedValue([{ userId: 'u1', username: 'bob', messages: 10 }]),
+    };
+    service = new ApiService({ prisma } as any, redis as any, activity as any);
   });
 
   it('scopes getUsers to the managed guilds', async () => {
@@ -167,5 +182,46 @@ describe('ApiService', () => {
       JSON.stringify(result),
       10,
     );
+  });
+
+  it('exports a managed guild as JSON with a safe filename', async () => {
+    prisma.guild.findUnique.mockResolvedValue({
+      id: 'g1',
+      name: { value: 'The Aslume!' },
+    });
+    prisma.message.count.mockResolvedValue(0);
+    prisma.voiceState.count.mockResolvedValue(0);
+
+    const out = await service.guildExport('g1', allowed, 'json');
+    expect(out.contentType).toContain('application/json');
+    expect(out.filename).toBe('The-Aslume-stats.json');
+    const data = JSON.parse(out.body);
+    expect(data.guild).toEqual({ id: 'g1', name: 'The Aslume!' });
+    expect(data.topTextChannels[0]).toEqual({
+      channelId: 'c1',
+      name: 'general',
+      count: 10,
+    });
+  });
+
+  it('exports a managed guild as CSV (section,label,value) without message text', async () => {
+    prisma.guild.findUnique.mockResolvedValue({ id: 'g1', name: { value: 'G' } });
+    prisma.message.count.mockResolvedValue(0);
+    prisma.voiceState.count.mockResolvedValue(0);
+
+    const out = await service.guildExport('g1', allowed, 'csv');
+    expect(out.contentType).toContain('text/csv');
+    expect(out.filename).toBe('G-stats.csv');
+    expect(out.body.split('\n')[0]).toBe('section,label,value');
+    expect(out.body).toContain('messages_per_day,2026-01-01,10');
+    expect(out.body).toContain('member,bob,10');
+    expect(out.body).not.toMatch(/content/i);
+  });
+
+  it('refuses to export a guild the user does not manage', async () => {
+    await expect(service.guildExport('g9', allowed, 'json')).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(activity.overview).not.toHaveBeenCalled();
   });
 });

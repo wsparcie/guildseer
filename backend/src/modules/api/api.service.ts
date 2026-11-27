@@ -1,12 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { RedisService } from '../database/redis.service';
+import { ActivityService } from '../analytics/activity.service';
 
 @Injectable()
 export class ApiService {
   constructor(
     private databaseService: DatabaseService,
     private redisService: RedisService,
+    private activity: ActivityService,
   ) {}
 
   assertGuildPublic(guildId: string, allowed: string[]): void {
@@ -313,6 +315,47 @@ export class ApiService {
     return result;
   }
 
+  async guildExport(
+    guildId: string,
+    allowed: string[],
+    format: 'json' | 'csv',
+  ) {
+    const guild = await this.getGuild(guildId, allowed);
+    const [overview, daily, rhythm, channels, voice, members] = await Promise.all([
+      this.activity.overview(guildId, 30),
+      this.activity.daily(guildId, 30),
+      this.activity.rhythm(guildId, 30),
+      this.activity.topChannels(guildId, 30, 20),
+      this.activity.voiceChannels(guildId, 7, 20),
+      this.activity.topMembers(guildId, 30, 20),
+    ]);
+    const name = (guild.name as { value?: string } | null)?.value ?? guildId;
+    const data = {
+      guild: { id: guildId, name },
+      generatedAt: new Date().toISOString(),
+      overview,
+      messagesPerDay: daily,
+      rhythm,
+      topTextChannels: channels,
+      topVoiceChannels: voice,
+      topMembers: members,
+    };
+    const base = safeFilename(name, guildId);
+
+    if (format === 'csv') {
+      return {
+        contentType: 'text/csv; charset=utf-8',
+        filename: `${base}-stats.csv`,
+        body: toCsv(data),
+      };
+    }
+    return {
+      contentType: 'application/json; charset=utf-8',
+      filename: `${base}-stats.json`,
+      body: JSON.stringify(data, null, 2),
+    };
+  }
+
   private async getUserStats(userId: string, allowed: string[]) {
     const [messageCount, voiceTime] = await Promise.all([
       this.databaseService.prisma.message.count({
@@ -339,4 +382,61 @@ export class ApiService {
       messageCount: m._count.id,
     }));
   }
+}
+
+interface ExportData {
+  guild: { id: string; name: string };
+  generatedAt: string;
+  overview: Record<string, number>;
+  messagesPerDay: { day: string; count: number }[];
+  rhythm: { byHour: number[]; byWeekday: number[] };
+  topTextChannels: { name: string; count: number }[];
+  topVoiceChannels: { name: string; joins: number; members: number }[];
+  topMembers: { username: string; messages: number }[];
+}
+
+function toCsv(data: ExportData): string {
+  const rows: string[][] = [['section', 'label', 'value']];
+  const push = (section: string, label: string, value: unknown) =>
+    rows.push([section, label, String(value)]);
+
+  for (const [key, value] of Object.entries(data.overview)) {
+    push('overview', key, value);
+  }
+  for (const row of data.messagesPerDay) {
+    push('messages_per_day', row.day, row.count);
+  }
+  data.rhythm.byHour?.forEach((count, hour) =>
+    push('messages_by_hour', String(hour), count),
+  );
+  data.rhythm.byWeekday?.forEach((count, weekday) =>
+    push('messages_by_weekday', String(weekday + 1), count),
+  );
+  for (const channel of data.topTextChannels) {
+    push('text_channel', `#${channel.name}`, channel.count);
+  }
+  for (const channel of data.topVoiceChannels) {
+    push(
+      'voice_channel',
+      `#${channel.name}`,
+      `joins=${channel.joins}; members=${channel.members}`,
+    );
+  }
+  for (const member of data.topMembers) {
+    push('member', member.username, member.messages);
+  }
+
+  return rows.map((row) => row.map(csvCell).join(',')).join('\n') + '\n';
+}
+
+function csvCell(value: string): string {
+  return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+}
+
+function safeFilename(name: string, fallback: string): string {
+  const cleaned = name
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+  return cleaned || fallback;
 }
