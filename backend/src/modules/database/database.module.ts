@@ -4,6 +4,7 @@ import { RedisService } from './redis.service';
 import { DatabaseService } from './database.service';
 import { RetentionService } from './retention.service';
 import { PrivacyService } from './privacy.service';
+import { WriteBufferService } from './write-buffer.service';
 
 @Module({
   providers: [
@@ -12,7 +13,14 @@ import { PrivacyService } from './privacy.service';
     DatabaseService,
     RetentionService,
     PrivacyService,
+    WriteBufferService,
   ],
-  exports: [PrismaService, RedisService, DatabaseService, PrivacyService],
+  exports: [
+    PrismaService,
+    RedisService,
+    DatabaseService,
+    PrivacyService,
+    WriteBufferService,
+  ],
 })
 export class DatabaseModule {}

@@ -1,0 +1,88 @@
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
+import { randomUUID } from 'crypto';
+import { PrismaService } from './prisma.service';
+
+const FLUSH_MS = 2000;
+const MAX_BUFFER = 5000;
+
+type Row = Record<string, unknown>;
+
+@Injectable()
+export class WriteBufferService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(WriteBufferService.name);
+  private messages: Row[] = [];
+  private voice: Row[] = [];
+  private timer?: NodeJS.Timeout;
+  private flushing = false;
+
+  constructor(private prisma: PrismaService) {}
+
+  onModuleInit(): void {
+    this.timer = setInterval(() => void this.flush(), FLUSH_MS);
+    this.timer.unref?.();
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    if (this.timer) clearInterval(this.timer);
+    await this.flush();
+  }
+
+  enqueueMessage(data: Row): void {
+    this.push(this.messages, data);
+  }
+
+  enqueueVoiceState(data: Row): void {
+    this.push(this.voice, { id: randomUUID(), ...data });
+  }
+
+  get pending(): number {
+    return this.messages.length + this.voice.length;
+  }
+
+  private push(queue: Row[], data: Row): void {
+    if (queue.length >= MAX_BUFFER) {
+      queue.shift();
+      this.logger.warn('Write buffer full: dropping the oldest row');
+    }
+    queue.push(data);
+  }
+
+  async flush(): Promise<void> {
+    if (this.flushing) return;
+    this.flushing = true;
+    const messages = this.messages.splice(0, this.messages.length);
+    const voice = this.voice.splice(0, this.voice.length);
+    try {
+      if (messages.length) {
+        await this.prisma.message.createMany({
+          data: messages as never[],
+          skipDuplicates: true,
+        });
+      }
+      if (voice.length) {
+        await this.prisma.voiceState.createMany({
+          data: voice as never[],
+          skipDuplicates: true,
+        });
+      }
+    } catch (error) {
+      this.logger.warn(
+        `Batch write failed, re-queueing ${messages.length + voice.length} rows: ${(error as Error).message}`,
+      );
+      this.requeue(this.messages, messages);
+      this.requeue(this.voice, voice);
+    } finally {
+      this.flushing = false;
+    }
+  }
+
+  private requeue(queue: Row[], rows: Row[]): void {
+    const room = Math.max(0, MAX_BUFFER - queue.length);
+    queue.unshift(...rows.slice(-room));
+  }
+}
