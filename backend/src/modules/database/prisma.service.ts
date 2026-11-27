@@ -101,6 +101,15 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
         sql: `SELECT add_compression_policy('voice_states', INTERVAL '3 days', if_not_exists => TRUE)`,
         query: true,
       },
+      {
+        label: 'daily message aggregate',
+        sql: `CREATE MATERIALIZED VIEW IF NOT EXISTS guild_daily_message_counts WITH (timescaledb.continuous) AS SELECT "guildId", time_bucket('1 day', timestamp) AS day, count(*)::int AS count FROM messages GROUP BY "guildId", day WITH NO DATA`,
+      },
+      {
+        label: 'daily message aggregate policy',
+        sql: `SELECT add_continuous_aggregate_policy('guild_daily_message_counts', start_offset => INTERVAL '2 days', end_offset => INTERVAL '1 hour', schedule_interval => INTERVAL '1 hour', if_not_exists => TRUE)`,
+        query: true,
+      },
     ];
 
     for (const step of steps) {

@@ -32,6 +32,9 @@ describe('ApiService', () => {
     activity = {
       overview: jest.fn().mockResolvedValue({ members: 2, messages: 10 }),
       daily: jest.fn().mockResolvedValue([{ day: '2026-01-01', count: 10 }]),
+      dailyLongTerm: jest
+        .fn()
+        .mockResolvedValue([{ day: '2025-06-01', count: 5 }]),
       rhythm: jest
         .fn()
         .mockResolvedValue({ byHour: new Array(24).fill(0), byWeekday: [] }),

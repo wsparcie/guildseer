@@ -22,6 +22,7 @@ const id = (value: string) => encodeURIComponent(value)
 
 export interface GuildActivity {
   daily: { day: string; count: number }[]
+  longTerm?: { day: string; count: number }[]
   rhythm: { days: number; byHour: number[]; byWeekday: number[] }
   channels: { channelId: string; name: string; count: number }[]
   voice: { channelId: string; name: string | null; joins: number; members: number }[]

@@ -321,20 +321,23 @@ export class ApiService {
     format: 'json' | 'csv',
   ) {
     const guild = await this.getGuild(guildId, allowed);
-    const [overview, daily, rhythm, channels, voice, members] = await Promise.all([
-      this.activity.overview(guildId, 30),
-      this.activity.daily(guildId, 30),
-      this.activity.rhythm(guildId, 30),
-      this.activity.topChannels(guildId, 30, 20),
-      this.activity.voiceChannels(guildId, 7, 20),
-      this.activity.topMembers(guildId, 30, 20),
-    ]);
+    const [overview, daily, longTerm, rhythm, channels, voice, members] =
+      await Promise.all([
+        this.activity.overview(guildId, 30),
+        this.activity.daily(guildId, 30),
+        this.activity.dailyLongTerm(guildId, 365),
+        this.activity.rhythm(guildId, 30),
+        this.activity.topChannels(guildId, 30, 20),
+        this.activity.voiceChannels(guildId, 7, 20),
+        this.activity.topMembers(guildId, 30, 20),
+      ]);
     const name = (guild.name as { value?: string } | null)?.value ?? guildId;
     const data = {
       guild: { id: guildId, name },
       generatedAt: new Date().toISOString(),
       overview,
       messagesPerDay: daily,
+      longTermMessagesPerDay: longTerm,
       rhythm,
       topTextChannels: channels,
       topVoiceChannels: voice,
@@ -389,6 +392,7 @@ interface ExportData {
   generatedAt: string;
   overview: Record<string, number>;
   messagesPerDay: { day: string; count: number }[];
+  longTermMessagesPerDay: { day: string; count: number }[];
   rhythm: { byHour: number[]; byWeekday: number[] };
   topTextChannels: { name: string; count: number }[];
   topVoiceChannels: { name: string; joins: number; members: number }[];
@@ -405,6 +409,9 @@ function toCsv(data: ExportData): string {
   }
   for (const row of data.messagesPerDay) {
     push('messages_per_day', row.day, row.count);
+  }
+  for (const row of data.longTermMessagesPerDay) {
+    push('messages_per_day_long_term', row.day, row.count);
   }
   data.rhythm.byHour?.forEach((count, hour) =>
     push('messages_by_hour', String(hour), count),
