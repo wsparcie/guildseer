@@ -8,6 +8,7 @@ async function main() {
     { prisma } as any,
     { get: async () => null, set: async () => undefined } as any,
     {} as any,
+    {} as any,
   );
 
   const now = new Date();

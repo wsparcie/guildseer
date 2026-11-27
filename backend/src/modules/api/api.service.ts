@@ -1,7 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { GuildProfile } from '@prisma/client';
 import { DatabaseService } from '../database/database.service';
 import { RedisService } from '../database/redis.service';
 import { ActivityService } from '../analytics/activity.service';
+import { GuildProfileService } from '../ai/guild-profile.service';
 
 @Injectable()
 export class ApiService {
@@ -9,6 +11,7 @@ export class ApiService {
     private databaseService: DatabaseService,
     private redisService: RedisService,
     private activity: ActivityService,
+    private profiles: GuildProfileService,
   ) {}
 
   assertGuildPublic(guildId: string, allowed: string[]): void {
@@ -19,6 +22,47 @@ export class ApiService {
 
   private assertGuild(guildId: string, allowed: string[]): void {
     this.assertGuildPublic(guildId, allowed);
+  }
+
+  private async assertGuildExists(
+    guildId: string,
+    allowed: string[],
+  ): Promise<void> {
+    this.assertGuild(guildId, allowed);
+    const guild = await this.databaseService.prisma.guild.findUnique({
+      where: { id: guildId },
+      select: { id: true },
+    });
+    if (!guild) throw new NotFoundException(`Guild ${guildId} not found`);
+  }
+
+  async getSettings(
+    guildId: string,
+    allowed: string[],
+  ): Promise<GuildProfile> {
+    await this.assertGuildExists(guildId, allowed);
+    return this.profiles.get(guildId);
+  }
+
+  async updateSettings(
+    guildId: string,
+    allowed: string[],
+    patch: Partial<
+      Pick<
+        GuildProfile,
+        | 'language'
+        | 'tone'
+        | 'aiEnabled'
+        | 'aiChannelIds'
+        | 'storeContent'
+        | 'retentionDays'
+        | 'excludedChannelIds'
+        | 'skipNsfw'
+      >
+    >,
+  ): Promise<GuildProfile> {
+    await this.assertGuildExists(guildId, allowed);
+    return this.profiles.update(guildId, patch);
   }
 
   async getUsers(limit: number, allowed: string[]) {

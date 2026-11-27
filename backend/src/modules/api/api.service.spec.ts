@@ -6,6 +6,7 @@ describe('ApiService', () => {
   let prisma: any;
   let redis: { get: jest.Mock; set: jest.Mock };
   let activity: any;
+  let profiles: any;
   const allowed = ['g1', 'g2'];
 
   beforeEach(() => {
@@ -46,7 +47,26 @@ describe('ApiService', () => {
         .fn()
         .mockResolvedValue([{ userId: 'u1', username: 'bob', messages: 10 }]),
     };
-    service = new ApiService({ prisma } as any, redis as any, activity as any);
+    profiles = {
+      get: jest.fn().mockResolvedValue({
+        guildId: 'g1',
+        language: 'pl',
+        tone: 'friendly',
+        aiEnabled: true,
+        aiChannelIds: [],
+        storeContent: true,
+        retentionDays: 30,
+        excludedChannelIds: [],
+        skipNsfw: true,
+      }),
+      update: jest.fn().mockResolvedValue({ guildId: 'g1' }),
+    };
+    service = new ApiService(
+      { prisma } as any,
+      redis as any,
+      activity as any,
+      profiles as any,
+    );
   });
 
   it('scopes getUsers to the managed guilds', async () => {
@@ -241,5 +261,39 @@ describe('ApiService', () => {
       NotFoundException,
     );
     expect(activity.overview).not.toHaveBeenCalled();
+  });
+
+  it('getSettings returns the profile for a managed, tracked guild', async () => {
+    prisma.guild.findUnique.mockResolvedValue({ id: 'g1' });
+    const settings = await service.getSettings('g1', allowed);
+    expect(settings.guildId).toBe('g1');
+    expect(profiles.get).toHaveBeenCalledWith('g1');
+  });
+
+  it('getSettings 404s for an unmanaged guild without reading settings', async () => {
+    await expect(service.getSettings('g9', allowed)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(profiles.get).not.toHaveBeenCalled();
+  });
+
+  it('updateSettings persists the patch for a managed, tracked guild', async () => {
+    prisma.guild.findUnique.mockResolvedValue({ id: 'g1' });
+    await service.updateSettings('g1', allowed, {
+      retentionDays: 7,
+      storeContent: false,
+    });
+    expect(profiles.update).toHaveBeenCalledWith('g1', {
+      retentionDays: 7,
+      storeContent: false,
+    });
+  });
+
+  it('updateSettings 404s when the guild is not tracked', async () => {
+    prisma.guild.findUnique.mockResolvedValue(null);
+    await expect(
+      service.updateSettings('g1', allowed, { retentionDays: 7 }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(profiles.update).not.toHaveBeenCalled();
   });
 });

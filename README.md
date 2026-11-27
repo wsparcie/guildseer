@@ -120,6 +120,7 @@ DASHBOARD: (https://sogga.wsparcie.dev, logowanie przez Discord — widzisz tylk
 - [x] zmiany na żywo: kto jest online, zmiany z ostatniej minuty, kanały głosowe, wiadomości z 5 minut
 - [x] zakres gildii użytkownika i użytkowników gildii: statystyki użytkownika w gildii + podsumowanie AI
 - [x] eksport statystyk gildii (CSV / JSON) i „usuń dane serwera" (z potwierdzeniem)
+- [x] ustawienia serwera w dashboardzie: język, ton AI, zapis treści wiadomości, retencja, pomijanie NSFW, wykluczone kanały
 
 FEATURES:
 
