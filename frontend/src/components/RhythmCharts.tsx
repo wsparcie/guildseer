@@ -1,5 +1,6 @@
 'use client'
 
+import { Fragment } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Bar,
@@ -178,6 +179,62 @@ export function MemberGrowth({ guildId }: { guildId: string }) {
         </div>
       )}
     </Panel>
+  )
+}
+
+/** 7x24 heatmap of messages by weekday and hour (Polish time), last 14 days. */
+export function ActivityHeatmap({
+  guildId,
+  userId,
+}: {
+  guildId: string
+  userId?: string
+}) {
+  const activity = useActivity(guildId, userId)
+  const matrix = activity.data?.heatmap ?? []
+  const total = matrix.flat().reduce((sum, n) => sum + n, 0)
+  const max = Math.max(1, ...matrix.flat())
+
+  if (activity.isPending) return <Loading />
+  if (activity.error) return <ErrorText error={activity.error} />
+  if (total === 0) return <Empty>No messages in the last 14 days.</Empty>
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="overflow-x-auto">
+        <div
+          className="grid min-w-[560px] gap-[3px]"
+          style={{ gridTemplateColumns: '2.4rem repeat(24, minmax(0, 1fr))' }}
+        >
+          <span />
+          {Array.from({ length: 24 }, (_, hour) => (
+            <span key={hour} className="text-center text-[10px] text-fg-faint">
+              {hour % 3 === 0 ? hour : ''}
+            </span>
+          ))}
+          {matrix.map((row, weekday) => (
+            <Fragment key={weekday}>
+              <span className="eyebrow text-[10px] leading-4">
+                {WEEKDAYS[weekday]}
+              </span>
+              {row.map((count, hour) => (
+                <span
+                  key={hour}
+                  title={`${WEEKDAYS[weekday]} ${hour}:00 — ${formatNumber(count)} messages`}
+                  className="h-4 rounded-[2px] bg-patina"
+                  style={{
+                    opacity: count === 0 ? 0.05 : 0.18 + 0.82 * (count / max),
+                  }}
+                />
+              ))}
+            </Fragment>
+          ))}
+        </div>
+      </div>
+      <p className="text-xs text-fg-faint">
+        Messages by weekday and hour (Polish time), last 14 days. Darker = busier.
+      </p>
+    </div>
   )
 }
 

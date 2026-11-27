@@ -31,6 +31,8 @@ export interface GuildActivity {
   /** Daily counts from the long-term aggregate (survives message retention). */
   longTerm?: { day: string; count: number }[]
   rhythm: { days: number; byHour: number[]; byWeekday: number[] }
+  /** 7x24 matrix: weekday (Mon=0) by hour, last 14 days (Polish time). */
+  heatmap?: number[][]
   channels: { channelId: string; name: string; count: number }[]
   voice: { channelId: string; name: string | null; joins: number; members: number }[]
   /** Joins and leaves per day, last 30 days (member growth). */

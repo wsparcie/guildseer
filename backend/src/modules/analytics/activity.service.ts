@@ -148,6 +148,31 @@ export class ActivityService {
     });
   }
 
+  /**
+   * Messages per (weekday, hour) for a 7x24 heatmap. Weekday index 0 = Monday, hour
+   * index 0 = midnight, Polish time. Empty cells are 0.
+   */
+  async heatmap(guildId: string, days = 14, userId?: string) {
+    const d = clampDays(days, RETENTION_DAYS.messages);
+    const local = Prisma.sql`((timestamp AT TIME ZONE 'UTC') AT TIME ZONE ${TZ})`;
+    const filter = Prisma.sql`"guildId" = ${guildId} AND timestamp >= ${since(d)}
+      ${userId ? Prisma.sql`AND "userId" = ${userId}` : Prisma.empty}`;
+    const rows = await this.prisma.$queryRaw<
+      { wd: number; hr: number; count: number }[]
+    >`
+      SELECT extract(isodow FROM ${local})::int - 1 AS wd,
+        extract(hour FROM ${local})::int AS hr,
+        count(*)::int AS count
+      FROM messages WHERE ${filter} GROUP BY wd, hr`;
+    const matrix = Array.from({ length: 7 }, () => new Array<number>(24).fill(0));
+    for (const r of rows) {
+      if (r.wd >= 0 && r.wd < 7 && r.hr >= 0 && r.hr < 24) {
+        matrix[r.wd][r.hr] = r.count;
+      }
+    }
+    return matrix;
+  }
+
   /** Messages by hour of day (0-23) and by weekday (Monday first). */
   async rhythm(guildId: string, days = 14, userId?: string) {
     const d = clampDays(days, RETENTION_DAYS.messages);
