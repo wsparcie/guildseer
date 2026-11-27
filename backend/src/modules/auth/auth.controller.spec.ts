@@ -69,7 +69,7 @@ describe('AuthController', () => {
     });
     const reply = fakeReply();
     await controller.callback(withState('s') as any, reply, 'code', 's');
-    expect(reply.headers.Location).toBe('https://sogga.example/');
+    expect(reply.headers.Location).toBe('https://sogga.example/dashboard');
     const session = (reply.headers['Set-Cookie'] as string[]).find((c) =>
       c.startsWith('sogga_session='),
     );

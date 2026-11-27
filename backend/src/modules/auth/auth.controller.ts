@@ -76,7 +76,7 @@ export class AuthController {
     this.logger.log(
       `Dashboard login: ${user.username} (${user.id}, ${user.guilds.length} guilds)`,
     );
-    return redirect('/', [
+    return redirect('/dashboard', [
       clearState,
       this.auth.sessionCookie(this.auth.signSession(user)),
     ]);
