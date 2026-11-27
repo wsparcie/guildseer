@@ -121,6 +121,8 @@ DASHBOARD: (https://sogga.wsparcie.dev, logowanie przez Discord — widzisz tylk
 - [x] zakres gildii użytkownika i użytkowników gildii: statystyki użytkownika w gildii + podsumowanie AI
 - [x] eksport statystyk gildii (CSV / JSON) i „usuń dane serwera" (z potwierdzeniem)
 - [x] ustawienia serwera w dashboardzie: język, ton AI, zapis treści wiadomości, retencja, pomijanie NSFW, wykluczone kanały
+- [x] transmisja na żywo (SSE, co 10 s) liczników aktywności na widoku gildii + wykres długoterminowy (z agregatu)
+- [x] poziomy dostępu: administrator widzi wszystko, moderator tylko zagregowane statystyki
 
 FEATURES:
 
@@ -148,6 +150,7 @@ COMMANDS:
 | `/privacy` | co bot o Tobie przechowuje i jak długo | każdy |
 | `/forget-me` | usuń swoje dane na tym serwerze i przestań być śledzony | każdy |
 | `/config show / language / tone / ai / channel / content / retention / nsfw / track-channel / forget-notes` | ustawienia bota na serwerze | Zarządzanie serwerem |
+| `/setup` | kreator: język, AI, zapis treści, retencja (przyciski) | Zarządzanie serwerem |
 
 PRIVACY:
 

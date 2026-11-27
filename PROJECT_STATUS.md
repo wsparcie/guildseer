@@ -18,8 +18,11 @@ and a Next.js dashboard behind Discord OAuth.
 ## Access control (multi-tenant)
 
 The dashboard login reads, from Discord's OAuth `guilds` scope, which servers you
-manage, and stores that set in the session. Every `/api` query is scoped to those
-guilds, so one admin can never read another community's data.
+manage, and stores that set in the session. Admins (owner / Manage Server) get full
+access to their guilds; moderators (any moderation permission) get read-only aggregates;
+everyone else sees nothing. Every `/api` query is scoped to the requester's guilds, so
+one admin can never read another community's data. `/auth/logout-all` revokes every
+session for the account (per-user epoch in Redis).
 
 ## Public pages
 
@@ -43,11 +46,15 @@ The guild view includes the activity rhythm, an hour-by-weekday heatmap, member 
 
 ## Remaining work (see the project brief)
 
-- Dashboard polish: a Discord `/setup` wizard (per-guild settings are editable in the
-  dashboard now) and live WebSocket updates (or keep the 10 s polling claim).
 - Operations: verify a backup/restore round-trip in the deployment environment with a
   matching `pg_dump` (the scripts are in `scripts/`), an outside probe against
-  `/health/ready` plus alerting, CI making lint/typecheck blocking, dependency scanning.
+  `/health/ready` plus alerting. Dependency scanning (`make audit`) and error-free lint
+  (`make lint`) are in place; the Gitea CI workflow is generated outside the repo, so
+  making those steps blocking is a CI-config change there.
+- Exposure: Cloudflare tunnel + Access in front of the dashboard, then a pentest.
+
+The dashboard now also has an interactive `/setup` wizard, server-sent (SSE) live counts,
+a long-term messages-per-day chart and a read-only moderator tier.
 
 ## Storage
 
