@@ -35,8 +35,9 @@ guilds, so one admin can never read another community's data.
 
 - Dashboard polish: a landing page, live WebSocket updates (or drop the claim), a bot
   setup flow, and more chart polish.
-- Operations: backups with tested restore, an outside probe against `/health/ready`
-  plus alerting, CI making lint/typecheck blocking, dependency scanning.
+- Operations: verify a backup/restore round-trip in the deployment environment with a
+  matching `pg_dump` (the scripts are in `scripts/`), an outside probe against
+  `/health/ready` plus alerting, CI making lint/typecheck blocking, dependency scanning.
 
 ## Storage
 
