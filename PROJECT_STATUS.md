@@ -36,14 +36,18 @@ guilds, so one admin can never read another community's data.
 - Dashboard polish: a landing page, live WebSocket updates (or drop the claim), a bot
   setup flow, and more chart polish.
 - Operations: backups with tested restore, an outside probe against `/health/ready`
-  plus alerting, a continuous aggregate for long-term daily stats (old raw chunks are
-  already compressed, see below), CI making lint/typecheck blocking, dependency scanning.
+  plus alerting, CI making lint/typecheck blocking, dependency scanning.
 
 ## Storage
 
 TimescaleDB compression runs in the background on chunks older than 7 days (messages,
 which still holds content at rest) and 3 days (voice states). Recent writes always land
 in the newest uncompressed chunk, so ingestion is unaffected.
+
+A continuous aggregate (`guild_daily_message_counts`) keeps per-guild daily message
+counts past the raw retention window, so long-term trends survive without keeping any
+message content. It refreshes only the last two days, so older buckets are not
+recomputed after the raw rows are deleted.
 - Exposure: Cloudflare tunnel + Access in front of the dashboard, then a pentest.
 
 The README.md is the project brief; `CLAUDE.md` documents the code for contributors.

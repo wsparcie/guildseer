@@ -102,6 +102,24 @@ export class ActivityService {
     });
   }
 
+  /**
+   * Messages per calendar day from the continuous aggregate (`guild_daily_message_counts`),
+   * which keeps daily counts past raw-message retention. Days are UTC. Falls back to the
+   * raw query on databases without the aggregate.
+   */
+  async dailyLongTerm(guildId: string, days = 90) {
+    const d = Math.min(Math.max(Math.round(days) || 1, 1), 365);
+    try {
+      return await this.prisma.$queryRaw<{ day: string; count: number }[]>`
+        SELECT to_char(day, 'YYYY-MM-DD') AS day, sum(count)::int AS count
+        FROM guild_daily_message_counts
+        WHERE "guildId" = ${guildId} AND day >= ${since(d)}
+        GROUP BY day ORDER BY day`;
+    } catch {
+      return this.daily(guildId, Math.min(d, RETENTION_DAYS.messages));
+    }
+  }
+
   /** Messages by hour of day (0-23) and by weekday (Monday first). */
   async rhythm(guildId: string, days = 14, userId?: string) {
     const d = clampDays(days, RETENTION_DAYS.messages);
