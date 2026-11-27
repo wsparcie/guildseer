@@ -66,4 +66,13 @@ export const api = {
   getLiveUsers: () => request<any>('/api/live/users'),
   getLiveGuild: (guildId: string) =>
     request<any>(`/api/live/guilds/${id(guildId)}`),
+
+  /** Download link for a guild's stats (JSON or CSV); the cookie is sent with it. */
+  exportGuildUrl: (guildId: string, format: 'json' | 'csv') =>
+    `/api/guilds/${id(guildId)}/export?format=${format}`,
+  /** Delete everything the bot stores for a guild. */
+  deleteGuildData: (guildId: string) =>
+    request<{ deleted: boolean }>(`/api/guilds/${id(guildId)}/data`, {
+      method: 'DELETE',
+    }),
 }
