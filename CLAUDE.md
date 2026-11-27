@@ -35,7 +35,7 @@ make test    # runs all backend unit tests (Jest + ts-jest)
 
 ## Deploy
 
-- Production runs on Coolify from `docker-compose.coolify.yml`: `backend` (built from `backend/Dockerfile`), `frontend` (`frontend/Dockerfile`), TimescaleDB and Redis. Only the frontend publishes a port (3000, behind NPM as sogga.wsparcie.dev); the API needs a dashboard session (Discord OAuth, `ADMIN_DISCORD_IDS` only).
+- Production runs on Coolify from `docker-compose.coolify.yml`: `backend` (built from `backend/Dockerfile`), `frontend` (`frontend/Dockerfile`), TimescaleDB and Redis. Only the frontend publishes a port (3000, behind NPM as sogga.wsparcie.dev); the API needs a dashboard session (Discord OAuth with the `identify guilds` scope, scoped to the guilds the user manages).
 - `npm run build` must emit `dist/main.js`; `tsconfig.build.json` excludes `docs/` and `generated/` for that reason.
 - On start the container runs `prisma db push` (there are no migration files in the repo), then `node dist/main`.
 - Secrets (`DISCORD_TOKEN`, `POSTGRES_PASSWORD`, `JWT_SECRET`, `DISCORD_CLIENT_SECRET`, `GEMINI_API_KEY`) live in Coolify's environment variables (runtime only), never in the repo.

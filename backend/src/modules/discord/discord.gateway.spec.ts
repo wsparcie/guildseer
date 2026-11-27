@@ -31,6 +31,8 @@ describe('DiscordGateway', () => {
     syncUser: jest.Mock;
     syncUserGuild: jest.Mock;
   };
+  let privacy: { isOptedOut: jest.Mock };
+  let profiles: { get: jest.Mock };
   let guild: any;
 
   beforeEach(() => {
@@ -41,7 +43,19 @@ describe('DiscordGateway', () => {
       syncUser: jest.fn().mockResolvedValue(undefined),
       syncUserGuild: jest.fn().mockResolvedValue(undefined),
     };
-    gateway = new DiscordGateway(discordService as any);
+    privacy = { isOptedOut: jest.fn().mockReturnValue(false) };
+    profiles = {
+      get: jest.fn().mockResolvedValue({
+        excludedChannelIds: [],
+        skipNsfw: true,
+        storeContent: true,
+      }),
+    };
+    gateway = new DiscordGateway(
+      discordService as any,
+      privacy as any,
+      profiles as any,
+    );
     const members = new Collection<string, any>([
       ['1', fakeMember('1', 'online')],
       ['2', fakeMember('2', 'idle')],

@@ -11,17 +11,43 @@ export class RetentionService {
   @Cron(CronExpression.EVERY_DAY_AT_2AM)
   async cleanupOldData(): Promise<void> {
     const now = new Date();
+    const DAY = 24 * 60 * 60 * 1000;
 
-    // Delete messages older than 30 days
-    const messagesCutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const deletedMessages = await this.prisma.message.deleteMany({
-      where: {
-        timestamp: { lt: messagesCutoff },
-      },
+    // Messages follow each guild's configured retention (default 30 days).
+    const profiles = await this.prisma.guildProfile.findMany({
+      select: { guildId: true, retentionDays: true },
     });
+    const byDays = new Map<number, string[]>();
+    for (const profile of profiles) {
+      const days = Math.min(Math.max(profile.retentionDays, 1), 365);
+      const list = byDays.get(days) ?? [];
+      list.push(profile.guildId);
+      byDays.set(days, list);
+    }
+
+    let deletedMessages = 0;
+    for (const [days, guildIds] of byDays) {
+      const cutoff = new Date(now.getTime() - days * DAY);
+      const result = await this.prisma.message.deleteMany({
+        where: { guildId: { in: guildIds }, timestamp: { lt: cutoff } },
+      });
+      deletedMessages += result.count;
+    }
+
+    // Guilds without a profile keep the default 30 days.
+    const profiledIds = new Set(profiles.map((p) => p.guildId));
+    const defaultCutoff = new Date(now.getTime() - 30 * DAY);
+    deletedMessages += (
+      await this.prisma.message.deleteMany({
+        where: {
+          guildId: { notIn: [...profiledIds] },
+          timestamp: { lt: defaultCutoff },
+        },
+      })
+    ).count;
 
     // Delete voice states older than 7 days
-    const voiceCutoff = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const voiceCutoff = new Date(now.getTime() - 7 * DAY);
     const deletedVoice = await this.prisma.voiceState.deleteMany({
       where: {
         timestamp: { lt: voiceCutoff },
@@ -29,7 +55,7 @@ export class RetentionService {
     });
 
     // Delete user logs older than 14 days
-    const logsCutoff = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+    const logsCutoff = new Date(now.getTime() - 14 * DAY);
     const deletedUserLogs = await this.prisma.userLog.deleteMany({
       where: {
         timestamp: { lt: logsCutoff },
@@ -51,13 +77,13 @@ export class RetentionService {
     // The AI's conversation memory follows the message retention.
     const deletedAiMessages = await this.prisma.aiMessage.deleteMany({
       where: {
-        createdAt: { lt: messagesCutoff },
+        createdAt: { lt: defaultCutoff },
       },
     });
 
     this.logger.log(`Cleanup completed:
       AI messages: ${deletedAiMessages.count}
-      Messages: ${deletedMessages.count}
+      Messages: ${deletedMessages}
       Voice States: ${deletedVoice.count} 
       User Logs: ${deletedUserLogs.count}
       Guild Logs: ${deletedGuildLogs.count}

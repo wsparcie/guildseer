@@ -19,32 +19,56 @@ export const MAX_NOTE_LENGTH = 200;
  */
 @Injectable()
 export class GuildProfileService {
+  private cache = new Map<string, { profile: GuildProfile; at: number }>();
+  private readonly TTL_MS = 30_000;
+
   constructor(private prisma: PrismaService) {}
 
   async get(guildId: string): Promise<GuildProfile> {
-    return (
-      (await this.prisma.guildProfile.findUnique({ where: { guildId } })) ?? {
-        guildId,
-        language: 'pl',
-        tone: 'friendly',
-        aiEnabled: true,
-        aiChannelIds: [],
-        updatedAt: new Date(0),
-      }
-    );
+    const hit = this.cache.get(guildId);
+    if (hit && Date.now() - hit.at < this.TTL_MS) return hit.profile;
+
+    const profile = (await this.prisma.guildProfile.findUnique({
+      where: { guildId },
+    })) ?? {
+      guildId,
+      language: 'pl',
+      tone: 'friendly',
+      aiEnabled: true,
+      aiChannelIds: [],
+      storeContent: true,
+      retentionDays: 30,
+      excludedChannelIds: [],
+      skipNsfw: true,
+      updatedAt: new Date(0),
+    };
+    this.cache.set(guildId, { profile, at: Date.now() });
+    return profile;
   }
 
   async update(
     guildId: string,
     data: Partial<
-      Pick<GuildProfile, 'language' | 'tone' | 'aiEnabled' | 'aiChannelIds'>
+      Pick<
+        GuildProfile,
+        | 'language'
+        | 'tone'
+        | 'aiEnabled'
+        | 'aiChannelIds'
+        | 'storeContent'
+        | 'retentionDays'
+        | 'excludedChannelIds'
+        | 'skipNsfw'
+      >
     >,
   ) {
-    return this.prisma.guildProfile.upsert({
+    const profile = await this.prisma.guildProfile.upsert({
       where: { guildId },
       update: data,
       create: { guildId, ...data },
     });
+    this.cache.delete(guildId);
+    return profile;
   }
 
   /** May the bot answer mentions in this channel? */

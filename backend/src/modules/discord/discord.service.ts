@@ -116,11 +116,15 @@ export class DiscordService {
     await this.databaseService.createVoiceState(voiceData);
   }
 
-  async trackMessage(message: any): Promise<void> {
+  /** Removed from a server: delete everything we hold about it (privacy rule). */
+  async trackMessage(
+    message: any,
+    opts: { storeContent?: boolean } = {},
+  ): Promise<void> {
     const messageData = {
       id: message.id,
       channelId: message.channel.id,
-      content: message.content,
+      content: opts.storeContent === false ? '' : message.content,
       timestamp: message.createdAt,
       hasMedia: message.attachments.size > 0,
       media:

@@ -17,6 +17,11 @@ import type { SessionUser } from '../auth/auth.service';
 import { ActivityService } from '../analytics/activity.service';
 import { AiRateLimitError, AiService } from '../ai/ai.service';
 
+/** The signed-in user attached by SessionGuard. */
+interface AuthedRequest {
+  user: SessionUser;
+}
+
 @ApiTags('api')
 @Controller('api')
 @UseGuards(SessionGuard)
@@ -26,6 +31,10 @@ export class ApiController {
     private activity: ActivityService,
     private ai: AiService,
   ) {}
+
+  private guilds(request: AuthedRequest): string[] {
+    return request.user.guilds;
+  }
 
   // AI and activity endpoints of the dashboard
   @Get('ai/status')
@@ -38,8 +47,10 @@ export class ApiController {
   @ApiOperation({ summary: 'Activity rhythm, days, text and voice channels' })
   async getGuildActivity(
     @Param('guildId') guildId: string,
-    @Query('userId') userId?: string,
+    @Query('userId') userId: string | undefined,
+    @Req() request: AuthedRequest,
   ) {
+    this.apiService.assertGuildPublic(guildId, this.guilds(request));
     const [daily, rhythm, channels, voice] = await Promise.all([
       this.activity.daily(guildId, 14, userId),
       this.activity.rhythm(guildId, 14, userId),
@@ -54,15 +65,16 @@ export class ApiController {
   async getSummary(
     @Param('guildId') guildId: string,
     @Body() body: { userId?: string } = {},
-    @Req() request: { user: SessionUser },
+    @Req() request: AuthedRequest,
   ) {
+    this.apiService.assertGuildPublic(guildId, this.guilds(request));
     if (!this.ai.enabled) {
       throw new HttpException(
         'AI is not configured',
         HttpStatus.SERVICE_UNAVAILABLE,
       );
     }
-    const guild = await this.apiService.getGuild(guildId);
+    const guild = await this.apiService.getGuild(guildId, this.guilds(request));
     try {
       const text = await this.ai.summarize({
         guildId,
@@ -85,28 +97,42 @@ export class ApiController {
 
   // Global scope endpoints
   @Get('users')
-  @ApiOperation({ summary: 'Get all users with stats' })
-  async getUsers(@Query('limit') limit?: number) {
-    return this.apiService.getUsers(limit || 50);
+  @ApiOperation({ summary: 'Get all users with stats (scoped to your guilds)' })
+  async getUsers(
+    @Query('limit') limit: number | undefined,
+    @Req() request: AuthedRequest,
+  ) {
+    return this.apiService.getUsers(limit || 50, this.guilds(request));
   }
 
   @Get('guilds')
-  @ApiOperation({ summary: 'Get all guilds with stats' })
-  async getGuilds(@Query('limit') limit?: number) {
-    return this.apiService.getGuilds(limit || 50);
+  @ApiOperation({
+    summary: 'Get all guilds with stats (only the ones you manage)',
+  })
+  async getGuilds(
+    @Query('limit') limit: number | undefined,
+    @Req() request: AuthedRequest,
+  ) {
+    return this.apiService.getGuilds(limit || 50, this.guilds(request));
   }
 
   // User scope endpoints
   @Get('users/:userId')
   @ApiOperation({ summary: 'Get user details' })
-  async getUser(@Param('userId') userId: string) {
-    return this.apiService.getUser(userId);
+  async getUser(
+    @Param('userId') userId: string,
+    @Req() request: AuthedRequest,
+  ) {
+    return this.apiService.getUser(userId, this.guilds(request));
   }
 
   @Get('users/:userId/guilds')
   @ApiOperation({ summary: 'Get user guilds' })
-  async getUserGuilds(@Param('userId') userId: string) {
-    return this.apiService.getUserGuilds(userId);
+  async getUserGuilds(
+    @Param('userId') userId: string,
+    @Req() request: AuthedRequest,
+  ) {
+    return this.apiService.getUserGuilds(userId, this.guilds(request));
   }
 
   @Get('users/:userId/activity')
@@ -114,27 +140,37 @@ export class ApiController {
   async getUserActivity(
     @Param('userId') userId: string,
     @Query('days') days: number = 7,
+    @Req() request: AuthedRequest,
   ) {
-    return this.apiService.getUserActivity(userId, days);
+    return this.apiService.getUserActivity(userId, days, this.guilds(request));
   }
 
   // Guild scope endpoints
   @Get('guilds/:guildId')
   @ApiOperation({ summary: 'Get guild details' })
-  async getGuild(@Param('guildId') guildId: string) {
-    return this.apiService.getGuild(guildId);
+  async getGuild(
+    @Param('guildId') guildId: string,
+    @Req() request: AuthedRequest,
+  ) {
+    return this.apiService.getGuild(guildId, this.guilds(request));
   }
 
   @Get('guilds/:guildId/users')
   @ApiOperation({ summary: 'Get guild users' })
-  async getGuildUsers(@Param('guildId') guildId: string) {
-    return this.apiService.getGuildUsers(guildId);
+  async getGuildUsers(
+    @Param('guildId') guildId: string,
+    @Req() request: AuthedRequest,
+  ) {
+    return this.apiService.getGuildUsers(guildId, this.guilds(request));
   }
 
   @Get('guilds/:guildId/stats')
   @ApiOperation({ summary: 'Get guild statistics' })
-  async getGuildStats(@Param('guildId') guildId: string) {
-    return this.apiService.getGuildStats(guildId);
+  async getGuildStats(
+    @Param('guildId') guildId: string,
+    @Req() request: AuthedRequest,
+  ) {
+    return this.apiService.getGuildStats(guildId, this.guilds(request));
   }
 
   @Get('guilds/:guildId/channels/:channelId/messages')
@@ -143,20 +179,29 @@ export class ApiController {
     @Param('guildId') guildId: string,
     @Param('channelId') channelId: string,
     @Query('days') days: number = 7,
+    @Req() request: AuthedRequest,
   ) {
-    return this.apiService.getChannelMessages(guildId, channelId, days);
+    return this.apiService.getChannelMessages(
+      guildId,
+      channelId,
+      days,
+      this.guilds(request),
+    );
   }
 
   // Live data endpoints
   @Get('live/users')
   @ApiOperation({ summary: 'Get live user data' })
-  async getLiveUsers() {
-    return this.apiService.getLiveUsers();
+  async getLiveUsers(@Req() request: AuthedRequest) {
+    return this.apiService.getLiveUsers(this.guilds(request));
   }
 
   @Get('live/guilds/:guildId')
   @ApiOperation({ summary: 'Get live guild data' })
-  async getLiveGuild(@Param('guildId') guildId: string) {
-    return this.apiService.getLiveGuild(guildId);
+  async getLiveGuild(
+    @Param('guildId') guildId: string,
+    @Req() request: AuthedRequest,
+  ) {
+    return this.apiService.getLiveGuild(guildId, this.guilds(request));
   }
 }

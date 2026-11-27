@@ -38,6 +38,19 @@ const pl = {
     `🧹 Zapomniałem naszą rozmowę na tym serwerze (${messages} wiadomości) i ${notes} notatek o Tobie.`,
   configSaved: 'Zapisane.',
   notesCleared: (n: number) => `Usunięto ${n} notatek o serwerze.`,
+  privacy:
+    'Sogga rejestruje na tym serwerze aktywność i zmiany, aby administratorzy widzieli statystyki i podsumowania:\n' +
+    '• wiadomości (treść i załączniki) — 30 dni\n' +
+    '• stany głosowe (kanał, wyciszenie, kamera, streaming) — 7 dni\n' +
+    '• zmiany profili i statusy — 14 dni\n' +
+    '• pamięć rozmów z AI — 30 dni\n\n' +
+    'Dane widzą tylko administratorzy tego serwera na dashboardzie. Nie sprzedajemy danych i nie udostępniamy ich poza serwer.\n\n' +
+    'Usunąć swoje dane: /forget-me. Gdy bot opuści serwer, wszystkie dane serwera są usuwane.\n' +
+    'Polityka prywatności: https://sogga.wsparcie.dev/privacy',
+  forgetMeDone: (messages: number, voice: number, notes: number, ai: number) =>
+    `🧹 Usunąłem Twoje dane na tym serwerze: ${messages} wiadomości, ${voice} stanów głosowych, ${notes} notatek, ${ai} wiadomości AI. Nie będę Cię już śledzić.`,
+  joinNotice:
+    'Cześć! Jestem Sogga i rejestruję aktywność tego serwera dla administratorów (wiadomości, głos, statusy). Szczegóły i retencja: /privacy. Swoje dane usuniesz przez /forget-me.',
 };
 
 type Messages = typeof pl;
@@ -71,6 +84,19 @@ const en: Messages = {
     `🧹 I forgot our conversation on this server (${messages} messages) and ${notes} notes about you.`,
   configSaved: 'Saved.',
   notesCleared: (n) => `Deleted ${n} server notes.`,
+  privacy:
+    'Sogga records activity and changes on this server so admins can see statistics and summaries:\n' +
+    '• messages (text and attachments) — 30 days\n' +
+    '• voice states (channel, mute, camera, streaming) — 7 days\n' +
+    '• profile changes and statuses — 14 days\n' +
+    '• AI conversation memory — 30 days\n\n' +
+    'Only admins of this server see the data on the dashboard. We do not sell or share it outside the server.\n\n' +
+    'Delete your data: /forget-me. If the bot leaves the server, all server data is removed.\n' +
+    'Privacy policy: https://sogga.wsparcie.dev/privacy',
+  forgetMeDone: (messages, voice, notes, ai) =>
+    `🧹 I deleted your data on this server: ${messages} messages, ${voice} voice states, ${notes} notes, ${ai} AI messages. I will no longer track you.`,
+  joinNotice:
+    "Hi! I'm Sogga and I record this server's activity for admins (messages, voice, statuses). Details and retention: /privacy. Delete your data with /forget-me.",
 };
 
 /** `lang` is a GuildProfile.language value; anything but "en" gets Polish. */

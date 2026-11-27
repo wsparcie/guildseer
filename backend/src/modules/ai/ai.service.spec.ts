@@ -188,17 +188,15 @@ describe('GeminiClient', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it('sends the key in a header, the tools and no thinking for flash models', async () => {
-    const fetchMock = jest
-      .spyOn(global, 'fetch')
-      .mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            candidates: [
-              { content: { role: 'model', parts: [{ text: 'hej' }] } },
-            ],
-          }),
-        ),
-      );
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            { content: { role: 'model', parts: [{ text: 'hej' }] } },
+          ],
+        }),
+      ),
+    );
     const client = new GeminiClient(
       config({ GEMINI_API_KEY: 'k', GEMINI_BASE_URL: 'http://fake' }),
     );
@@ -226,20 +224,18 @@ describe('GeminiClient', () => {
   });
 
   it('turns API errors into a GeminiError and is off without a key', async () => {
-    jest
-      .spyOn(global, 'fetch')
-      .mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            error: {
-              code: 429,
-              message: 'quota',
-              status: 'RESOURCE_EXHAUSTED',
-            },
-          }),
-          { status: 429 },
-        ),
-      );
+    jest.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: {
+            code: 429,
+            message: 'quota',
+            status: 'RESOURCE_EXHAUSTED',
+          },
+        }),
+        { status: 429 },
+      ),
+    );
     const client = new GeminiClient(config({ GEMINI_API_KEY: 'k' }));
     await expect(client.generate({ system: '', contents: [] })).rejects.toThrow(
       'Gemini HTTP 429: quota',
