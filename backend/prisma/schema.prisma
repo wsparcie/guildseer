@@ -49,6 +49,7 @@ model UserGuild {
   guildId   String
   guildName Json // {value: string, timestamp: DateTime}
   joinedAt  DateTime
+  leftAt    DateTime?
   roles     Json[] // [{id: string, name: string, timestamp: DateTime}]
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -56,6 +57,17 @@ model UserGuild {
 
   @@unique([userId, guildId])
   @@map("user_guilds")
+}
+
+model MembershipEvent {
+  id        String   @default(cuid())
+  guildId   String
+  userId    String
+  type      String // join | leave
+  timestamp DateTime @default(now()) // partitioning key
+
+  @@id([id, timestamp])
+  @@map("membership_events")
 }
 
 model Message {

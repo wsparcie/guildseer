@@ -82,6 +82,16 @@ export class DiscordGateway {
     if (this.privacy.isOptedOut(member.guild.id, member.id)) return;
     await this.discordService.syncUser(member.user);
     await this.discordService.syncUserGuild(member, member.guild.id);
+    this.discordService.recordMembership(member.guild.id, member.id, 'join');
+  }
+
+  @On('guildMemberRemove')
+  public async onGuildMemberRemove(
+    @Context() [member]: [GuildMember],
+  ): Promise<void> {
+    if (this.privacy.isOptedOut(member.guild.id, member.id)) return;
+    await this.discordService.markMemberLeft(member.guild.id, member.id);
+    this.discordService.recordMembership(member.guild.id, member.id, 'leave');
   }
 
   @On('guildMemberUpdate')

@@ -18,6 +18,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
       { table: 'user_guild_logs', column: 'timestamp' },
       { table: 'messages', column: 'timestamp' },
       { table: 'voice_states', column: 'timestamp' },
+      { table: 'membership_events', column: 'timestamp' },
     ];
 
     for (const { table, column } of hypertables) {

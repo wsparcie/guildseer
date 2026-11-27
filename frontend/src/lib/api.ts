@@ -26,6 +26,7 @@ export interface GuildActivity {
   rhythm: { days: number; byHour: number[]; byWeekday: number[] }
   channels: { channelId: string; name: string; count: number }[]
   voice: { channelId: string; name: string | null; joins: number; members: number }[]
+  membership?: { day: string; joins: number; leaves: number }[]
 }
 
 export const api = {

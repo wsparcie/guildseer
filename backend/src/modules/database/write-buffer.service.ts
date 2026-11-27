@@ -17,6 +17,7 @@ export class WriteBufferService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(WriteBufferService.name);
   private messages: Row[] = [];
   private voice: Row[] = [];
+  private membership: Row[] = [];
   private timer?: NodeJS.Timeout;
   private flushing = false;
 
@@ -40,8 +41,16 @@ export class WriteBufferService implements OnModuleInit, OnModuleDestroy {
     this.push(this.voice, { id: randomUUID(), ...data });
   }
 
+  enqueueMembershipEvent(data: Row): void {
+    this.push(this.membership, {
+      id: randomUUID(),
+      timestamp: new Date(),
+      ...data,
+    });
+  }
+
   get pending(): number {
-    return this.messages.length + this.voice.length;
+    return this.messages.length + this.voice.length + this.membership.length;
   }
 
   private push(queue: Row[], data: Row): void {
@@ -57,6 +66,7 @@ export class WriteBufferService implements OnModuleInit, OnModuleDestroy {
     this.flushing = true;
     const messages = this.messages.splice(0, this.messages.length);
     const voice = this.voice.splice(0, this.voice.length);
+    const membership = this.membership.splice(0, this.membership.length);
     try {
       if (messages.length) {
         await this.prisma.message.createMany({
@@ -70,12 +80,19 @@ export class WriteBufferService implements OnModuleInit, OnModuleDestroy {
           skipDuplicates: true,
         });
       }
+      if (membership.length) {
+        await this.prisma.membershipEvent.createMany({
+          data: membership as never[],
+          skipDuplicates: true,
+        });
+      }
     } catch (error) {
       this.logger.warn(
-        `Batch write failed, re-queueing ${messages.length + voice.length} rows: ${(error as Error).message}`,
+        `Batch write failed, re-queueing ${messages.length + voice.length + membership.length} rows: ${(error as Error).message}`,
       );
       this.requeue(this.messages, messages);
       this.requeue(this.voice, voice);
+      this.requeue(this.membership, membership);
     } finally {
       this.flushing = false;
     }

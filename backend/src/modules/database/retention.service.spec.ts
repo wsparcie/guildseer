@@ -19,6 +19,7 @@ describe('RetentionService', () => {
       guildLog: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       userGuildLog: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       aiMessage: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      membershipEvent: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       user: { findMany: jest.fn().mockResolvedValue([]) },
     };
     service = new RetentionService(prisma);
@@ -77,6 +78,9 @@ describe('RetentionService', () => {
     }
     expect(prisma.aiMessage.deleteMany).toHaveBeenCalledWith({
       where: { createdAt: { lt: cutoff(30) } },
+    });
+    expect(prisma.membershipEvent.deleteMany).toHaveBeenCalledWith({
+      where: { timestamp: { lt: cutoff(90) } },
     });
   });
 });
