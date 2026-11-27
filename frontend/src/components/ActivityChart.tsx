@@ -15,6 +15,7 @@ export const CHART = {
   patina: '#72a99e',
   lamp: '#d6ab5f',
   moss: '#7db383',
+  crimson: '#d16b6d',
   grid: '#1d2a30',
   axis: '#2f4149',
   cursor: 'rgba(255,255,255,0.04)',

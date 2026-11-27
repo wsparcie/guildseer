@@ -13,6 +13,11 @@ export function SessionBar() {
     window.location.assign('/login')
   }
 
+  async function logoutEverywhere() {
+    await api.logoutAll()
+    window.location.assign('/login')
+  }
+
   // The session stores Discord's avatar hash, not a URL.
   const avatar = me?.avatar
     ? { url: `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png` }
@@ -31,6 +36,14 @@ export function SessionBar() {
       )}
       <button type="button" onClick={logout} className="btn btn-quiet ml-2">
         Log out
+      </button>
+      <button
+        type="button"
+        onClick={logoutEverywhere}
+        className="text-xs text-fg-faint hover:text-fg"
+        title="Sign out of this account on every device"
+      >
+        Log out everywhere
       </button>
     </div>
   )

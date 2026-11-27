@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { randomBytes, timingSafeEqual } from 'crypto';
+import { RedisService } from '../database/redis.service';
 import { serializeCookie } from './cookies';
 
 export const SESSION_COOKIE = 'sogga_session';
@@ -10,25 +11,39 @@ const SESSION_SECONDS = 12 * 60 * 60;
 const STATE_SECONDS = 10 * 60;
 const DISCORD = 'https://discord.com';
 
+// Discord permission bits for "this person may administer a guild".
+const ADMINISTRATOR = 0x8n;
+const MANAGE_GUILD = 0x20n;
+
 export interface SessionUser {
   id: string;
   username: string;
   avatar: string | null;
+  /** Guilds the user owns or can Manage Server, where the bot is allowed to show data. */
+  guilds: string[];
+}
+
+interface DiscordGuild {
+  id: string;
+  owner: boolean;
+  permissions: string;
 }
 
 /**
  * Discord OAuth2 login for the dashboard (authorization code flow with a `state`
- * cookie). Only Discord accounts listed in ADMIN_DISCORD_IDS may sign in; the
- * session is an HS256 JWT in an HttpOnly cookie, re-checked against the list on
- * every request. Until JWT_SECRET (32+ characters), DISCORD_CLIENT_ID,
- * DISCORD_CLIENT_SECRET, PUBLIC_URL and ADMIN_DISCORD_IDS are all set, login is off
- * and the API refuses every request; the bot itself keeps running.
+ * cookie). Anyone can sign in; the session is an HS256 JWT in an HttpOnly cookie that
+ * carries the list of guilds the user can manage (read from the OAuth `guilds` scope).
+ * Every API query is then scoped to those guilds, so a user only ever sees the
+ * communities they administer. Until JWT_SECRET (32+ characters), DISCORD_CLIENT_ID,
+ * DISCORD_CLIENT_SECRET and PUBLIC_URL are all set, login is off and the API refuses
+ * every request; the bot itself keeps running.
  */
 @Injectable()
 export class AuthService {
   constructor(
     private config: ConfigService,
     private jwt: JwtService,
+    private redis: RedisService,
   ) {}
 
   private get secret(): string {
@@ -52,27 +67,13 @@ export class AuthService {
     return `${this.publicUrl}/auth/discord/callback`;
   }
 
-  private adminIds(): Set<string> {
-    return new Set(
-      (this.config.get<string>('ADMIN_DISCORD_IDS') ?? '')
-        .split(',')
-        .map((id) => id.trim())
-        .filter(Boolean),
-    );
-  }
-
   isConfigured(): boolean {
     return (
       this.secret.length >= 32 &&
       !!this.clientId &&
       !!this.clientSecret &&
-      !!this.publicUrl &&
-      this.adminIds().size > 0
+      !!this.publicUrl
     );
-  }
-
-  isAllowed(discordUserId: string): boolean {
-    return this.adminIds().has(discordUserId);
   }
 
   newState(): string {
@@ -91,15 +92,27 @@ export class AuthService {
       client_id: this.clientId,
       redirect_uri: this.redirectUri,
       response_type: 'code',
-      scope: 'identify',
+      scope: 'identify guilds',
       state,
     });
     return `${DISCORD}/oauth2/authorize?${query.toString()}`;
   }
 
-  /** Exchanges the OAuth code for an access token and returns the Discord user. */
-  async fetchDiscordUser(code: string): Promise<SessionUser> {
-    const tokenResponse = await fetch(`${DISCORD}/api/oauth2/token`, {
+  /**
+   * Runs the whole authorization-code flow: exchanges the code for a token, reads the
+   * user's identity and the guilds they can manage, and returns a session user.
+   */
+  async login(code: string): Promise<SessionUser> {
+    const { access_token } = await this.exchange(code);
+    const [identity, guilds] = await Promise.all([
+      this.fetchIdentity(access_token),
+      this.fetchGuilds(access_token),
+    ]);
+    return { ...identity, guilds: this.managedGuildIds(guilds) };
+  }
+
+  private async exchange(code: string): Promise<{ access_token: string }> {
+    const response = await fetch(`${DISCORD}/api/oauth2/token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -110,48 +123,129 @@ export class AuthService {
         redirect_uri: this.redirectUri,
       }),
     });
-    if (!tokenResponse.ok) {
-      throw new Error(`token exchange failed: HTTP ${tokenResponse.status}`);
+    if (!response.ok) {
+      throw new Error(`token exchange failed: HTTP ${response.status}`);
     }
-    const { access_token } = (await tokenResponse.json()) as {
-      access_token: string;
-    };
+    return (await response.json()) as { access_token: string };
+  }
 
-    const userResponse = await fetch(`${DISCORD}/api/users/@me`, {
-      headers: { Authorization: `Bearer ${access_token}` },
+  private async fetchIdentity(
+    accessToken: string,
+  ): Promise<Omit<SessionUser, 'guilds'>> {
+    const response = await fetch(`${DISCORD}/api/users/@me`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
     });
-    if (!userResponse.ok) {
-      throw new Error(`user lookup failed: HTTP ${userResponse.status}`);
+    if (!response.ok) {
+      throw new Error(`user lookup failed: HTTP ${response.status}`);
     }
-    const user = (await userResponse.json()) as SessionUser;
+    const user = (await response.json()) as {
+      id: string;
+      username: string;
+      avatar: string | null;
+    };
     return { id: user.id, username: user.username, avatar: user.avatar };
   }
 
-  signSession(user: SessionUser): string {
+  private async fetchGuilds(accessToken: string): Promise<DiscordGuild[]> {
+    const response = await fetch(`${DISCORD}/api/users/@me/guilds`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!response.ok) {
+      throw new Error(`guild lookup failed: HTTP ${response.status}`);
+    }
+    return (await response.json()) as DiscordGuild[];
+  }
+
+  /** The guilds where the user is the owner or can Manage Server. */
+  managedGuildIds(guilds: DiscordGuild[]): string[] {
+    return guilds
+      .filter(
+        (guild) =>
+          guild.owner ||
+          (safeBigInt(guild.permissions) & (ADMINISTRATOR | MANAGE_GUILD)) !==
+            0n,
+      )
+      .map((guild) => guild.id);
+  }
+
+  signSession(user: SessionUser, epoch = 0): string {
     return this.jwt.sign(
-      { sub: user.id, username: user.username, avatar: user.avatar },
+      {
+        sub: user.id,
+        username: user.username,
+        avatar: user.avatar,
+        guilds: user.guilds,
+        epoch,
+      },
       { secret: this.secret, expiresIn: SESSION_SECONDS, algorithm: 'HS256' },
     );
   }
 
-  /** The session user, or null if the token is missing, invalid, expired or no longer allowed. */
-  verifySession(token?: string): SessionUser | null {
+  /** Decodes a token into the user plus the session epoch it was signed with. */
+  private decode(token?: string): (SessionUser & { epoch: number }) | null {
     if (!token || !this.isConfigured()) return null;
     try {
       const payload = this.jwt.verify<{
         sub: string;
         username: string;
         avatar: string | null;
+        guilds: string[];
+        epoch?: number;
       }>(token, { secret: this.secret, algorithms: ['HS256'] });
-      if (!this.isAllowed(payload.sub)) return null;
       return {
         id: payload.sub,
         username: payload.username,
         avatar: payload.avatar,
+        guilds: Array.isArray(payload.guilds) ? payload.guilds : [],
+        epoch: Number(payload.epoch) || 0,
       };
     } catch {
       return null;
     }
+  }
+
+  /** The session user, or null if the token is missing, invalid or expired. */
+  verifySession(token?: string): SessionUser | null {
+    const decoded = this.decode(token);
+    if (!decoded) return null;
+    const { epoch, ...user } = decoded;
+    return user;
+  }
+
+  /**
+   * Like verifySession, but also checks the user's current session epoch, so
+   * /auth/logout-all invalidates every token issued before it. If Redis is down the
+   * signature-valid session is still accepted (fail-open) rather than locking everyone
+   * out; revocation then takes effect once Redis is back.
+   */
+  async authorize(token?: string): Promise<SessionUser | null> {
+    const decoded = this.decode(token);
+    if (!decoded) return null;
+    try {
+      const current = Number(await this.redis.get(this.epochKey(decoded.id))) || 0;
+      if (decoded.epoch !== current) return null;
+    } catch {
+      // Redis unavailable: fall back to the signature check.
+    }
+    const { epoch, ...user } = decoded;
+    return user;
+  }
+
+  async currentEpoch(userId: string): Promise<number> {
+    try {
+      return Number(await this.redis.get(this.epochKey(userId))) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  /** Invalidates every session for this user (logout everywhere). */
+  async logoutEverywhere(userId: string): Promise<void> {
+    await this.redis.incrNoExpiry(this.epochKey(userId));
+  }
+
+  private epochKey(userId: string): string {
+    return `sess:epoch:${userId}`;
   }
 
   private cookie(name: string, value: string, maxAge: number, path: string) {
@@ -176,5 +270,14 @@ export class AuthService {
 
   clearStateCookie(): string {
     return this.cookie(STATE_COOKIE, '', 0, '/auth');
+  }
+}
+
+/** Discord sends permissions as a decimal string; anything unparseable means "none". */
+function safeBigInt(value: string | undefined): bigint {
+  try {
+    return BigInt(value ?? '0');
+  } catch {
+    return 0n;
   }
 }

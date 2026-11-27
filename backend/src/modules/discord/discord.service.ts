@@ -1,12 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { WriteBufferService } from '../database/write-buffer.service';
 import { User, Guild, VoiceState } from '@prisma/client';
 
 @Injectable()
 export class DiscordService {
   private readonly logger = new Logger(DiscordService.name);
 
-  constructor(private databaseService: DatabaseService) {}
+  constructor(
+    private databaseService: DatabaseService,
+    private buffer: WriteBufferService,
+  ) {}
 
   async syncUser(discordUser: any): Promise<User> {
     const userData = {
@@ -97,6 +101,16 @@ export class DiscordService {
     await this.databaseService.upsertUserGuild(userGuildData);
   }
 
+  /** Records a join/leave for the member-growth trend. */
+  recordMembership(guildId: string, userId: string, type: 'join' | 'leave'): void {
+    this.buffer.enqueueMembershipEvent({ guildId, userId, type });
+  }
+
+  /** Removes a membership on leave; the event history is kept. */
+  async removeMembership(guildId: string, userId: string): Promise<void> {
+    await this.databaseService.removeMembership(guildId, userId);
+  }
+
   async trackVoiceState(voiceState: any): Promise<void> {
     const voiceData = {
       userId: voiceState.member.user.id,
@@ -113,14 +127,18 @@ export class DiscordService {
         : null,
     };
 
-    await this.databaseService.createVoiceState(voiceData);
+    // Buffered and written in batches (WriteBufferService) to survive event floods.
+    this.buffer.enqueueVoiceState(voiceData);
   }
 
-  async trackMessage(message: any): Promise<void> {
+  async trackMessage(
+    message: any,
+    opts: { storeContent?: boolean } = {},
+  ): Promise<void> {
     const messageData = {
       id: message.id,
       channelId: message.channel.id,
-      content: message.content,
+      content: opts.storeContent === false ? '' : message.content,
       timestamp: message.createdAt,
       hasMedia: message.attachments.size > 0,
       media:
@@ -135,6 +153,7 @@ export class DiscordService {
       guildId: message.guild.id,
     };
 
-    await this.databaseService.createMessage(messageData);
+    // Buffered and written in batches (WriteBufferService) to survive event floods.
+    this.buffer.enqueueMessage(messageData);
   }
 }

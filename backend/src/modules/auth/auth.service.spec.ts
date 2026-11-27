@@ -9,42 +9,52 @@ export function fakeConfig(overrides: Record<string, string> = {}) {
     'discord.clientId': 'client-id',
     'discord.clientSecret': 'client-secret',
     PUBLIC_URL: 'https://sogga.example/',
-    ADMIN_DISCORD_IDS: '111, 222',
     ...overrides,
   };
   return { get: (key: string) => values[key] } as any;
 }
 
+export function fakeRedis() {
+  return {
+    get: jest.fn().mockResolvedValue(null),
+    incr: jest.fn(),
+    incrNoExpiry: jest.fn().mockResolvedValue(1),
+  };
+}
+
 describe('AuthService', () => {
   let service: AuthService;
-  const user = { id: '111', username: 'kamil', avatar: null };
+  let redis: ReturnType<typeof fakeRedis>;
+  const user = {
+    id: '111',
+    username: 'kamil',
+    avatar: null,
+    guilds: ['g1', 'g2'],
+  };
+
+  const build = (config = fakeConfig(), store = fakeRedis()) =>
+    new AuthService(config, new JwtService({}), store as any);
 
   beforeEach(() => {
-    service = new AuthService(fakeConfig(), new JwtService({}));
+    redis = fakeRedis();
+    service = build(fakeConfig(), redis);
   });
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('is configured only with every setting and a long enough secret', () => {
+  it('is configured with a long secret, client and public URL (no allowlist)', () => {
     expect(service.isConfigured()).toBe(true);
     for (const missing of [
       { JWT_SECRET: 'short' },
       { 'discord.clientSecret': '' },
+      { 'discord.clientId': '' },
       { PUBLIC_URL: '' },
-      { ADMIN_DISCORD_IDS: ' , ' },
     ]) {
-      expect(
-        new AuthService(fakeConfig(missing), new JwtService({})).isConfigured(),
-      ).toBe(false);
+      expect(build(fakeConfig(missing)).isConfigured()).toBe(false);
     }
   });
 
-  it('allows only the listed Discord IDs', () => {
-    expect(service.isAllowed('222')).toBe(true);
-    expect(service.isAllowed('333')).toBe(false);
-  });
-
-  it('builds the authorize URL with the callback, identify scope and state', () => {
+  it('builds the authorize URL with the callback, identify+guilds scope and state', () => {
     const url = new URL(service.authorizeUrl('st4te'));
     expect(url.origin + url.pathname).toBe(
       'https://discord.com/oauth2/authorize',
@@ -52,8 +62,20 @@ describe('AuthService', () => {
     expect(url.searchParams.get('redirect_uri')).toBe(
       'https://sogga.example/auth/discord/callback',
     );
-    expect(url.searchParams.get('scope')).toBe('identify');
+    expect(url.searchParams.get('scope')).toBe('identify guilds');
     expect(url.searchParams.get('state')).toBe('st4te');
+  });
+
+  it('keeps only the guilds the user owns or can Manage Server', () => {
+    expect(
+      service.managedGuildIds([
+        { id: 'owned', owner: true, permissions: '0' },
+        { id: 'managed', owner: false, permissions: '32' }, // MANAGE_GUILD
+        { id: 'admin', owner: false, permissions: '8' }, // ADMINISTRATOR
+        { id: 'plain', owner: false, permissions: '1024' },
+        { id: 'broken', owner: false, permissions: 'not-a-number' },
+      ]),
+    ).toEqual(['owned', 'managed', 'admin']);
   });
 
   it('compares states exactly', () => {
@@ -75,13 +97,28 @@ describe('AuthService', () => {
     expect(service.verifySession(undefined)).toBeNull();
   });
 
-  it('drops a session once the user is removed from the list', () => {
-    const token = service.signSession(user);
-    const later = new AuthService(
-      fakeConfig({ ADMIN_DISCORD_IDS: '222' }),
-      new JwtService({}),
-    );
-    expect(later.verifySession(token)).toBeNull();
+  it('authorize accepts a session whose epoch matches the current one', async () => {
+    redis.get.mockResolvedValue('0');
+    const token = service.signSession(user, 0);
+    await expect(service.authorize(token)).resolves.toEqual(user);
+  });
+
+  it('authorize rejects a session issued before logout-everywhere', async () => {
+    // Signed at epoch 0, but the current epoch is 1 after logout-everywhere.
+    const token = service.signSession(user, 0);
+    redis.get.mockResolvedValue('1');
+    await expect(service.authorize(token)).resolves.toBeNull();
+  });
+
+  it('authorize falls back to the signature check when Redis is down', async () => {
+    redis.get.mockRejectedValue(new Error('redis down'));
+    const token = service.signSession(user, 5);
+    await expect(service.authorize(token)).resolves.toEqual(user);
+  });
+
+  it('logoutEverywhere bumps the persistent session epoch', async () => {
+    await service.logoutEverywhere('111');
+    expect(redis.incrNoExpiry).toHaveBeenCalledWith('sess:epoch:111');
   });
 
   it('marks cookies HttpOnly, SameSite=Lax and Secure over https', () => {
@@ -93,7 +130,7 @@ describe('AuthService', () => {
     expect(service.clearSessionCookie()).toContain('Max-Age=0');
   });
 
-  it('exchanges the code and returns the Discord user', async () => {
+  it('login exchanges the code, reads the identity and scopes to managed guilds', async () => {
     const fetchMock = jest
       .spyOn(global, 'fetch')
       .mockResolvedValueOnce(
@@ -104,12 +141,23 @@ describe('AuthService', () => {
           JSON.stringify({ id: '111', username: 'kamil', avatar: 'a1' }),
           { status: 200 },
         ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            { id: 'g1', owner: true, permissions: '0' },
+            { id: 'g2', owner: false, permissions: '32' },
+            { id: 'g3', owner: false, permissions: '0' },
+          ]),
+          { status: 200 },
+        ),
       );
 
-    await expect(service.fetchDiscordUser('code1')).resolves.toEqual({
+    await expect(service.login('code1')).resolves.toEqual({
       id: '111',
       username: 'kamil',
       avatar: 'a1',
+      guilds: ['g1', 'g2'],
     });
     const body = fetchMock.mock.calls[0][1]?.body as URLSearchParams;
     expect(body.get('code')).toBe('code1');
@@ -119,13 +167,16 @@ describe('AuthService', () => {
     expect(fetchMock.mock.calls[1][1]?.headers).toEqual({
       Authorization: 'Bearer at',
     });
+    expect(fetchMock.mock.calls[2][1]?.headers).toEqual({
+      Authorization: 'Bearer at',
+    });
   });
 
   it('fails when Discord rejects the code', async () => {
     jest
       .spyOn(global, 'fetch')
       .mockResolvedValueOnce(new Response('{}', { status: 400 }));
-    await expect(service.fetchDiscordUser('bad')).rejects.toThrow(
+    await expect(service.login('bad')).rejects.toThrow(
       'token exchange failed: HTTP 400',
     );
   });

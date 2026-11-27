@@ -61,6 +61,20 @@ model UserGuild {
   @@map("user_guilds")
 }
 
+// Join/leave history (hypertable) for member growth and retention trends. The
+// UserGuild row itself is removed on leave, so member counts stay current; this table
+// keeps the events.
+model MembershipEvent {
+  id        String   @default(cuid())
+  guildId   String
+  userId    String
+  type      String // join | leave
+  timestamp DateTime @default(now()) // partitioning key
+
+  @@id([id, timestamp])
+  @@map("membership_events")
+}
+
 // TimescaleDB-compatible models (no unique constraints without timestamp)
 model Message {
   id        String   @default(cuid()) // Remove @id, use regular field
@@ -159,6 +173,11 @@ model GuildProfile {
   aiEnabled    Boolean  @default(true)
   // Channels where the bot answers mentions; empty means every channel
   aiChannelIds String[] @default([])
+  // Privacy/tracking settings (set with /config)
+  storeContent       Boolean  @default(true) // keep message text, or counts only
+  retentionDays      Int      @default(30) // how long messages are kept
+  excludedChannelIds String[] @default([]) // never track these text channels
+  skipNsfw           Boolean  @default(true) // skip age-restricted channels
   updatedAt    DateTime @updatedAt
 
   @@map("guild_profiles")
@@ -205,4 +224,17 @@ model AiMessage {
 
   @@index([userId, guildId, createdAt])
   @@map("ai_messages")
+}
+
+/**
+ * A member who ran /forget-me: we stop tracking them on that server until they ask to
+ * be tracked again, and keep this row to remember the opt-out.
+ */
+model PrivacyOptOut {
+  userId    String
+  guildId   String
+  createdAt DateTime @default(now())
+
+  @@id([userId, guildId])
+  @@map("privacy_opt_outs")
 }

@@ -8,6 +8,9 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
 
     // Create TimescaleDB hypertables
     await this.createHypertables();
+
+    // Compress old chunks so message content and voice history take less space at rest.
+    await this.configureStorage();
   }
 
   private async createHypertables() {
@@ -17,6 +20,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
       { table: 'user_guild_logs', column: 'timestamp' },
       { table: 'messages', column: 'timestamp' },
       { table: 'voice_states', column: 'timestamp' },
+      { table: 'membership_events', column: 'timestamp' },
     ];
 
     for (const { table, column } of hypertables) {
@@ -79,6 +83,60 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
             errorMessage,
           );
         }
+      }
+    }
+  }
+
+  /**
+   * Enables TimescaleDB compression on the raw tables. Old chunks are compressed in the
+   * background (messages after 7 days, voice after 3); queries still work and recent
+   * writes always go to the newest, uncompressed chunk. Each step is idempotent and a
+   * failure is logged rather than fatal, so a database without the policy functions
+   * still starts.
+   */
+  private async configureStorage(): Promise<void> {
+    const steps: { label: string; sql: string; query?: boolean }[] = [
+      {
+        label: 'messages compression',
+        sql: `ALTER TABLE messages SET (timescaledb.compress, timescaledb.compress_segmentby = '"guildId", "channelId"', timescaledb.compress_orderby = 'timestamp DESC')`,
+      },
+      {
+        label: 'messages compression policy',
+        sql: `SELECT add_compression_policy('messages', INTERVAL '7 days', if_not_exists => TRUE)`,
+        query: true,
+      },
+      {
+        label: 'voice_states compression',
+        sql: `ALTER TABLE voice_states SET (timescaledb.compress, timescaledb.compress_segmentby = '"guildId"', timescaledb.compress_orderby = 'timestamp DESC')`,
+      },
+      {
+        label: 'voice_states compression policy',
+        sql: `SELECT add_compression_policy('voice_states', INTERVAL '3 days', if_not_exists => TRUE)`,
+        query: true,
+      },
+      {
+        // Long-term daily counts that survive raw-message retention (no content kept).
+        label: 'daily message aggregate',
+        sql: `CREATE MATERIALIZED VIEW IF NOT EXISTS guild_daily_message_counts WITH (timescaledb.continuous) AS SELECT "guildId", time_bucket('1 day', timestamp) AS day, count(*)::int AS count FROM messages GROUP BY "guildId", day WITH NO DATA`,
+      },
+      {
+        // Refresh only the last two days so older materialised buckets are never
+        // recomputed after the raw rows are deleted.
+        label: 'daily message aggregate policy',
+        sql: `SELECT add_continuous_aggregate_policy('guild_daily_message_counts', start_offset => INTERVAL '2 days', end_offset => INTERVAL '1 hour', schedule_interval => INTERVAL '1 hour', if_not_exists => TRUE)`,
+        query: true,
+      },
+    ];
+
+    for (const step of steps) {
+      try {
+        if (step.query) await this.$queryRawUnsafe(step.sql);
+        else await this.$executeRawUnsafe(step.sql);
+        console.log(`🗜️  ${step.label} ready`);
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : String(error);
+        console.log(`⏳ ${step.label} skipped: ${message}`);
       }
     }
   }

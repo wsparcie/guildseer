@@ -28,15 +28,23 @@ const id = (value: string) => encodeURIComponent(value)
 
 export interface GuildActivity {
   daily: { day: string; count: number }[]
+  /** Daily counts from the long-term aggregate (survives message retention). */
+  longTerm?: { day: string; count: number }[]
   rhythm: { days: number; byHour: number[]; byWeekday: number[] }
+  /** 7x24 matrix: weekday (Mon=0) by hour, last 14 days (Polish time). */
+  heatmap?: number[][]
   channels: { channelId: string; name: string; count: number }[]
   voice: { channelId: string; name: string | null; joins: number; members: number }[]
+  /** Joins and leaves per day, last 30 days (member growth). */
+  membership?: { day: string; joins: number; leaves: number }[]
 }
 
 // The components read fields straight from the Prisma results, so responses stay `any`.
 export const api = {
   getMe: () => request<SessionUser>('/auth/me'),
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
+  /** Invalidate every session for this account, on all devices. */
+  logoutAll: () => request<void>('/auth/logout-all', { method: 'POST' }),
 
   getUsers: (limit = 50) => request<any>(`/api/users?limit=${limit}`),
   getUser: (userId: string) => request<any>(`/api/users/${id(userId)}`),
@@ -66,4 +74,13 @@ export const api = {
   getLiveUsers: () => request<any>('/api/live/users'),
   getLiveGuild: (guildId: string) =>
     request<any>(`/api/live/guilds/${id(guildId)}`),
+
+  /** Download link for a guild's stats (JSON or CSV); the cookie is sent with it. */
+  exportGuildUrl: (guildId: string, format: 'json' | 'csv') =>
+    `/api/guilds/${id(guildId)}/export?format=${format}`,
+  /** Delete everything the bot stores for a guild. */
+  deleteGuildData: (guildId: string) =>
+    request<{ deleted: boolean }>(`/api/guilds/${id(guildId)}/data`, {
+      method: 'DELETE',
+    }),
 }

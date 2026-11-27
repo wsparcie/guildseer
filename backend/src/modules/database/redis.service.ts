@@ -40,6 +40,11 @@ export class RedisService implements OnModuleDestroy {
     return count;
   }
 
+  /** Increments a counter that never expires (e.g. a per-user session epoch). */
+  async incrNoExpiry(key: string): Promise<number> {
+    return this.redis.incr(key);
+  }
+
   async ping(): Promise<number> {
     const start = Date.now();
     await this.redis.ping();
