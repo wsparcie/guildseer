@@ -49,7 +49,6 @@ model UserGuild {
   guildId   String
   guildName Json // {value: string, timestamp: DateTime}
   joinedAt  DateTime
-  leftAt    DateTime?
   roles     Json[] // [{id: string, name: string, timestamp: DateTime}]
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)

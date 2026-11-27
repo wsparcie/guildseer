@@ -80,11 +80,8 @@ export class DatabaseService {
     });
   }
 
-  async markMemberLeft(guildId: string, userId: string): Promise<void> {
-    await this.prisma.userGuild.updateMany({
-      where: { userId, guildId },
-      data: { leftAt: new Date() },
-    });
+  async removeMembership(guildId: string, userId: string): Promise<void> {
+    await this.prisma.userGuild.deleteMany({ where: { userId, guildId } });
   }
 
   async createMessage(messageData: any): Promise<Message> {

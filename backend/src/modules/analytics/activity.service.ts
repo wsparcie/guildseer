@@ -40,7 +40,7 @@ export class ActivityService {
     const previous = { gte: since(2 * d), lt: since(d) };
     const [members, messages, before, active, voiceJoins, voiceMembers] =
       await Promise.all([
-        this.prisma.userGuild.count({ where: { guildId, leftAt: null } }),
+        this.prisma.userGuild.count({ where: { guildId } }),
         this.prisma.message.count({ where: { guildId, timestamp: current } }),
         this.prisma.message.count({ where: { guildId, timestamp: previous } }),
         this.prisma.message.findMany({
