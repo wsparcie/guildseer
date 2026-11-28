@@ -54,12 +54,12 @@ export function RhythmCharts({
       <Bars
         title="By hour (Polish time)"
         data={byHour.map((count, hour) => ({ label: String(hour), count }))}
-        color={CHART.teal}
+        color={CHART.patina}
       />
       <Bars
         title="By weekday"
         data={byWeekday.map((count, i) => ({ label: WEEKDAYS[i], count }))}
-        color={CHART.amber}
+        color={CHART.lamp}
       />
     </div>
   )
@@ -128,11 +128,11 @@ export function MemberGrowth({ guildId }: { guildId: string }) {
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-6 text-sm">
             <span>
-              <span className="font-semibold text-success">{formatNumber(joins)}</span>{' '}
+              <span className="font-semibold text-moss">{formatNumber(joins)}</span>{' '}
               <span className="text-fg-muted">joined</span>
             </span>
             <span>
-              <span className="font-semibold text-danger">{formatNumber(leaves)}</span>{' '}
+              <span className="font-semibold text-crimson">{formatNumber(leaves)}</span>{' '}
               <span className="text-fg-muted">left</span>
             </span>
             <span className="tabular-nums text-fg-muted">
@@ -162,13 +162,13 @@ export function MemberGrowth({ guildId }: { guildId: string }) {
                 <Tooltip cursor={{ fill: CHART.cursor }} content={chartTooltip('members')} />
                 <Bar
                   dataKey="joins"
-                  fill={CHART.green}
+                  fill={CHART.moss}
                   radius={[3, 3, 0, 0]}
                   isAnimationActive={false}
                 />
                 <Bar
                   dataKey="leaves"
-                  fill={CHART.red}
+                  fill={CHART.crimson}
                   radius={[3, 3, 0, 0]}
                   isAnimationActive={false}
                 />
@@ -219,7 +219,7 @@ export function ActivityHeatmap({
                 <span
                   key={hour}
                   title={`${WEEKDAYS[weekday]} ${hour}:00 — ${formatNumber(count)} messages`}
-                  className="h-4 rounded-[2px] bg-accent-2"
+                  className="h-4 rounded-[2px] bg-patina"
                   style={{
                     opacity: count === 0 ? 0.05 : 0.18 + 0.82 * (count / max),
                   }}
@@ -265,8 +265,8 @@ export function LongTermTrend({ guildId }: { guildId: string }) {
             <Tooltip cursor={{ fill: CHART.cursor }} content={chartTooltip('messages')} />
             <Area
               dataKey="count"
-              stroke={CHART.teal}
-              fill={CHART.teal}
+              stroke={CHART.patina}
+              fill={CHART.patina}
               fillOpacity={0.18}
               strokeWidth={1.5}
               isAnimationActive={false}

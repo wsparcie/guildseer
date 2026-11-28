@@ -35,7 +35,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <header className="panel-head">
           <h2 className="panel-title">This view failed to load</h2>
         </header>
-        <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-sm text-danger">
+        <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-sm text-crimson">
           {this.state.error.message || 'Unknown error'}
         </pre>
         {process.env.NODE_ENV === 'development' && this.state.error.stack && (

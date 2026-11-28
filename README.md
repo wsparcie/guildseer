@@ -26,7 +26,7 @@ AI: Google Gemini (`gemini-2.5-flash`, function calling)
 
 STYLE:
 
-stonowany, neutralny ciemny motyw konsoli analitycznej: grafitowe powierzchnie, jeden niebieski akcent dla akcji i zaznaczenia, turkus dla danych i wykresów, zieleń/bursztyn/czerwień dla statusów; tylko czytelny Inter
+stonowany motyw Gotham / Arkham: ciemne turkusowo-grafitowe tło, światło latarni (bursztyn) jako akcent, patyna dla danych; czytelny Inter, Cinzel tylko w nagłówkach; w tle sylwetka azylu, brama i deszcz
 
 DESCRIPTION:
 

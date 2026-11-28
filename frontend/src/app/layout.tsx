@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { Backdrop } from '@/components/Backdrop'
 import { QueryProvider } from '@/components/QueryProvider'
 
 export const metadata: Metadata = {
-  title: 'SOGGA',
-  description: 'Private Discord guild and user activity analytics',
+  title: 'Arkham Archive',
+  description: 'Discord guild and user activity archive',
   robots: { index: false, follow: false },
 }
 
@@ -16,6 +17,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <Backdrop />
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
