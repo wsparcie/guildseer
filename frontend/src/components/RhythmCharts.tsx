@@ -163,13 +163,11 @@ export function MemberGrowth({ guildId }: { guildId: string }) {
                 <Bar
                   dataKey="joins"
                   fill={CHART.moss}
-                  radius={[3, 3, 0, 0]}
                   isAnimationActive={false}
                 />
                 <Bar
                   dataKey="leaves"
                   fill={CHART.crimson}
-                  radius={[3, 3, 0, 0]}
                   isAnimationActive={false}
                 />
               </BarChart>
@@ -219,7 +217,7 @@ export function ActivityHeatmap({
                 <span
                   key={hour}
                   title={`${WEEKDAYS[weekday]} ${hour}:00 — ${formatNumber(count)} messages`}
-                  className="h-4 rounded-[2px] bg-patina"
+                  className="h-4 bg-patina"
                   style={{
                     opacity: count === 0 ? 0.05 : 0.18 + 0.82 * (count / max),
                   }}
@@ -303,7 +301,7 @@ function Bars({
             />
             <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={CHART.tick} />
             <Tooltip cursor={{ fill: CHART.cursor }} content={chartTooltip('messages')} />
-            <Bar dataKey="count" fill={color} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="count" fill={color} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>

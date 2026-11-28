@@ -464,7 +464,7 @@ function GuildData({
             Delete server data…
           </button>
         ) : (
-          <div className="flex flex-col gap-3 rounded-[5px] border border-crimson/40 p-3">
+          <div className="flex flex-col gap-3 border border-crimson/40 p-3">
             <p className="text-sm text-crimson">
               Delete all data SOGGA stores for {guildLabel}? This cannot be undone.
               While the bot stays on the server it will start recording again; remove
