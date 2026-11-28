@@ -5,10 +5,17 @@ import { cn } from '@/lib/utils'
 export type Tone = 'primary' | 'success' | 'warning' | 'error'
 
 export const TONE_TEXT: Record<Tone, string> = {
-  primary: 'text-accent-2',
-  success: 'text-success',
-  warning: 'text-warning',
-  error: 'text-danger',
+  primary: 'text-patina',
+  success: 'text-moss',
+  warning: 'text-lamp',
+  error: 'text-crimson',
+}
+
+const TONE_VAR: Record<Tone, string> = {
+  primary: 'var(--color-patina)',
+  success: 'var(--color-moss)',
+  warning: 'var(--color-lamp)',
+  error: 'var(--color-crimson)',
 }
 
 export type Status = 'online' | 'idle' | 'dnd' | 'offline'
@@ -17,10 +24,10 @@ export const STATUSES: Record<
   Status,
   { label: string; dot: string; tone: Tone | null }
 > = {
-  online: { label: 'online', dot: 'bg-success', tone: 'success' },
-  idle: { label: 'idle', dot: 'bg-warning', tone: 'warning' },
-  dnd: { label: 'do not disturb', dot: 'bg-danger', tone: 'error' },
-  offline: { label: 'offline', dot: 'bg-neutral', tone: null },
+  online: { label: 'online', dot: 'bg-moss', tone: 'success' },
+  idle: { label: 'idle', dot: 'bg-lamp', tone: 'warning' },
+  dnd: { label: 'do not disturb', dot: 'bg-crimson', tone: 'error' },
+  offline: { label: 'offline', dot: 'bg-ash', tone: null },
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -109,7 +116,10 @@ export function StatTile({
   tone?: Tone
 }) {
   return (
-    <div className="panel stat">
+    <div
+      className="panel stat"
+      style={{ '--tone': TONE_VAR[tone] } as React.CSSProperties}
+    >
       <span className="eyebrow">{label}</span>
       <span
         className={cn(
@@ -218,7 +228,7 @@ export function Loading({ label = 'Loading' }: { label?: string }) {
 
 export function ErrorText({ error }: { error: unknown }) {
   return (
-    <p className="text-sm text-danger">
+    <p className="text-sm text-crimson">
       {error instanceof Error ? error.message : 'Something went wrong'}
     </p>
   )
@@ -243,10 +253,10 @@ export function RowButton({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors',
+        'flex w-full items-center gap-3 rounded-[5px] px-3 py-2 text-left transition-colors',
         selected
-          ? 'bg-accent/10 shadow-[inset_2px_0_0_var(--color-accent)]'
-          : 'hover:bg-white/[0.03]',
+          ? 'bg-lamp/10 shadow-[inset_2px_0_0_var(--color-lamp)]'
+          : 'hover:bg-white/[0.04]',
       )}
     >
       {children}

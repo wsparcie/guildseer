@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Emblem } from '@/components/Emblem'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { SessionBar } from '@/components/SessionBar'
 import { GuildsView } from '@/components/views/GuildsView'
@@ -39,14 +40,14 @@ export function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-line bg-night/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="inline-block size-3.5 rounded-[4px] bg-accent" aria-hidden />
-            <div className="flex flex-col leading-tight">
-              <span className="wordmark text-base">SOGGA</span>
-              <span className="text-xs text-fg-faint">Discord analytics</span>
+    <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 pt-6 pb-48 sm:px-6 sm:pt-8">
+      <header className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <Emblem className="h-11 w-11 shrink-0 text-fg" />
+            <div className="flex flex-col gap-1">
+              <h1 className="wordmark text-xl leading-none sm:text-2xl">Arkham Archive</h1>
+              <span className="eyebrow">Discord activity</span>
             </div>
           </div>
           <SessionBar />
@@ -54,7 +55,7 @@ export function Dashboard() {
 
         <nav
           aria-label="Views"
-          className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 shadow-[inset_0_-1px_0_var(--color-line)] sm:px-6"
+          className="flex gap-6 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-line)]"
         >
           {views.map((v) => (
             <button
@@ -70,17 +71,15 @@ export function Dashboard() {
         </nav>
       </header>
 
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6">
-        {/* key: a crash in one view must not stick when switching to another. */}
-        <ErrorBoundary key={view}>
-          {view === 'overview' && <OverviewView onOpenUser={openUser} onOpenGuild={openGuild} />}
-          {view === 'users' && <UsersView selectedId={userId} onSelect={setUserId} />}
-          {view === 'guilds' && (
-            <GuildsView selectedId={guildId} onSelect={setGuildId} onOpenUser={openUser} />
-          )}
-          {view === 'live' && <LiveView onOpenUser={openUser} />}
-        </ErrorBoundary>
-      </div>
+      {/* key: a crash in one view must not stick when switching to another. */}
+      <ErrorBoundary key={view}>
+        {view === 'overview' && <OverviewView onOpenUser={openUser} onOpenGuild={openGuild} />}
+        {view === 'users' && <UsersView selectedId={userId} onSelect={setUserId} />}
+        {view === 'guilds' && (
+          <GuildsView selectedId={guildId} onSelect={setGuildId} onOpenUser={openUser} />
+        )}
+        {view === 'live' && <LiveView onOpenUser={openUser} />}
+      </ErrorBoundary>
     </div>
   )
 }
