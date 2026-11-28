@@ -124,7 +124,7 @@ function GuildDetail({
           className={`live-dot ${live.connected ? '' : 'opacity-40'}`}
           aria-hidden
         />
-        <span className="eyebrow text-crimson">
+        <span className="eyebrow text-danger">
           {live.connected ? 'Live' : 'Live · connecting'}
         </span>
         {live.data && (
@@ -206,7 +206,7 @@ function GuildDetail({
                     <button
                       type="button"
                       onClick={() => onOpenUser(m.userId)}
-                      className="flex items-center gap-3 text-left hover:text-lamp"
+                      className="flex items-center gap-3 text-left hover:text-accent"
                     >
                       <Avatar user={m.user} size={26} />
                       {m.user.username}
@@ -463,14 +463,14 @@ function GuildData({
         {!confirming ? (
           <button
             type="button"
-            className="btn btn-quiet self-start text-crimson"
+            className="btn btn-quiet self-start text-danger"
             onClick={() => setConfirming(true)}
           >
             Delete server data…
           </button>
         ) : (
-          <div className="flex flex-col gap-3 rounded-[5px] border border-crimson/40 p-3">
-            <p className="text-sm text-crimson">
+          <div className="flex flex-col gap-3 rounded-md border border-danger/40 p-3">
+            <p className="text-sm text-danger">
               Delete all data SOGGA stores for {guildLabel}? This cannot be undone.
               While the bot stays on the server it will start recording again; remove
               the bot to stop it.
