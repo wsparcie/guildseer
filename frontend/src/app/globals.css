@@ -1,11 +1,13 @@
-/* SOGGA design system. A calm, neutral dark console: graphite surfaces, a single blue
-   accent for actions and selection, teal for data/charts, and green/amber/red for status.
-   Inter everywhere (no display face). Built on Tailwind v4 (preflight included); no other
-   CSS framework. */
+/* "Arkham" theme: a quiet Gotham night. Teal-black surfaces like wet stone, moonlit text,
+   oxidised-copper (patina) for data and warm lamplight (amber) as the one accent. Cinzel, an
+   engraved Roman face, is kept for the wordmark and panel titles; everything you read is
+   Inter. The skyline, gate and rain behind the content come from `Backdrop.tsx`. Built on
+   Tailwind v4 (preflight included); there is no other CSS framework. */
 @import "tailwindcss";
 
-/* Self-hosted font (public/fonts), so the build does not depend on Google Fonts. Inter is
-   a variable face; subset ranges let the browser pick latin vs latin-ext (Polish) glyphs. */
+/* Self-hosted fonts (public/fonts), so the build does not depend on Google Fonts.
+   Inter is a variable face for body text; Cinzel (600/700) is only for the wordmark and
+   panel titles. Subset ranges let the browser pick latin vs latin-ext (Polish) glyphs. */
 @font-face {
   font-family: "Inter";
   font-style: normal;
@@ -22,31 +24,48 @@
   src: url("/fonts/inter-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/cinzel-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/cinzel-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
 
   /* Surfaces, darkest first. */
-  --color-night: #0b0d11;
-  --color-surface: #12151b;
-  --color-surface-2: #181d24;
-  --color-surface-3: #212832;
-  --color-line: #232a34;
-  --color-line-strong: #343f4c;
+  --color-night: #070b0d;
+  --color-surface: #0e1518;
+  --color-surface-2: #131c20;
+  --color-surface-3: #1a252a;
+  --color-line: #213037;
+  --color-line-strong: #2f4149;
 
   /* Text. */
-  --color-fg: #e6eaf0;
-  --color-fg-muted: #98a3b3;
-  --color-fg-faint: #66717f;
+  --color-fg: #dde4e1;
+  --color-fg-muted: #94a3a0;
+  --color-fg-faint: #66756f;
 
   /* Accents. */
-  --color-accent: #5b8def; /* actions, focus, selection */
-  --color-accent-dim: #3c62bd;
-  --color-accent-2: #53c1b0; /* data, charts, links */
-  --color-success: #4fc27f;
-  --color-warning: #d6a13c;
-  --color-danger: #e06c75;
-  --color-neutral: #6b7683;
+  --color-lamp: #d6ab5f; /* lamplight: selection, focus, the main accent */
+  --color-lamp-dim: #8c6c37;
+  --color-patina: #72a99e; /* oxidised copper: data, links, meters */
+  --color-patina-dim: #3f6c64;
+  --color-moss: #7db383; /* online / success */
+  --color-crimson: #d16b6d; /* do not disturb / danger */
+  --color-ash: #4f5d62; /* offline / neutral */
 }
 
 /* ---------------------------------------------------------------- foundations */
@@ -63,11 +82,12 @@
   body {
     min-height: 100vh;
     color: var(--color-fg);
-    font-size: 0.875rem;
-    line-height: 1.5;
-    background-color: var(--color-night);
+    font-size: 0.9375rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* No background here: it would paint over the fixed backdrop (z-index -1). The night
+       colour sits on <html>. */
   }
 
   h1,
@@ -80,17 +100,17 @@
   }
 
   ::selection {
-    background-color: rgb(91 141 239 / 0.32);
+    background-color: rgb(214 171 95 / 0.35);
     color: var(--color-fg);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-lamp);
     outline-offset: 2px;
   }
 
   a {
-    color: var(--color-accent-2);
+    color: var(--color-patina);
     text-underline-offset: 3px;
   }
 
@@ -127,10 +147,19 @@
 
   .panel {
     position: relative;
-    padding: 1rem 1.125rem 1.125rem;
-    background: var(--color-surface);
+    padding: 1.25rem 1.375rem 1.375rem;
+    background: linear-gradient(180deg, rgb(19 28 32 / 0.94), rgb(13 20 23 / 0.94));
     border: 1px solid var(--color-line);
-    border-radius: 8px;
+    border-radius: 6px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.03),
+      0 18px 40px -24px rgb(0 0 0 / 0.8);
+  }
+
+  @media (max-width: 639px) {
+    .panel {
+      padding: 1rem;
+    }
   }
 
   .panel-head {
@@ -139,41 +168,53 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    margin: 0 0 0.9rem;
-    padding-bottom: 0.625rem;
+    margin: 0 0 1.1rem;
+    padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--color-line);
   }
 
+  /* Engraved title, like lettering cast into an iron arch. */
   .panel-title {
-    font-size: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
     font-weight: 600;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-fg-muted);
+    color: var(--color-fg);
   }
 
-  /* Small numbers card. */
+  /* Small numbers card. The short line on top takes the tone colour. */
   .stat {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    padding: 0.9rem 1rem;
+    padding: 1rem 1.1rem 1.05rem;
+  }
+
+  .stat::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 1.1rem;
+    width: 1.75rem;
+    height: 2px;
+    background: var(--tone, var(--color-patina));
   }
 
   /* ===== Type ===== */
 
   /* Small uppercase label above a value or a block. */
   .eyebrow {
-    font-size: 0.6875rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-fg-muted);
   }
 
   .wordmark {
+    font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: 0.12em;
     color: var(--color-fg);
   }
 
@@ -184,15 +225,15 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.4rem 0.85rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.01em;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
     color: var(--color-fg);
     text-decoration: none;
     background: var(--color-surface-2);
     border: 1px solid var(--color-line-strong);
-    border-radius: 6px;
+    border-radius: 5px;
     cursor: pointer;
     transition:
       background-color 120ms ease,
@@ -213,21 +254,20 @@
   /* The main action, and a pressed toggle (guild pickers). */
   .btn-primary,
   .btn[aria-pressed="true"] {
-    color: #fff;
-    background: var(--color-accent);
-    border-color: var(--color-accent);
+    color: #1a1309;
+    background: var(--color-lamp);
+    border-color: var(--color-lamp);
   }
 
   .btn-primary:hover:not(:disabled),
   .btn[aria-pressed="true"]:hover:not(:disabled) {
-    background: #6f9af5;
-    border-color: #6f9af5;
+    background: #e2bb76;
+    border-color: #e2bb76;
   }
 
   .btn-quiet {
     color: var(--color-fg-muted);
     background: transparent;
-    border-color: transparent;
   }
 
   .btn-quiet:hover:not(:disabled) {
@@ -239,8 +279,8 @@
 
   .tab {
     position: relative;
-    padding: 0.6rem 0.5rem;
-    font-size: 0.875rem;
+    padding: 0.6rem 0.25rem;
+    font-size: 0.9rem;
     font-weight: 500;
     color: var(--color-fg-muted);
     white-space: nowrap;
@@ -256,27 +296,28 @@
     color: var(--color-fg);
   }
 
+  /* Sits on the nav's bottom line, which is an inset shadow so the underline can cover it
+     without overflowing the (horizontally scrollable) nav. */
   .tab[aria-current="page"]::after {
     content: "";
     position: absolute;
-    left: 0.25rem;
-    right: 0.25rem;
+    left: 0;
+    right: 0;
     bottom: 0;
     height: 2px;
-    border-radius: 999px;
-    background: var(--color-accent);
+    background: var(--color-lamp);
   }
 
   /* ===== Inputs ===== */
 
   .field {
     width: 100%;
-    padding: 0.45rem 0.7rem;
-    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
     color: var(--color-fg);
-    background: var(--color-night);
+    background: rgb(7 11 13 / 0.7);
     border: 1px solid var(--color-line-strong);
-    border-radius: 6px;
+    border-radius: 5px;
     transition:
       border-color 120ms ease,
       box-shadow 120ms ease;
@@ -287,15 +328,15 @@
   }
 
   .field:focus {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgb(91 141 239 / 0.18);
+    border-color: var(--color-lamp-dim);
+    box-shadow: 0 0 0 3px rgb(214 171 95 / 0.15);
     outline: none;
   }
 
   /* ===== Meters (native <progress>) ===== */
 
   .meter {
-    --meter: var(--color-accent-2);
+    --meter: var(--color-patina);
     display: block;
     width: 100%;
     height: 6px;
@@ -323,16 +364,16 @@
   }
 
   .meter.is-success {
-    --meter: var(--color-success);
+    --meter: var(--color-moss);
   }
   .meter.is-warning {
-    --meter: var(--color-warning);
+    --meter: var(--color-lamp);
   }
   .meter.is-error {
-    --meter: var(--color-danger);
+    --meter: var(--color-crimson);
   }
   .meter.is-neutral {
-    --meter: var(--color-neutral);
+    --meter: var(--color-ash);
   }
 
   /* ===== Tables ===== */
@@ -344,17 +385,17 @@
   }
 
   .data-table th {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.6875rem;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-fg-muted);
     border-bottom: 1px solid var(--color-line-strong);
   }
 
   .data-table td {
-    padding: 0.55rem 0.75rem;
+    padding: 0.6rem 0.75rem;
     vertical-align: middle;
     border-bottom: 1px solid var(--color-line);
   }
@@ -364,7 +405,7 @@
   }
 
   .data-table tbody tr:hover {
-    background: rgb(255 255 255 / 0.02);
+    background: rgb(255 255 255 / 0.025);
   }
 
   .data-table tbody tr:last-child td {
@@ -373,12 +414,12 @@
 
   /* ===== Small pieces ===== */
 
-  /* Role names and voice flags. */
+  /* Role names and voice flags. A coloured chip takes its border from the text colour. */
   .chip {
     display: inline-flex;
     align-items: center;
     padding: 0.05rem 0.5rem;
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     line-height: 1.5;
     color: var(--color-fg-muted);
     background: var(--color-surface-2);
@@ -387,28 +428,33 @@
   }
 
   .chip.is-toned {
-    font-size: 0.65rem;
+    font-size: 0.68rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     background: transparent;
     border-color: color-mix(in oklab, currentColor 45%, transparent);
   }
 
-  /* An AI-written note: a quiet block with a subtle left edge. */
+  /* An AI-written note: a quiet block with a lamplit edge. */
   .note {
-    padding: 0.9rem 1rem;
+    padding: 0.95rem 1.1rem;
     color: var(--color-fg);
-    background: var(--color-night);
+    background: rgb(7 11 13 / 0.45);
     border: 1px solid var(--color-line);
-    border-left: 2px solid var(--color-accent);
-    border-radius: 6px;
+    border-left: 2px solid var(--color-lamp-dim);
+    border-radius: 4px;
     line-height: 1.65;
   }
 
-  /* Header divider. */
+  /* Header divider: lamplight fading out across the page. */
   .rule {
     height: 1px;
-    background: var(--color-line);
+    background: linear-gradient(
+      90deg,
+      rgb(214 171 95 / 0.55),
+      var(--color-line-strong) 30%,
+      transparent
+    );
   }
 
   .scrollbox {
@@ -420,7 +466,7 @@
     width: 0.9rem;
     height: 0.9rem;
     border: 2px solid var(--color-line-strong);
-    border-top-color: var(--color-accent);
+    border-top-color: var(--color-lamp);
     border-radius: 999px;
     animation: spin 0.8s linear infinite;
   }
@@ -431,12 +477,12 @@
     }
   }
 
-  /* The LIVE dot: a soft pulse. */
+  /* The LIVE dot: a slow, soft pulse. */
   .live-dot {
     display: inline-block;
     width: 0.5rem;
     height: 0.5rem;
-    background: var(--color-danger);
+    background: var(--color-crimson);
     border-radius: 999px;
     animation: live-pulse 2s ease-in-out infinite;
   }
@@ -444,10 +490,10 @@
   @keyframes live-pulse {
     0%,
     100% {
-      box-shadow: 0 0 0 0 rgb(224 108 117 / 0.5);
+      box-shadow: 0 0 0 0 rgb(209 107 109 / 0.55);
     }
     60% {
-      box-shadow: 0 0 0 5px rgb(224 108 117 / 0);
+      box-shadow: 0 0 0 6px rgb(209 107 109 / 0);
     }
   }
 
@@ -461,4 +507,47 @@
       transition: none;
     }
   }
+}
+
+/* ---------------------------------------------------------------- night backdrop */
+
+/* Sky: a teal night that gets foggier towards the horizon, moonlight from the top right (a
+   glow only: a moon disc would sit behind the header), rain and a vignette. Each layer is
+   fixed behind the content and ignores the pointer. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 88% 6%, rgb(220 232 228 / 0.09), transparent 6rem),
+    radial-gradient(circle at 88% 6%, rgb(170 200 190 / 0.1), transparent 22rem),
+    radial-gradient(120% 60% at 50% 100%, rgb(54 92 86 / 0.28), transparent 70%),
+    linear-gradient(180deg, #070b0d 0%, #0a1215 45%, #0e1a1b 75%, #0a1113 100%);
+}
+
+/* Short diagonal streaks of rain, very faint. */
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg stroke='%23b9d2cb' stroke-opacity='0.13' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M12 8l-4 16M58 30l-4 16M104 4l-4 16M140 44l-4 16M30 70l-4 16M84 92l-4 16M126 110l-4 16M8 124l-4 16M62 140l-4 16M150 150l-4 16'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Darkened edges. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 100% at 50% 35%, transparent 55%, rgb(0 0 0 / 0.55));
+}
+
+.backdrop svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(170px, 36vh, 380px);
 }

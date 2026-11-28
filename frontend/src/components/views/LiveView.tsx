@@ -52,7 +52,7 @@ export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="flex items-center gap-3 text-sm">
           <span className="live-dot" aria-hidden />
-          <span className="eyebrow text-danger">Live</span>
+          <span className="eyebrow text-crimson">Live</span>
           <span className="text-fg-muted">
             refreshes every {LIVE_REFRESH_MS / 1000} s
             {live.dataUpdatedAt > 0 && `, last at ${clock(new Date(live.dataUpdatedAt).toISOString())}`}
@@ -92,7 +92,7 @@ export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
                     <span className="flex min-w-0 flex-1 flex-col leading-snug">
                       <span className="truncate">{user.username}</span>
                       {user.activities?.[0]?.name && (
-                        <span className="truncate text-sm text-accent-2">
+                        <span className="truncate text-sm text-patina">
                           {user.activities[0].name}
                         </span>
                       )}
@@ -179,10 +179,10 @@ function VoiceList({
               <span className="truncate text-sm text-fg-muted">{state.channelName ?? 'voice'}</span>
             </span>
             <span className="flex flex-wrap justify-end gap-1">
-              {state.isMuted && <Flag tone="text-warning">Muted</Flag>}
-              {state.isDeafened && <Flag tone="text-danger">Deafened</Flag>}
-              {state.hasCamera && <Flag tone="text-accent-2">Camera</Flag>}
-              {state.isStreaming && <Flag tone="text-success">Streaming</Flag>}
+              {state.isMuted && <Flag tone="text-lamp">Muted</Flag>}
+              {state.isDeafened && <Flag tone="text-crimson">Deafened</Flag>}
+              {state.hasCamera && <Flag tone="text-patina">Camera</Flag>}
+              {state.isStreaming && <Flag tone="text-moss">Streaming</Flag>}
             </span>
           </RowButton>
         </li>
@@ -216,7 +216,7 @@ function MessageFeed({ messages, guild }: { messages: any[]; guild: any }) {
             <p className="break-words text-fg/90">
               {m.content || (m.hasMedia ? '' : <span className="text-fg-faint">(empty)</span>)}
               {m.hasMedia && (
-                <span className="text-sm text-accent-2"> [{m.media?.name ?? 'attachment'}]</span>
+                <span className="text-sm text-patina"> [{m.media?.name ?? 'attachment'}]</span>
               )}
             </p>
           </div>
