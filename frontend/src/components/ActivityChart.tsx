@@ -12,14 +12,14 @@ import {
 
 /** Chart colours (the CSS palette in globals.css) and axis styling, shared by every chart. */
 export const CHART = {
-  patina: '#72a99e',
-  lamp: '#d6ab5f',
-  moss: '#7db383',
-  crimson: '#d16b6d',
-  grid: '#1d2a30',
-  axis: '#2f4149',
-  cursor: 'rgba(255,255,255,0.04)',
-  tick: { fill: '#94a3a0', fontSize: 12, fontFamily: 'var(--font-inter)' },
+  teal: '#53c1b0',
+  amber: '#d6a13c',
+  green: '#4fc27f',
+  red: '#e06c75',
+  grid: '#1c232c',
+  axis: '#343f4c',
+  cursor: 'rgba(255,255,255,0.03)',
+  tick: { fill: '#98a3b3', fontSize: 12, fontFamily: 'Inter, ui-sans-serif, system-ui' },
 }
 
 /** Tooltip body: `label: value unit`. */

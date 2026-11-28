@@ -101,7 +101,7 @@ export function OverviewView({
                 {talkers.map((user, i) => (
                   <li key={user.id}>
                     <RowButton onClick={() => onOpenUser(user.id)}>
-                      <span className="w-4 text-sm font-semibold tabular-nums text-lamp">{i + 1}</span>
+                      <span className="w-4 text-sm font-semibold tabular-nums text-accent">{i + 1}</span>
                       <Avatar user={user} size={30} />
                       <span className="min-w-0 flex-1 truncate">{user.username}</span>
                       <span className="hidden w-24 shrink-0 sm:block">
