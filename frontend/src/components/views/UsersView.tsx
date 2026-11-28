@@ -118,7 +118,7 @@ function UserDetail({ userId }: { userId: string }) {
               <span className="italic text-fg-muted">&ldquo;{u.customStatus.text}&rdquo;</span>
             )}
             {(u.activities ?? []).map((a: any) => (
-              <span key={a.name} className="text-accent-2">
+              <span key={a.name} className="text-patina">
                 {a.name}
               </span>
             ))}
@@ -143,13 +143,13 @@ function UserDetail({ userId }: { userId: string }) {
             <DailyBars
               title="Messages"
               unit="messages"
-              color={CHART.teal}
+              color={CHART.patina}
               timestamps={messages.map((m) => m.timestamp)}
             />
             <DailyBars
               title="Voice"
               unit="events"
-              color={CHART.amber}
+              color={CHART.lamp}
               timestamps={voice.map((v) => v.timestamp)}
             />
           </div>
@@ -185,7 +185,7 @@ function UserDetail({ userId }: { userId: string }) {
               {logs.map((log) => (
                 <li key={log.id} className="flex flex-col border-l-2 border-line-strong pl-3 text-sm">
                   <span>
-                    <span className="font-medium text-accent">{log.field}</span>{' '}
+                    <span className="font-medium text-lamp">{log.field}</span>{' '}
                     <span className="text-fg-muted">{logValue(log.oldValue)}</span>{' '}
                     <span className="text-fg-faint">&rarr;</span> {logValue(log.newValue)}
                   </span>
