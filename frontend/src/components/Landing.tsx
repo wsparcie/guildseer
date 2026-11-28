@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { Emblem } from './Emblem'
 
 const PERMISSIONS = 1133568
 const clientId = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID
@@ -9,11 +8,11 @@ const inviteUrl = clientId
 
 export function Landing() {
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-10 px-4 pt-16 pb-40 sm:px-6">
+    <main className="mx-auto flex max-w-3xl flex-col gap-12 px-4 pt-20 pb-28 sm:px-6">
       <header className="flex flex-col items-center gap-4 text-center">
-        <Emblem className="h-14 w-14 text-fg" />
+        <span className="inline-block size-5 rounded-md bg-accent" aria-hidden />
         <h1 className="wordmark text-4xl">SOGGA</h1>
-        <p className="eyebrow">Arkham Archive · Discord activity</p>
+        <p className="eyebrow">Discord activity analytics</p>
         <p className="max-w-xl text-fg-muted">
           Private analytics for the Discord communities you run. See when your server is
           alive, who keeps it going and how it grows — without selling or sharing
