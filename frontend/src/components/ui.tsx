@@ -153,7 +153,7 @@ export function StatusBadge({
   const s = STATUSES[status]
   return (
     <span className="inline-flex items-center gap-2 text-sm" title={s.label}>
-      <span className={cn('inline-block size-2 shrink-0 rounded-full', s.dot)} />
+      <span className={cn('inline-block size-2 shrink-0', s.dot)} />
       {!compact && <span className="text-fg-muted">{s.label}</span>}
     </span>
   )
@@ -175,7 +175,7 @@ export function Avatar({ user, size = 40 }: { user: any; size?: number }) {
         height={size}
         loading="lazy"
         referrerPolicy="no-referrer"
-        className="shrink-0 rounded-full bg-surface-3 ring-1 ring-line-strong"
+        className="shrink-0 bg-surface-3 ring-1 ring-line-strong"
         style={{ width: size, height: size }}
       />
     )
@@ -183,7 +183,7 @@ export function Avatar({ user, size = 40 }: { user: any; size?: number }) {
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-surface-3 font-semibold text-fg-muted ring-1 ring-line-strong"
+      className="inline-flex shrink-0 items-center justify-center bg-surface-3 font-semibold text-fg-muted ring-1 ring-line-strong"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }}
     >
       {initial}
@@ -267,7 +267,7 @@ export function RowButton({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        'flex w-full items-center gap-3 rounded-[5px] px-3 py-2 text-left transition-colors',
+        'flex w-full items-center gap-3 px-3 py-2 text-left transition-colors',
         selected
           ? 'bg-lamp/10 shadow-[inset_2px_0_0_var(--color-lamp)]'
           : 'hover:bg-white/[0.04]',

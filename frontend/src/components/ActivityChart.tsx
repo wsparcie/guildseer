@@ -27,7 +27,7 @@ export function chartTooltip(unit: string) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any, react/display-name
   return ({ active, payload, label }: any) =>
     active && payload?.length ? (
-      <div className="rounded-[5px] border border-line-strong bg-surface px-3 py-1.5 text-sm shadow-lg">
+      <div className="border border-line-strong bg-surface px-3 py-1.5 text-sm shadow-lg">
         <span className="text-fg-muted">{label}:</span>{' '}
         <span className="font-semibold tabular-nums text-fg">{payload[0].value}</span>{' '}
         <span className="text-fg-muted">{unit}</span>
@@ -76,7 +76,6 @@ export function DailyBars({
               dataKey="count"
               fill={color}
               maxBarSize={32}
-              radius={[3, 3, 0, 0]}
               isAnimationActive={false}
             />
           </BarChart>
