@@ -27,7 +27,7 @@ export default async function LoginPage({
           Restricted access. Sign in with an authorised Discord account.
         </p>
         {message && (
-          <p className="w-full rounded-[5px] border border-crimson/40 bg-crimson/10 px-3 py-2 text-sm text-crimson">
+          <p className="w-full border border-crimson/40 bg-crimson/10 px-3 py-2 text-sm text-crimson">
             {message}
           </p>
         )}
