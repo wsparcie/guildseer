@@ -162,8 +162,8 @@ export class DiscordCommands {
       )
       .setFooter({
         text: en
-          ? 'Sogga tracks server activity (no message contents in replies). Dashboard: sogga.wsparcie.dev'
-          : 'Sogga śledzi aktywność serwera (bez treści wiadomości w odpowiedziach). Dashboard: sogga.wsparcie.dev',
+          ? 'Sogga tracks server activity (no message contents in replies). Dashboard: guildseer.ksztabert.eu'
+          : 'Sogga śledzi aktywność serwera (bez treści wiadomości w odpowiedziach). Dashboard: guildseer.ksztabert.eu',
       });
     return interaction.reply({
       embeds: [embed],
