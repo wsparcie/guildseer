@@ -45,7 +45,7 @@ art. 6(1)(f)); for dashboard sign-in and security logging, art. 6(1)(b) and (f).
 ## Who can see it
 
 Only the administrators of a server can see that server's data, on the dashboard at
-`sogga.wsparcie.dev`. The dashboard login reads, from Discord, which servers you manage,
+`guildseer.ksztabert.eu`. The dashboard login reads, from Discord, which servers you manage,
 and every query is scoped to those servers. Message contents are visible only to the
 server's administrators (the "Live" dashboard view).
 

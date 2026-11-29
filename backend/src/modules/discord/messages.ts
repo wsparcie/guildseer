@@ -44,7 +44,7 @@ const pl = {
     '• pamięć rozmów z AI — 30 dni\n\n' +
     'Dane widzą tylko administratorzy tego serwera na dashboardzie. Nie sprzedajemy danych. Odbiorcy: Discord (źródło danych), Google Gemini (tylko funkcje AI, bez treści wiadomości) i Cloudflare (logi sieciowe z adresami IP).\n\n' +
     'Usunąć swoje dane: /forget-me. Gdy bot opuści serwer, wszystkie dane serwera są usuwane.\n' +
-    'Polityka prywatności: https://sogga.wsparcie.dev/privacy',
+    'Polityka prywatności: https://guildseer.ksztabert.eu/privacy',
   forgetMeDone: (messages: number, voice: number, notes: number, ai: number) =>
     `🧹 Usunąłem Twoje dane na tym serwerze: ${messages} wiadomości, ${voice} stanów głosowych, ${notes} notatek, ${ai} wiadomości AI. Nie będę Cię już śledzić.`,
   joinNotice:
@@ -90,7 +90,7 @@ const en: Messages = {
     '• AI conversation memory — 30 days\n\n' +
     'Only admins of this server see the data on the dashboard. We do not sell data. Recipients: Discord (the source), Google Gemini (AI features only, never message text) and Cloudflare (network logs with IP addresses).\n\n' +
     'Delete your data: /forget-me. If the bot leaves the server, all server data is removed.\n' +
-    'Privacy policy: https://sogga.wsparcie.dev/privacy',
+    'Privacy policy: https://guildseer.ksztabert.eu/privacy',
   forgetMeDone: (messages, voice, notes, ai) =>
     `🧹 I deleted your data on this server: ${messages} messages, ${voice} voice states, ${notes} notes, ${ai} AI messages. I will no longer track you.`,
   joinNotice:
