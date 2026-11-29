@@ -56,7 +56,7 @@ export class DaysQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(30)
+  @Max(365)
   days?: number;
 }
 
@@ -80,7 +80,7 @@ export class GuildSettingsDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(30)
+  @Max(365)
   retentionDays?: number;
 
   @IsOptional()
