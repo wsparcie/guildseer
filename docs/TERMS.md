@@ -42,3 +42,5 @@ any loss arising from its use.
 ## Changes
 
 These terms may change; continued use after a change means you accept the new terms.
+
+Last updated: 29 November 2026

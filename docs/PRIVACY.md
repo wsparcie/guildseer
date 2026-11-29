@@ -8,8 +8,7 @@ collected, why, how long it is kept, and how to delete it.
 
 The operator of the SOGGA bot (the person who runs the bot and the dashboard).
 
-Contact: `support@example.com` (replace with the operator's contact address before
-making the bot public).
+Contact: [privacy@ksztabert.eu](mailto:privacy@ksztabert.eu).
 
 ## What we collect
 
@@ -20,7 +19,8 @@ For each server SOGGA is invited to, it records:
   change.
 - **Memberships** — which users are members of a server, when they joined, and their
   roles.
-- **Messages** — message id, channel, timestamp, text content and attachment metadata.
+- **Messages** — message id, author, channel, timestamp and attachment metadata. The
+  text content is stored only if a server admin opts in (off by default).
 - **Voice states** — channel, mute/deafen state, camera and streaming state, with a
   timestamp.
 - **Servers** — name, description, channels and roles, with a log of changes.
@@ -37,6 +37,11 @@ own administrators.
 To let the administrators of a server see its activity (messages, voice time, peak
 hours), member growth, and AI summaries of what happened, on a private dashboard.
 
+## Legal basis
+
+The legitimate interest of a server's community in running and moderating it (GDPR
+art. 6(1)(f)); for dashboard sign-in and security logging, art. 6(1)(b) and (f).
+
 ## Who can see it
 
 Only the administrators of a server can see that server's data, on the dashboard at
@@ -46,8 +51,10 @@ server's administrators (the "Live" dashboard view).
 
 ## Retention
 
-- Messages (and AI conversation memory): **30 days** (configurable per server via
-  `/config retention`).
+- Messages (records and, if enabled, text): **365 days** by default, configurable per
+  server by the admins (1 to 365 days) via `/config retention`. Text is off by default
+  and stored only if an admin opts in.
+- AI conversation memory: **30 days**.
 - Voice states: **7 days**.
 - Change logs: **14 days**.
 - User / guild / membership records: kept while the bot is on the server.
@@ -67,13 +74,22 @@ In a self-hosted PostgreSQL/TimescaleDB database and a Redis cache, operated by 
 data controller. Data is not transferred outside that infrastructure (except to Google
 Gemini for the AI summaries; see below).
 
-## Third parties
+## Recipients
 
-The AI summary feature sends aggregated activity numbers (and, when asked, your notes)
-to Google Gemini to generate text. It does not send message contents. If the AI is
-disabled (`GEMINI_API_KEY` unset), nothing is sent.
+- **Discord** — the source of the data and the platform the bot runs on.
+- **Google Gemini** — only for AI features: aggregated activity numbers and, when
+  asked, your notes. It does not send message contents. If the AI is disabled
+  (`GEMINI_API_KEY` unset), nothing is sent.
+- **Cloudflare** — carries the dashboard traffic and keeps network, security and access
+  logs that include IP addresses.
+
+Nothing is sold, and there are no analytics or advertising trackers.
 
 ## Contact / complaints
 
-Contact the data controller at the address above to access, correct or delete your
-data, or to complain about its use.
+Contact the data controller at [privacy@ksztabert.eu](mailto:privacy@ksztabert.eu) to
+access, correct or delete your data, or to object to its use. You may also complain to
+the Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa,
+[uodo.gov.pl](https://uodo.gov.pl).
+
+Last updated: 29 November 2026
