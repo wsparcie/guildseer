@@ -86,9 +86,9 @@ export class ContentOptions {
 export class RetentionOptions {
   @IntegerOption({
     name: 'days',
-    description: 'How many days messages are kept (1-365)',
+    description: 'How many days stored message text is kept (1-30)',
     min_value: 1,
-    max_value: 365,
+    max_value: 30,
     required: true,
   })
   days!: number;
@@ -268,7 +268,7 @@ export class ConfigCommands {
 
   @Subcommand({
     name: 'retention',
-    description: 'How many days messages are kept (1-365)',
+    description: 'How many days stored message text is kept (1-30)',
   })
   public async onRetention(
     @Context() [interaction]: SlashCommandContext,

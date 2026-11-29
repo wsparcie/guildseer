@@ -13,7 +13,10 @@ describe('RetentionService', () => {
     jest.useFakeTimers().setSystemTime(NOW);
     prisma = {
       guildProfile: { findMany: jest.fn().mockResolvedValue([]) },
-      message: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      message: {
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+        updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+      },
       voiceState: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       userLog: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       guildLog: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
@@ -33,49 +36,60 @@ describe('RetentionService', () => {
     jest.restoreAllMocks();
   });
 
-  it('deletes messages per guild retention and 30 days for the rest', async () => {
+  it('clears stored text per guild retention and everywhere else', async () => {
     prisma.guildProfile.findMany.mockResolvedValue([
-      { guildId: 'short', retentionDays: 7 },
-      { guildId: 'long', retentionDays: 60 },
-      { guildId: 'clamped-low', retentionDays: 0 }, // -> 1 day
-      { guildId: 'clamped-high', retentionDays: 9999 }, // -> 365 days
+      { guildId: 'short', retentionDays: 3 },
+      { guildId: 'clamped-low', retentionDays: 0 },
+      { guildId: 'clamped-high', retentionDays: 9999 },
     ]);
+    prisma.message.updateMany.mockResolvedValue({ count: 2 });
     prisma.message.deleteMany.mockResolvedValue({ count: 5 });
 
     await service.cleanupOldData();
 
-    expect(prisma.message.deleteMany).toHaveBeenCalledWith({
-      where: { guildId: { in: ['short'] }, timestamp: { lt: cutoff(7) } },
+    expect(prisma.guildProfile.findMany).toHaveBeenCalledWith({
+      where: { storeContent: true },
+      select: { guildId: true, retentionDays: true },
     });
-    expect(prisma.message.deleteMany).toHaveBeenCalledWith({
-      where: { guildId: { in: ['long'] }, timestamp: { lt: cutoff(60) } },
+    expect(prisma.message.updateMany).toHaveBeenCalledWith({
+      where: {
+        guildId: { in: ['short'] },
+        timestamp: { lt: cutoff(3) },
+        content: { not: '' },
+      },
+      data: { content: '' },
     });
-    expect(prisma.message.deleteMany).toHaveBeenCalledWith({
+    expect(prisma.message.updateMany).toHaveBeenCalledWith({
       where: {
         guildId: { in: ['clamped-low'] },
-        timestamp: { lt: cutoff(RETENTION_DAYS.messageMin) },
+        timestamp: { lt: cutoff(RETENTION_DAYS.contentMin) },
+        content: { not: '' },
       },
+      data: { content: '' },
     });
-    expect(prisma.message.deleteMany).toHaveBeenCalledWith({
+    expect(prisma.message.updateMany).toHaveBeenCalledWith({
       where: {
         guildId: { in: ['clamped-high'] },
-        timestamp: { lt: cutoff(RETENTION_DAYS.messageMax) },
+        timestamp: { lt: cutoff(RETENTION_DAYS.contentMax) },
+        content: { not: '' },
       },
+      data: { content: '' },
     });
-
-    expect(prisma.message.deleteMany).toHaveBeenCalledWith({
+    expect(prisma.message.updateMany).toHaveBeenCalledWith({
       where: {
-        guildId: { notIn: ['short', 'long', 'clamped-low', 'clamped-high'] },
-        timestamp: { lt: cutoff(RETENTION_DAYS.messageDefault) },
+        guildId: { notIn: ['short', 'clamped-low', 'clamped-high'] },
+        content: { not: '' },
       },
+      data: { content: '' },
+    });
+    expect(prisma.message.deleteMany).toHaveBeenCalledWith({
+      where: { timestamp: { lt: cutoff(RETENTION_DAYS.message) } },
     });
 
-    const logSpy = (service as any).logger.log;
-    expect(logSpy).toHaveBeenCalledTimes(1);
-    const logMessage = logSpy.mock.calls[0][0];
-    expect(logMessage).toContain('Messages: 25');
+    const logMessage = (service as any).logger.log.mock.calls[0][0];
+    expect(logMessage).toContain('Messages: 5');
+    expect(logMessage).toContain('Message texts cleared: 8');
     expect(logMessage).toContain('Voice States: 0');
-    expect(logMessage).toContain('AI messages: 0');
   });
 
   it('deletes voice after 7 days, change logs after 14 and AI memory after 30', async () => {

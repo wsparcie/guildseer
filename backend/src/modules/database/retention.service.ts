@@ -3,9 +3,10 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from './prisma.service';
 
 export const RETENTION_DAYS = {
-  messageDefault: 30,
-  messageMin: 1,
-  messageMax: 365,
+  message: 30,
+  contentDefault: 7,
+  contentMin: 1,
+  contentMax: 30,
   voice: 7,
   logs: 14,
   aiMessage: 30,
@@ -26,38 +27,48 @@ export class RetentionService {
     const now = new Date();
 
     const profiles = await this.prisma.guildProfile.findMany({
+      where: { storeContent: true },
       select: { guildId: true, retentionDays: true },
     });
     const byDays = new Map<number, string[]>();
     for (const profile of profiles) {
       const days = Math.min(
-        Math.max(profile.retentionDays, RETENTION_DAYS.messageMin),
-        RETENTION_DAYS.messageMax,
+        Math.max(profile.retentionDays, RETENTION_DAYS.contentMin),
+        RETENTION_DAYS.contentMax,
       );
       const list = byDays.get(days) ?? [];
       list.push(profile.guildId);
       byDays.set(days, list);
     }
 
-    let deletedMessages = 0;
+    let clearedContent = 0;
     for (const [days, guildIds] of byDays) {
       const cutoff = new Date(now.getTime() - days * DAY_MS);
-      const result = await this.prisma.message.deleteMany({
-        where: { guildId: { in: guildIds }, timestamp: { lt: cutoff } },
-      });
-      deletedMessages += result.count;
+      clearedContent += (
+        await this.prisma.message.updateMany({
+          where: {
+            guildId: { in: guildIds },
+            timestamp: { lt: cutoff },
+            content: { not: '' },
+          },
+          data: { content: '' },
+        })
+      ).count;
     }
-
-    const profiledIds = new Set(profiles.map((p) => p.guildId));
-    const defaultCutoff = new Date(
-      now.getTime() - RETENTION_DAYS.messageDefault * DAY_MS,
-    );
-    deletedMessages += (
-      await this.prisma.message.deleteMany({
+    clearedContent += (
+      await this.prisma.message.updateMany({
         where: {
-          guildId: { notIn: [...profiledIds] },
-          timestamp: { lt: defaultCutoff },
+          guildId: { notIn: profiles.map((p) => p.guildId) },
+          content: { not: '' },
         },
+        data: { content: '' },
+      })
+    ).count;
+
+    const messageCutoff = new Date(now.getTime() - RETENTION_DAYS.message * DAY_MS);
+    const deletedMessages = (
+      await this.prisma.message.deleteMany({
+        where: { timestamp: { lt: messageCutoff } },
       })
     ).count;
 
@@ -70,21 +81,13 @@ export class RetentionService {
 
     const logsCutoff = new Date(now.getTime() - RETENTION_DAYS.logs * DAY_MS);
     const deletedUserLogs = await this.prisma.userLog.deleteMany({
-      where: {
-        timestamp: { lt: logsCutoff },
-      },
+      where: { timestamp: { lt: logsCutoff } },
     });
-
     const deletedGuildLogs = await this.prisma.guildLog.deleteMany({
-      where: {
-        timestamp: { lt: logsCutoff },
-      },
+      where: { timestamp: { lt: logsCutoff } },
     });
-
     const deletedUserGuildLogs = await this.prisma.userGuildLog.deleteMany({
-      where: {
-        timestamp: { lt: logsCutoff },
-      },
+      where: { timestamp: { lt: logsCutoff } },
     });
 
     const aiCutoff = new Date(now.getTime() - RETENTION_DAYS.aiMessage * DAY_MS);
@@ -104,6 +107,7 @@ export class RetentionService {
     this.logger.log(`Cleanup completed:
       AI messages: ${deletedAiMessages.count}
       Messages: ${deletedMessages}
+      Message texts cleared: ${clearedContent}
       Voice States: ${deletedVoice.count}
       User Logs: ${deletedUserLogs.count}
       Guild Logs: ${deletedGuildLogs.count}

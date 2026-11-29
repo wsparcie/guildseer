@@ -38,7 +38,7 @@ const pl = {
   notesCleared: (n: number) => `Usunięto ${n} notatek o serwerze.`,
   privacy:
     'Sogga rejestruje na tym serwerze aktywność i zmiany, aby administratorzy widzieli statystyki i podsumowania:\n' +
-    '• wiadomości (treść i załączniki) — 30 dni\n' +
+    '• wiadomości: autor, kanał i czas — 30 dni; treść tylko jeśli administrator włączy (domyślnie wyłączone), do 30 dni (domyślnie 7)\n' +
     '• stany głosowe (kanał, wyciszenie, kamera, streaming) — 7 dni\n' +
     '• zmiany profili i statusy — 14 dni\n' +
     '• pamięć rozmów z AI — 30 dni\n\n' +
@@ -84,7 +84,7 @@ const en: Messages = {
   notesCleared: (n) => `Deleted ${n} server notes.`,
   privacy:
     'Sogga records activity and changes on this server so admins can see statistics and summaries:\n' +
-    '• messages (text and attachments) — 30 days\n' +
+    '• messages: author, channel and time — 30 days; text only if an admin turns it on (off by default), up to 30 days (default 7)\n' +
     '• voice states (channel, mute, camera, streaming) — 7 days\n' +
     '• profile changes and statuses — 14 days\n' +
     '• AI conversation memory — 30 days\n\n' +
