@@ -112,7 +112,7 @@ USER_NOTE / AI_MESSAGE {
 
 }
 
-DASHBOARD: (https://sogga.wsparcie.dev, logowanie przez Discord — widzisz tylko serwery, którymi zarządzasz)
+DASHBOARD: (https://guildseer.ksztabert.eu, logowanie przez Discord — widzisz tylko serwery, którymi zarządzasz)
 
 - [x] zakres globalny: użytkownicy, gildie, statusy, najaktywniejsi, ostatnio widziani
 - [x] zakres użytkowników: gildie użytkownika z rolami, aktywność 7 dni (wykresy), zmiany profilu, podsumowanie AI
