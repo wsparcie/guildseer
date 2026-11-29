@@ -56,13 +56,11 @@ export class TopOptions {
   days?: number;
 }
 
-/** Discord `<t:...:R>` timestamp, rendered as "5 minutes ago" in the client. */
 function relative(date: Date): string {
   return `<t:${Math.floor(date.getTime() / 1000)}:R>`;
 }
 
 const COMMANDS: [string, string, string][] = [
-  // command, Polish, English
   ['/help', 'ta lista', 'this list'],
   ['/ping', 'czy bot działa, opóźnienia', 'is the bot up, latencies'],
   [
@@ -118,10 +116,6 @@ const COMMANDS: [string, string, string][] = [
   ],
 ];
 
-/**
- * Basic slash commands. Replies are ephemeral (only the person who ran the command sees
- * them) unless asked otherwise, and no command shows message contents.
- */
 @Injectable()
 export class DiscordCommands {
   private readonly startedAt = Date.now();
@@ -247,7 +241,6 @@ export class DiscordCommands {
           members,
         ),
       ],
-      // Mentions in the embed render as names without pinging anyone
       allowedMentions: { parse: [] },
       flags: MessageFlags.Ephemeral,
     });

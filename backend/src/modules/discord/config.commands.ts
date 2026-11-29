@@ -26,7 +26,6 @@ import {
 import { t } from './messages';
 import { NES_BLUE } from './widgets';
 
-/** /config: how the bot behaves on this server. Manage Server only. */
 const ConfigCommand = createCommandGroupDecorator({
   name: 'config',
   description: 'Bot settings for this server',

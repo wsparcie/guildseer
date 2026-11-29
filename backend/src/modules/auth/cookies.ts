@@ -1,5 +1,3 @@
-/** Minimal cookie helpers: Fastify has no cookie parser without the @fastify/cookie plugin. */
-
 export function readCookie(
   header: string | undefined,
   name: string,

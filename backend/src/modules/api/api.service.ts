@@ -5,11 +5,6 @@ import { RedisService } from '../database/redis.service';
 import { ActivityService } from '../analytics/activity.service';
 import { GuildProfileService } from '../ai/guild-profile.service';
 
-/**
- * Reads for the dashboard. Every query is scoped to the guilds the signed-in user can
- * manage (`allowedGuildIds`), so one admin can never read another community's data.
- * Guild-scoped methods throw `NotFoundException` when the guild is not in that set.
- */
 @Injectable()
 export class ApiService {
   constructor(
@@ -19,7 +14,6 @@ export class ApiService {
     private profiles: GuildProfileService,
   ) {}
 
-  /** Throws unless the guild is one the signed-in user may manage. */
   assertGuildPublic(guildId: string, allowed: string[]): void {
     if (!allowed.includes(guildId)) {
       throw new NotFoundException('Guild not found');
@@ -30,7 +24,6 @@ export class ApiService {
     this.assertGuildPublic(guildId, allowed);
   }
 
-  /** As assertGuild, and also requires that the bot actually tracks the guild. */
   private async assertGuildExists(
     guildId: string,
     allowed: string[],
@@ -367,10 +360,6 @@ export class ApiService {
     return result;
   }
 
-  /**
-   * A guild's own stats as a downloadable file. JSON has the full shape; CSV is a
-   * long-format table (section,label,value). Counts only, never message text.
-   */
   async guildExport(
     guildId: string,
     allowed: string[],
@@ -455,7 +444,6 @@ interface ExportData {
   topMembers: { username: string; messages: number }[];
 }
 
-/** Long-format CSV (section,label,value) with RFC 4180 quoting. */
 function toCsv(data: ExportData): string {
   const rows: string[][] = [['section', 'label', 'value']];
   const push = (section: string, label: string, value: unknown) =>
@@ -497,7 +485,6 @@ function csvCell(value: string): string {
   return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
-/** A filesystem-safe base name for the download. */
 function safeFilename(name: string, fallback: string): string {
   const cleaned = name
     .replace(/[^a-zA-Z0-9._-]+/g, '-')

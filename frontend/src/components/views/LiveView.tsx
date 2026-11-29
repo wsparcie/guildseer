@@ -23,7 +23,6 @@ import { cn } from '@/lib/utils'
 const clock = (value: string) =>
   new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
 
-/** Live changes: who is online, presence changes in the last minute, voice and recent messages. */
 export function LiveView({ onOpenUser }: { onOpenUser: (id: string) => void }) {
   const users = useUsers()
   const guilds = useGuilds()
@@ -159,7 +158,6 @@ function VoiceList({
   states: any[]
   onOpenUser: (id: string) => void
 }) {
-  // Every voice update is a row; keep the newest one per user.
   const latest = new Map<string, any>()
   for (const state of states) {
     const seen = latest.get(state.userId)

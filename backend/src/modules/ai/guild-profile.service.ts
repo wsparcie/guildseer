@@ -8,15 +8,10 @@ export const TONES = ['friendly', 'formal', 'playful', 'concise'] as const;
 export type Language = (typeof LANGUAGES)[number];
 export type Tone = (typeof TONES)[number];
 
-// Notes go into every prompt, so they are kept short and few.
 export const MAX_GUILD_NOTES = 20;
 export const MAX_USER_NOTES = 10;
 export const MAX_NOTE_LENGTH = 200;
 
-/**
- * Per-server behaviour (README: "dostosowane zachowanie dla każdej gildii"): settings from
- * /config plus notes the AI saved from earlier conversations, and per-member notes.
- */
 @Injectable()
 export class GuildProfileService {
   private cache = new Map<string, { profile: GuildProfile; at: number }>();
@@ -71,7 +66,6 @@ export class GuildProfileService {
     return profile;
   }
 
-  /** May the bot answer mentions in this channel? */
   allowsChannel(profile: GuildProfile, channelId: string) {
     return (
       profile.aiChannelIds.length === 0 ||
@@ -93,7 +87,6 @@ export class GuildProfileService {
     });
   }
 
-  /** Adds a note and drops the oldest beyond the limit. */
   async addGuildNote(guildId: string, authorId: string, text: string) {
     await this.prisma.guildNote.create({
       data: { guildId, authorId, text: clip(text) },
@@ -113,7 +106,6 @@ export class GuildProfileService {
       .count;
   }
 
-  /** Keeps the newest `keep` notes. */
   private async trim(
     model: 'guildNote' | 'userNote',
     where: { guildId: string; userId?: string },

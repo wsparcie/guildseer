@@ -9,11 +9,6 @@ import { Client } from 'discord.js';
 import { PrismaService } from './modules/database/prisma.service';
 import { RedisService } from './modules/database/redis.service';
 
-/**
- * Health endpoints. `/health` is a liveness check for the container (always 200);
- * `/health/ready` is for an outside probe and fails when the database or Redis is down.
- * Both report dependency latency and whether the Discord gateway is connected.
- */
 @ApiExcludeController()
 @Controller('health')
 export class HealthController {
@@ -67,7 +62,6 @@ export class HealthController {
     return { db, redis };
   }
 
-  /** Round-trip in milliseconds, or null when the dependency is down. */
   private async ms(fn: () => Promise<unknown>): Promise<number | null> {
     const start = Date.now();
     try {

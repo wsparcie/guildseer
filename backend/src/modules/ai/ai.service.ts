@@ -13,14 +13,11 @@ import {
 import { GuildProfileService, Language, Tone } from './guild-profile.service';
 import { chatSystemPrompt, summarySystemPrompt } from './prompts';
 
-// Each model turn can call tools; a question needs a few at most.
 const MAX_TOOL_ROUNDS = 6;
-// Per member: 10 AI requests in 10 minutes. Gemini is billed per token.
 const RATE_LIMIT = 10;
 const RATE_WINDOW_SECONDS = 600;
 const SUMMARY_CACHE_SECONDS = 30 * 60;
 
-// Daily budgets (overridable by env) so one busy person or server cannot burn quota.
 const DEFAULT_USER_DAILY = 100;
 const DEFAULT_GUILD_DAILY = 100;
 const DEFAULT_GLOBAL_DAILY = 1000;
@@ -50,7 +47,6 @@ export class AiService {
     private config: ConfigService,
   ) {}
 
-  /** AI is on only when Gemini is configured and the kill switch is off. */
   get enabled() {
     return this.gemini.enabled && !this.killSwitch;
   }
@@ -71,10 +67,6 @@ export class AiService {
     return Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
   }
 
-  /**
-   * Enforces the per-member window and the per-member, per-guild and global daily
-   * budgets. Runs before any Gemini call, so a cached summary never costs anything.
-   */
   private async enforceBudget(userId: string, guildId: string) {
     await this.limit(`ai:rate:${userId}`, RATE_LIMIT, RATE_WINDOW_SECONDS);
     const day = new Date().toISOString().slice(0, 10);
@@ -95,7 +87,6 @@ export class AiService {
     );
   }
 
-  /** A question from /ask or a mention: tools for data, memory per member and server. */
   async ask(p: AskParams): Promise<string> {
     this.assertEnabled();
     await this.enforceBudget(p.userId, p.guildId);
@@ -159,10 +150,6 @@ export class AiService {
     return answer;
   }
 
-  /**
-   * README: "opisowe podsumowanie harmonogramów, działań i zachowań gildii i
-   * użytkowników". The data goes into the prompt directly; cached for half an hour.
-   */
   async summarize(p: {
     guildId: string;
     guildName: string;
@@ -236,7 +223,6 @@ export class AiService {
       topTextChannels: channels,
       topVoiceChannels: voice,
       topMembers: members,
-      // Joins and leaves per day, plus the net change over the window.
       memberGrowth: {
         joins: growth.reduce((n, d) => n + d.joins, 0),
         leaves: growth.reduce((n, d) => n + d.leaves, 0),
@@ -274,7 +260,6 @@ export class AiService {
     }
   }
 
-  /** Model errors are logged with their reason and shown to users as one generic message. */
   private async call(fn: () => Promise<GeminiContent>) {
     try {
       return await fn();

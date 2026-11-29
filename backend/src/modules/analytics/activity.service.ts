@@ -2,13 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 
-/*
- * Activity aggregates for the /stats widget, the AI tools and the dashboard. Counts only:
- * message contents never leave the database through here. Hours and days are in Polish
- * time. The data reaches back as far as retention keeps it: messages 30 days, voice
- * states 7 days, profile changes 14 days.
- */
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TZ = 'Europe/Warsaw';
 
@@ -41,7 +34,6 @@ const clampDays = (days: number, max: number) =>
 export class ActivityService {
   constructor(private prisma: PrismaService) {}
 
-  /** Headline numbers for a period, plus the same period before it for comparison. */
   async overview(guildId: string, days = 7) {
     const d = clampDays(days, 15);
     const current = { gte: since(d) };
@@ -85,7 +77,6 @@ export class ActivityService {
     };
   }
 
-  /** Messages per calendar day, oldest first, including days without messages. */
   async daily(guildId: string, days = 7, userId?: string) {
     const d = clampDays(days, RETENTION_DAYS.messages);
     const rows = await this.prisma.$queryRaw<{ day: string; count: number }[]>`
@@ -102,11 +93,6 @@ export class ActivityService {
     });
   }
 
-  /**
-   * Messages per calendar day from the continuous aggregate (`guild_daily_message_counts`),
-   * which keeps daily counts past raw-message retention. Days are UTC. Falls back to the
-   * raw query on databases without the aggregate.
-   */
   async dailyLongTerm(guildId: string, days = 90) {
     const d = Math.min(Math.max(Math.round(days) || 1, 1), 365);
     try {
@@ -120,10 +106,6 @@ export class ActivityService {
     }
   }
 
-  /**
-   * Joins and leaves per day, for member growth and retention. Empty days are filled
-   * with zeros. Falls back to an empty series if the events table is missing.
-   */
   async memberTrend(guildId: string, days = 30) {
     const d = Math.min(Math.max(Math.round(days) || 1, 1), 365);
     let rows: { day: string; joins: number; leaves: number }[] = [];
@@ -148,10 +130,6 @@ export class ActivityService {
     });
   }
 
-  /**
-   * Messages per (weekday, hour) for a 7x24 heatmap. Weekday index 0 = Monday, hour
-   * index 0 = midnight, Polish time. Empty cells are 0.
-   */
   async heatmap(guildId: string, days = 14, userId?: string) {
     const d = clampDays(days, RETENTION_DAYS.messages);
     const local = Prisma.sql`((timestamp AT TIME ZONE 'UTC') AT TIME ZONE ${TZ})`;
@@ -175,7 +153,6 @@ export class ActivityService {
     return matrix;
   }
 
-  /** Messages by hour of day (0-23) and by weekday (Monday first). */
   async rhythm(guildId: string, days = 14, userId?: string) {
     const d = clampDays(days, RETENTION_DAYS.messages);
     const local = Prisma.sql`((timestamp AT TIME ZONE 'UTC') AT TIME ZONE ${TZ})`;
@@ -205,7 +182,6 @@ export class ActivityService {
     };
   }
 
-  /** Text channels by messages, with names from the guild snapshot. */
   async topChannels(guildId: string, days = 7, limit = 5, userId?: string) {
     const d = clampDays(days, RETENTION_DAYS.messages);
     const [rows, guild] = await Promise.all([
@@ -235,7 +211,6 @@ export class ActivityService {
     );
   }
 
-  /** Voice channels by joins (and distinct members) over at most the voice retention. */
   async voiceChannels(guildId: string, days = 7, limit = 5, userId?: string) {
     const d = clampDays(days, RETENTION_DAYS.voice);
     return this.prisma.$queryRaw<VoiceChannelCount[]>`
@@ -265,10 +240,6 @@ export class ActivityService {
       LIMIT ${Math.min(limit, 25)}`;
   }
 
-  /**
-   * One member on one server: profile, message counts, when they write, where, voice,
-   * and what they did (games and apps from presence changes) and when they came online.
-   */
   async member(guildId: string, userId: string) {
     const [user, membership, week, month, first, last, logs] =
       await Promise.all([
@@ -335,17 +306,14 @@ export class ActivityService {
       messagesLast30Days: month,
       firstMessageInData: first?.timestamp ?? null,
       lastMessage: last?.timestamp ?? null,
-      // Presence changes over the last 14 days: how often each game or app showed up
       frequentActivities: [...activities.entries()]
         .sort((a, b) => b[1] - a[1])
         .slice(0, 8)
         .map(([name, times]) => ({ name, times })),
-      // Hours (Polish time) when the member came online, from status changes
       comesOnlineByHour: onlineHours,
     };
   }
 
-  /** A member of a guild by mention, id or (part of a) name, from the stored data. */
   async findMember(guildId: string, query: string) {
     const id = query.match(/\d{15,22}/)?.[0];
     const where = id
@@ -366,7 +334,6 @@ export class ActivityService {
     return hit ? { userId: hit.userId, username: hit.user.username } : null;
   }
 
-  /** Round-trip to the database, in milliseconds. */
   async databaseLatency(): Promise<number> {
     const start = Date.now();
     await this.prisma.$queryRaw`SELECT 1`;
@@ -389,7 +356,6 @@ const HOUR_FORMAT = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
-/** YYYY-MM-DD of a moment in Polish time */
 export function localDay(date: Date): string {
   return DAY_FORMAT.format(date);
 }

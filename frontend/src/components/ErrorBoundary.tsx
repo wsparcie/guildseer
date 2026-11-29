@@ -11,7 +11,6 @@ interface State {
   error: Error | null
 }
 
-/** Catches render errors in a view and shows the error with a retry instead of a blank page. */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null }
 

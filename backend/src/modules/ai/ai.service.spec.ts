@@ -20,7 +20,6 @@ describe('AiTools', () => {
       topMembers: jest.fn().mockResolvedValue([]),
     };
     profiles = { addUserNote: jest.fn(), addGuildNote: jest.fn() };
-    // No guild in the client cache: members resolve from the database
     const client: any = { guilds: { cache: new Map() } };
     tools = new AiTools(activity, profiles, client);
   });
@@ -89,8 +88,6 @@ describe('AiTools', () => {
   });
 
   it('ignores a guild or user smuggled into the tool arguments', async () => {
-    // A prompt-injected tool call cannot escape the server it came from: the context
-    // is fixed by the caller, not by anything the model passes.
     await tools.run(
       'get_top_members',
       { days: 7, guildId: 'other', userId: 'u2' },
@@ -192,7 +189,6 @@ describe('AiService.ask', () => {
       { days: 7 },
       expect.objectContaining({ guildId: 'g1', userId: 'u1' }),
     );
-    // Second turn: the question, the model's call (signature kept) and the tool's answer
     const second = gemini.generate.mock.calls[1][0];
     expect(second.contents[1].parts[0].thoughtSignature).toBe('sig');
     expect(second.contents[2]).toEqual({
@@ -305,7 +301,6 @@ describe('AiService.summarize', () => {
     });
 
     expect(text).toBe('The server is busy in the evening.');
-    // Built from the counts-only activity service.
     expect(activity.overview).toHaveBeenCalledWith('g1', 7);
     expect(activity.topMembers).toHaveBeenCalledWith('g1', 7, 5);
     const prompt: string =

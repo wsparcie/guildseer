@@ -2,7 +2,6 @@ import { Logger } from '@nestjs/common';
 import { Collection } from 'discord.js';
 import { DiscordGateway } from './discord.gateway';
 
-// Like discord.js User: `tag` is a getter on the prototype, so object spread drops it.
 class FakeUser {
   constructor(
     public id: string,

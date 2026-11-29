@@ -78,7 +78,6 @@ describe('AuthService', () => {
         { id: 'broken', owner: false, permissions: 'not-a-number' },
       ]),
     ).toEqual(['owned', 'managed', 'admin']);
-    // Moderators can read their guild in the dashboard, but not administer it.
     const guilds = [
       { id: 'owned', owner: true, permissions: '0' },
       { id: 'plain', owner: false, permissions: '1024' },
@@ -114,7 +113,6 @@ describe('AuthService', () => {
   });
 
   it('authorize rejects a session issued before logout-everywhere', async () => {
-    // Signed at epoch 0, but the current epoch is 1 after logout-everywhere.
     const token = service.signSession(user, 0);
     redis.get.mockResolvedValue('1');
     await expect(service.authorize(token)).resolves.toBeNull();

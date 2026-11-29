@@ -4,13 +4,6 @@ import { ActivityService } from '../analytics/activity.service';
 import { FunctionDeclaration } from './gemini.client';
 import { GuildProfileService } from './guild-profile.service';
 
-/**
- * What the AI may look up (README: "sztuczna inteligencja z dostępem do bazy danych i
- * interfejsu API Discord"). Every tool is bound to the server the question came from and
- * is read-only, apart from saving notes. Message contents are never handed over, and only
- * members with Manage Server may look up someone other than themselves, as with /activity.
- */
-
 const member = {
   type: 'string',
   description:
@@ -114,9 +107,7 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
 
 export interface ToolContext {
   guildId: string;
-  /** The member who asked */
   userId: string;
-  /** Whether that member has Manage Server */
   canManage: boolean;
 }
 
@@ -233,7 +224,6 @@ export class AiTools {
     }
   }
 
-  /** Resolves a member and applies the "others need Manage Server" rule. */
   private async target(ctx: ToolContext, query: string) {
     const found = await this.resolve(ctx.guildId, query);
     if (!found)
@@ -325,7 +315,6 @@ export class AiTools {
   }
 }
 
-/** Arguments come from the model: anything that is not a string counts as empty. */
 function str(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }

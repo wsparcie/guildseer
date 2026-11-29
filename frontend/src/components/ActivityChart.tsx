@@ -10,7 +10,6 @@ import {
   YAxis,
 } from 'recharts'
 
-/** Chart colours (the CSS palette in globals.css) and axis styling, shared by every chart. */
 export const CHART = {
   patina: '#72a99e',
   lamp: '#d6ab5f',
@@ -22,7 +21,6 @@ export const CHART = {
   tick: { fill: '#94a3a0', fontSize: 12, fontFamily: 'var(--font-inter)' },
 }
 
-/** Tooltip body: `label: value unit`. */
 export function chartTooltip(unit: string) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any, react/display-name
   return ({ active, payload, label }: any) =>
@@ -35,7 +33,6 @@ export function chartTooltip(unit: string) {
     ) : null
 }
 
-/** Events per day for the last `days` days (today included), one bar per day. */
 export function DailyBars({
   title,
   unit,
@@ -120,6 +117,5 @@ function perDay(timestamps: string[], days: number) {
   return [...buckets.values()]
 }
 
-// Local calendar day, so a message at 23:30 counts for the day the viewer saw it.
 const dayKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

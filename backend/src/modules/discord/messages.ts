@@ -1,5 +1,3 @@
-/* The bot's own texts in the server's language (/config language). */
-
 const pl = {
   serverOnly: 'Użyj tej komendy na serwerze.',
   none: 'brak danych',
@@ -99,12 +97,10 @@ const en: Messages = {
     "Hi! I'm Sogga and I record this server's activity for admins (messages, voice, statuses). Details and retention: /privacy. Delete your data with /forget-me.",
 };
 
-/** `lang` is a GuildProfile.language value; anything but "en" gets Polish. */
 export function t(lang: string): Messages {
   return lang === 'en' ? en : pl;
 }
 
-/** "3 d 4 h" from seconds */
 export function uptime(seconds: number): string {
   const d = Math.floor(seconds / 86400);
   const h = Math.floor((seconds % 86400) / 3600);
@@ -112,7 +108,6 @@ export function uptime(seconds: number): string {
   return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
 }
 
-/** Discord messages stop at 2000 characters: split on paragraph or line breaks. */
 export function splitMessage(text: string, limit = 1900): string[] {
   const parts: string[] = [];
   let rest = text.trim();

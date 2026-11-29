@@ -11,7 +11,6 @@ const SESSION_SECONDS = 12 * 60 * 60;
 const STATE_SECONDS = 10 * 60;
 const DISCORD = 'https://discord.com';
 
-// Discord permission bits. Admins manage a guild; moderators get read-only aggregates.
 const ADMINISTRATOR = 0x8n;
 const MANAGE_GUILD = 0x20n;
 const MODERATION =
@@ -27,12 +26,7 @@ export interface SessionUser {
   id: string;
   username: string;
   avatar: string | null;
-  /**
-   * Guilds the user can read in the dashboard: admins (owner / Manage Server) and
-   * moderators (any moderation permission). Queries are scoped to this set.
-   */
   guilds: string[];
-  /** Guilds the user fully administers; destructive/member/content routes need this. */
   adminGuilds: string[];
 }
 
@@ -42,15 +36,6 @@ interface DiscordGuild {
   permissions: string;
 }
 
-/**
- * Discord OAuth2 login for the dashboard (authorization code flow with a `state`
- * cookie). Anyone can sign in; the session is an HS256 JWT in an HttpOnly cookie that
- * carries the list of guilds the user can manage (read from the OAuth `guilds` scope).
- * Every API query is then scoped to those guilds, so a user only ever sees the
- * communities they administer. Until JWT_SECRET (32+ characters), DISCORD_CLIENT_ID,
- * DISCORD_CLIENT_SECRET and PUBLIC_URL are all set, login is off and the API refuses
- * every request; the bot itself keeps running.
- */
 @Injectable()
 export class AuthService {
   constructor(
@@ -71,7 +56,6 @@ export class AuthService {
     return this.config.get<string>('discord.clientSecret') ?? '';
   }
 
-  /** Public base URL of the dashboard, e.g. https://sogga.wsparcie.dev. */
   get publicUrl(): string {
     return (this.config.get<string>('PUBLIC_URL') ?? '').replace(/\/+$/, '');
   }
@@ -111,10 +95,6 @@ export class AuthService {
     return `${DISCORD}/oauth2/authorize?${query.toString()}`;
   }
 
-  /**
-   * Runs the whole authorization-code flow: exchanges the code for a token, reads the
-   * user's identity and the guilds they can manage, and returns a session user.
-   */
   async login(code: string): Promise<SessionUser> {
     const { access_token } = await this.exchange(code);
     const [identity, guilds] = await Promise.all([
@@ -174,7 +154,6 @@ export class AuthService {
     return (await response.json()) as DiscordGuild[];
   }
 
-  /** The guilds where the user is the owner or can Manage Server (full access). */
   managedGuildIds(guilds: DiscordGuild[]): string[] {
     return guilds
       .filter(
@@ -186,7 +165,6 @@ export class AuthService {
       .map((guild) => guild.id);
   }
 
-  /** The guilds the user can read: admins plus anyone with a moderation permission. */
   readableGuildIds(guilds: DiscordGuild[]): string[] {
     return guilds
       .filter((guild) => {
@@ -213,7 +191,6 @@ export class AuthService {
     );
   }
 
-  /** Decodes a token into the user plus the session epoch it was signed with. */
   private decode(token?: string): (SessionUser & { epoch: number }) | null {
     if (!token || !this.isConfigured()) return null;
     try {
@@ -240,7 +217,6 @@ export class AuthService {
     }
   }
 
-  /** The session user, or null if the token is missing, invalid or expired. */
   verifySession(token?: string): SessionUser | null {
     const decoded = this.decode(token);
     if (!decoded) return null;
@@ -248,12 +224,6 @@ export class AuthService {
     return user;
   }
 
-  /**
-   * Like verifySession, but also checks the user's current session epoch, so
-   * /auth/logout-all invalidates every token issued before it. If Redis is down the
-   * signature-valid session is still accepted (fail-open) rather than locking everyone
-   * out; revocation then takes effect once Redis is back.
-   */
   async authorize(token?: string): Promise<SessionUser | null> {
     const decoded = this.decode(token);
     if (!decoded) return null;
@@ -262,7 +232,6 @@ export class AuthService {
         Number(await this.redis.get(this.epochKey(decoded.id))) || 0;
       if (decoded.epoch !== current) return null;
     } catch {
-      // Redis unavailable: fall back to the signature check.
     }
     const { epoch, ...user } = decoded;
     return user;
@@ -276,7 +245,6 @@ export class AuthService {
     }
   }
 
-  /** Invalidates every session for this user (logout everywhere). */
   async logoutEverywhere(userId: string): Promise<void> {
     await this.redis.incrNoExpiry(this.epochKey(userId));
   }
@@ -310,7 +278,6 @@ export class AuthService {
   }
 }
 
-/** Discord sends permissions as a decimal string; anything unparseable means "none". */
 function safeBigInt(value: string | undefined): bigint {
   try {
     return BigInt(value ?? '0');

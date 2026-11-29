@@ -17,14 +17,12 @@ import { SessionGuard } from './session.guard';
 
 @ApiExcludeController()
 @Controller('auth')
-// Stricter than the global limiter: login is the unauthenticated surface.
 @Throttle({ default: { limit: 30, ttl: 60_000 } })
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);
 
   constructor(private auth: AuthService) {}
 
-  /** Starts the Discord login: sets the `state` cookie and redirects to Discord. */
   @Get('discord')
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   login(@Res() reply: FastifyReply) {
@@ -99,7 +97,6 @@ export class AuthController {
       .send();
   }
 
-  /** Invalidates every session for this user, on every device. */
   @Post('logout-all')
   @UseGuards(SessionGuard)
   async logoutAll(

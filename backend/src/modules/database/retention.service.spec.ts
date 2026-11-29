@@ -44,7 +44,6 @@ describe('RetentionService', () => {
 
     await service.cleanupOldData();
 
-    // Per-guild buckets, with retention clamped to 1..365 days.
     expect(prisma.message.deleteMany).toHaveBeenCalledWith({
       where: { guildId: { in: ['short'] }, timestamp: { lt: cutoff(7) } },
     });
@@ -64,7 +63,6 @@ describe('RetentionService', () => {
       },
     });
 
-    // Guilds without a profile keep the 30-day default.
     expect(prisma.message.deleteMany).toHaveBeenCalledWith({
       where: {
         guildId: { notIn: ['short', 'long', 'clamped-low', 'clamped-high'] },

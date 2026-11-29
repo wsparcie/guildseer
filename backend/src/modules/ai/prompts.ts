@@ -1,7 +1,5 @@
 import type { Language, Tone } from './guild-profile.service';
 
-/* Prompts in one place: what the bot is, how it talks on this server, what it remembers. */
-
 const TONE: Record<Tone, string> = {
   friendly: 'Be warm and friendly, like a helpful member of the community.',
   formal: 'Be polite and formal.',

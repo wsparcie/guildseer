@@ -25,7 +25,6 @@ import { AiSummary } from '@/components/AiSummary'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-/** User scope: a member list with search, and the selected member's guilds, activity and changes. */
 export function UsersView({
   selectedId,
   onSelect,

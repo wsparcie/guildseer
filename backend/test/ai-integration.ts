@@ -1,8 +1,3 @@
-/*
- * Local check of the activity SQL and the AI loop against a real PostgreSQL and a fake
- * Gemini API. Not part of `make test` (needs a database):
- *   DATABASE_URL=postgresql://... npx ts-node test/ai-integration.ts
- */
 import { createServer } from 'http';
 import { AddressInfo } from 'net';
 import { PrismaClient } from '@prisma/client';
@@ -102,7 +97,6 @@ async function seed() {
   });
 }
 
-/** Fake Gemini: first turn asks for a tool, second turn answers with what the tool returned. */
 function fakeGemini() {
   const requests: any[] = [];
   const server = createServer((req, res) => {

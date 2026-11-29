@@ -4,10 +4,6 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { ErrorText, Panel } from '@/components/ui'
 import { api } from '@/lib/api'
 
-/**
- * README dashboard: "podsumowanie AI". Gemini writes a descriptive summary of schedules,
- * activities and behaviour from the activity numbers (no message contents).
- */
 export function AiSummary({
   guildId,
   userId,

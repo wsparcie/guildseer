@@ -39,7 +39,6 @@ describe('DatabaseService change detection', () => {
     );
     expect(changes).toHaveLength(1);
     expect(changes[0].field).toBe('customStatus');
-    // The existing null-handling stores JSON "null" as the new value.
     expect(changes[0].newValue).toBe('null');
   });
 

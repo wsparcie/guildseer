@@ -18,9 +18,6 @@ import discordConfig from './config/discord.config';
       load: [databaseConfig, discordConfig],
     }),
     ScheduleModule.forRoot(),
-    // Global limiter (per client IP): a coarse safety net for every route. The auth
-    // routes tighten this with @Throttle. Behind the dashboard proxy the real IP comes
-    // from X-Forwarded-For (Fastify is started with trustProxy, see main.ts).
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 600 }]),
     DatabaseModule,
     DiscordModule,

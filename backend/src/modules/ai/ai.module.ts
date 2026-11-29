@@ -7,7 +7,6 @@ import { AiMemoryService } from './ai-memory.service';
 import { GuildProfileService } from './guild-profile.service';
 import { AiService } from './ai.service';
 
-/** Gemini with tools over the activity data and the Discord API (client from Necord). */
 @Module({
   imports: [DatabaseModule, AnalyticsModule],
   providers: [

@@ -5,7 +5,6 @@ import { AiRateLimitError, AiService } from '../ai/ai.service';
 import { GuildProfileService } from '../ai/guild-profile.service';
 import { splitMessage, t } from './messages';
 
-/** "@Sogga …" in a channel: the same AI as /ask, answered as a reply in the channel. */
 @Injectable()
 export class AiListener {
   constructor(
@@ -23,8 +22,6 @@ export class AiListener {
       !message.mentions.users.has(me.id)
     )
       return;
-    // @everyone is not a question for the bot. A reply to one of its answers mentions it,
-    // so replying continues the conversation.
     if (message.mentions.everyone) return;
 
     const profile = await this.profiles.get(message.guild.id);

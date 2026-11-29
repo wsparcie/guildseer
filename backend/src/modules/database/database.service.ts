@@ -17,12 +17,10 @@ export class DatabaseService {
       await this.logUserChanges(existingUser, userData);
     }
 
-    // Filter out undefined values for update
     const updateData = Object.fromEntries(
       Object.entries(userData).filter(([, value]) => value !== undefined),
     );
 
-    // Prepare create data with required fields
     const createData = {
       id: userData.id,
       username: userData.username,
@@ -46,7 +44,6 @@ export class DatabaseService {
     });
 
     if (existingGuild) {
-      // Log changes
       await this.logGuildChanges(existingGuild, guildData);
     }
 
@@ -68,7 +65,6 @@ export class DatabaseService {
     });
 
     if (existingUserGuild) {
-      // Log changes
       await this.logUserGuildChanges(existingUserGuild, userGuildData);
     }
 
@@ -84,7 +80,6 @@ export class DatabaseService {
     });
   }
 
-  /** Removes a membership on leave; the join/leave history stays in MembershipEvent. */
   async removeMembership(guildId: string, userId: string): Promise<void> {
     await this.prisma.userGuild.deleteMany({ where: { userId, guildId } });
   }
@@ -95,11 +90,6 @@ export class DatabaseService {
     });
   }
 
-  /**
-   * Deletes every row belonging to a guild: activity, memberships, change logs, AI
-   * notes and memory, then the guild itself. Called when the bot is removed from a
-   * server so no data is kept past the point of consent.
-   */
   async deleteGuildData(guildId: string): Promise<void> {
     await this.prisma.$transaction([
       this.prisma.message.deleteMany({ where: { guildId } }),
@@ -116,10 +106,6 @@ export class DatabaseService {
     this.logger.log(`Deleted all data for guild ${guildId}`);
   }
 
-  /**
-   * Deletes a member's data in one guild (the /forget-me opt-out). When the member is
-   * in no other tracked guild, their global profile and change log go too.
-   */
   async forgetUser(guildId: string, userId: string) {
     const [
       messages,

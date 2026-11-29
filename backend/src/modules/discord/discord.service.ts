@@ -101,7 +101,6 @@ export class DiscordService {
     await this.databaseService.upsertUserGuild(userGuildData);
   }
 
-  /** Records a join/leave for the member-growth trend. */
   recordMembership(
     guildId: string,
     userId: string,
@@ -110,7 +109,6 @@ export class DiscordService {
     this.buffer.enqueueMembershipEvent({ guildId, userId, type });
   }
 
-  /** Removes a membership on leave; the event history is kept. */
   async removeMembership(guildId: string, userId: string): Promise<void> {
     await this.databaseService.removeMembership(guildId, userId);
   }
@@ -131,7 +129,6 @@ export class DiscordService {
         : null,
     };
 
-    // Buffered and written in batches (WriteBufferService) to survive event floods.
     this.buffer.enqueueVoiceState(voiceData);
   }
 
@@ -154,7 +151,6 @@ export class DiscordService {
       guildId: message.guild.id,
     };
 
-    // Buffered and written in batches (WriteBufferService) to survive event floods.
     this.buffer.enqueueMessage(messageData);
   }
 }

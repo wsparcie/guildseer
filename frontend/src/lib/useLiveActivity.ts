@@ -13,11 +13,6 @@ export interface LiveActivity {
   leavesToday: number
 }
 
-/**
- * Server-sent live counts for one guild (10 s). WebSocket cannot be reached through the
- * single-port Next proxy, so the backend streams via SSE; the rest of the dashboard still
- * polls, so nothing breaks if the stream is unavailable.
- */
 export function useLiveActivity(guildId: string | null) {
   const [data, setData] = useState<LiveActivity | null>(null)
   const [connected, setConnected] = useState(false)
@@ -34,7 +29,6 @@ export function useLiveActivity(guildId: string | null) {
       try {
         setData(JSON.parse(event.data) as LiveActivity)
       } catch {
-        // ignore malformed frames
       }
     }
     source.onerror = () => setConnected(false)

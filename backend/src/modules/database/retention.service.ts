@@ -25,7 +25,6 @@ export class RetentionService {
   async cleanupOldData(): Promise<void> {
     const now = new Date();
 
-    // Messages follow each guild's configured retention (default 30 days).
     const profiles = await this.prisma.guildProfile.findMany({
       select: { guildId: true, retentionDays: true },
     });
@@ -49,7 +48,6 @@ export class RetentionService {
       deletedMessages += result.count;
     }
 
-    // Guilds without a profile keep the default 30 days.
     const profiledIds = new Set(profiles.map((p) => p.guildId));
     const defaultCutoff = new Date(
       now.getTime() - RETENTION_DAYS.messageDefault * DAY_MS,
@@ -63,7 +61,6 @@ export class RetentionService {
       })
     ).count;
 
-    // Delete voice states older than 7 days
     const voiceCutoff = new Date(now.getTime() - RETENTION_DAYS.voice * DAY_MS);
     const deletedVoice = await this.prisma.voiceState.deleteMany({
       where: {
@@ -71,7 +68,6 @@ export class RetentionService {
       },
     });
 
-    // Delete user logs older than 14 days
     const logsCutoff = new Date(now.getTime() - RETENTION_DAYS.logs * DAY_MS);
     const deletedUserLogs = await this.prisma.userLog.deleteMany({
       where: {
@@ -91,7 +87,6 @@ export class RetentionService {
       },
     });
 
-    // The AI's conversation memory follows the message retention.
     const aiCutoff = new Date(now.getTime() - RETENTION_DAYS.aiMessage * DAY_MS);
     const deletedAiMessages = await this.prisma.aiMessage.deleteMany({
       where: {
@@ -99,7 +94,6 @@ export class RetentionService {
       },
     });
 
-    // Membership events feed growth trends; keep a longer window (90 days).
     const membershipCutoff = new Date(
       now.getTime() - RETENTION_DAYS.membership * DAY_MS,
     );
