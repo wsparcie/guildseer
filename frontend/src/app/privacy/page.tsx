@@ -27,7 +27,7 @@ export default function PrivacyPage() {
         <ul className="flex flex-col gap-1.5">
           <li>Users: id, username/tag, avatar, status, custom status and activity, plus a log of changes.</li>
           <li>Memberships: who is on a server, when they joined, their roles.</li>
-          <li>Messages: id, channel, timestamp, text and attachment metadata.</li>
+          <li>Messages: id, author, channel, timestamp and whether it had an attachment. The text is stored only if a server admin opts in.</li>
           <li>Voice states: channel, mute/deafen, camera and streaming, with a timestamp.</li>
           <li>Servers: name, description, channels and roles, with a log of changes.</li>
           <li>AI memory: per-member, per-server notes and short conversation history.</li>
@@ -42,13 +42,13 @@ export default function PrivacyPage() {
       <Section title="Who can see it">
         <p>
           Only the administrators of a server see that server&apos;s data on the dashboard.
-          Message contents are visible only to those administrators.
+          Message text, when enabled, is visible only to those administrators.
         </p>
       </Section>
 
       <Section title="Retention">
         <ul className="flex flex-col gap-1.5">
-          <li>Messages and AI memory: 30 days (configurable per server).</li>
+          <li>Message records: 30 days. Message text: off by default; when enabled 7 days by default (1 to 30). AI memory: 30 days.</li>
           <li>Voice states: 7 days.</li>
           <li>Change logs: 14 days.</li>
           <li>User / guild / membership records: kept while the bot is on the server.</li>

@@ -80,7 +80,7 @@ export class GuildSettingsDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(365)
+  @Max(30)
   retentionDays?: number;
 
   @IsOptional()
