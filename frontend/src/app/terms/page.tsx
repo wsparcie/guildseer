@@ -62,6 +62,8 @@ export default function TermsPage() {
       <Section title="Changes">
         <p>These terms may change; continued use after a change means you accept the new terms.</p>
       </Section>
+
+      <p className="text-fg-faint">Last updated: 29 November 2026</p>
     </Legal>
   )
 }
