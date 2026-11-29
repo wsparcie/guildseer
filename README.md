@@ -38,7 +38,7 @@ Instances:
 
 - jedna baza PostgreSQL z TimescaleDB: tabele z najnowszymi wartościami (users, guilds, user_guilds) do wykrywania zmian oraz hypertabele z historią (messages, voice_states, user_logs, guild_logs, user_guild_logs)
 - Redis: cache wartości na żywo (30 s użytkownicy, 10 s gildia), podsumowań AI (30 min) i limity zapytań do AI
-- retencja: wiadomości 30 dni, stany głosowe 7 dni, logi zmian 14 dni, pamięć rozmów AI 30 dni, zdarzenia dołączeń/odejść 90 dni
+- retencja: wiadomości domyślnie 1 rok (`/config retention`), treść wiadomości domyślnie wyłączona (opt-in), stany głosowe 7 dni, logi zmian 14 dni, pamięć rozmów AI 30 dni, zdarzenia dołączeń/odejść 90 dni
 
 Models:
 
@@ -161,7 +161,7 @@ PRIVACY:
 - limit: 10 zapytań do AI na osobę w 10 minut
 - `/forget` usuwa rozmowę i notatki użytkownika, `/config forget-notes` notatki o serwerze
 - `/forget-me` usuwa dane członka na serwerze i przestaje go śledzić; `/privacy` wyjaśnia co jest przechowywane i jak długo
-- `/config content` (czy zapisywać treść wiadomości), `/config retention` (ile dni trzymać wiadomości), `/config nsfw` i `/config track-channel` (pomiń kanały NSFW/wybrane kanały)
+- `/config content` (czy zapisywać treść wiadomości), `/config retention` (ile dni trzymać wiadomości, 1-365, domyślnie 365), `/config nsfw` i `/config track-channel` (pomiń kanały NSFW/wybrane kanały)
 - usunięcie bota z serwera usuwa wszystkie dane tego serwera
 - polityka prywatności i regulamin: `docs/PRIVACY.md`, `docs/TERMS.md`
 
@@ -178,6 +178,25 @@ DEPLOY:
 - produkcja: Coolify z `docker-compose.coolify.yml` (backend, frontend na porcie 3000, TimescaleDB, Redis); push do `main` w Gitea uruchamia redeploy
 - schemat bazy: `prisma db push` przy starcie kontenera
 - lokalnie: `docker compose up` (bazy), `cd backend && npm run start:dev`, `cd frontend && npm run dev`; testy: `make test`
+
+## Data we keep
+
+Everything below is about members of the Discord servers the bot is on. A daily job (02:00) deletes what is past its limit.
+
+| Data | Fields | Kept |
+| --- | --- | --- |
+| Member | Discord id, tag, username, avatar, status, custom status, current activities | While the member is on a server with the bot; removed by `/forget-me` |
+| Change history (user, server, membership logs) | field, old value, new value, time | 14 days |
+| Membership | user id, server id, join date, role names | While the member is on the server |
+| Join/leave events | user id, server id, type, time | 90 days |
+| Message records | message id, author id, channel id, time, has-attachment flag | 1 year by default (`/config retention`, 1 to 365 days) |
+| Message text | content of the message | Off by default. Opt-in per server (`/config content`, `/setup`), deleted together with the message record after the retention period (1 year by default); text of servers that did not opt in is blanked by the daily job |
+| Voice activity | user id, channel, mute/deafen/camera/stream flags, time | 7 days |
+| AI conversation memory | question and answer text with the bot | 30 days (`/forget` deletes it) |
+| Notes | notes the member or the AI saved | Until deleted (`/forget`, `/config forget-notes`) |
+| Opt-outs | user id, server id | Until the server is removed |
+
+Removing the bot from a server deletes all data of that server. Attachment URLs/names are no longer stored (the `messages.media` column is dropped). On start the container runs `backend/prisma/data-minimization.sql` before `prisma db push`: it drops `messages.media`, blanks all stored message text and resets every server to `storeContent=false`.
 
 ## Development
 

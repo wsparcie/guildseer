@@ -136,17 +136,9 @@ export class DiscordService {
     const messageData = {
       id: message.id,
       channelId: message.channel.id,
-      content: opts.storeContent === false ? '' : message.content,
+      content: opts.storeContent === true ? message.content : '',
       timestamp: message.createdAt,
       hasMedia: message.attachments.size > 0,
-      media:
-        message.attachments.size > 0
-          ? {
-              type: message.attachments.first().contentType,
-              url: message.attachments.first().url,
-              name: message.attachments.first().name,
-            }
-          : null,
       userId: message.author.id,
       guildId: message.guild.id,
     };

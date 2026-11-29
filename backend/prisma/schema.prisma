@@ -72,10 +72,9 @@ model MembershipEvent {
 model Message {
   id        String   @default(cuid()) // Remove @id, use regular field
   channelId String
-  content   String
+  content   String   @default("")
   timestamp DateTime @default(now()) // This will be the partitioning key
   hasMedia  Boolean  @default(false)
-  media     Json? // {type: string, url: string, name: string}
 
   userId  String
   guildId String
@@ -155,8 +154,8 @@ model GuildProfile {
   tone         String   @default("friendly") // friendly | formal | playful | concise
   aiEnabled    Boolean  @default(true)
   aiChannelIds String[] @default([])
-  storeContent       Boolean  @default(true) // keep message text, or counts only
-  retentionDays      Int      @default(30) // how long messages are kept
+  storeContent       Boolean  @default(false) // opt-in: keep message text, otherwise counts only
+  retentionDays      Int      @default(365) // how long messages are kept (1 year)
   excludedChannelIds String[] @default([]) // never track these text channels
   skipNsfw           Boolean  @default(true) // skip age-restricted channels
   updatedAt    DateTime @updatedAt
@@ -200,7 +199,7 @@ model AiMessage {
   userId    String
   guildId   String
   role      String // user | model
-  content   String
+  content   String   @default("")
   createdAt DateTime @default(now())
 
   @@index([userId, guildId, createdAt])

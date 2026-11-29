@@ -3,7 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from './prisma.service';
 
 export const RETENTION_DAYS = {
-  messageDefault: 30,
+  messageDefault: 365,
   messageMin: 1,
   messageMax: 365,
   voice: 7,
@@ -47,6 +47,20 @@ export class RetentionService {
       });
       deletedMessages += result.count;
     }
+
+    const optedIn = await this.prisma.guildProfile.findMany({
+      where: { storeContent: true },
+      select: { guildId: true },
+    });
+    const clearedContent = (
+      await this.prisma.message.updateMany({
+        where: {
+          content: { not: '' },
+          guildId: { notIn: optedIn.map((p) => p.guildId) },
+        },
+        data: { content: '' },
+      })
+    ).count;
 
     const profiledIds = new Set(profiles.map((p) => p.guildId));
     const defaultCutoff = new Date(
@@ -104,6 +118,7 @@ export class RetentionService {
     this.logger.log(`Cleanup completed:
       AI messages: ${deletedAiMessages.count}
       Messages: ${deletedMessages}
+      Message texts cleared: ${clearedContent}
       Voice States: ${deletedVoice.count}
       User Logs: ${deletedUserLogs.count}
       Guild Logs: ${deletedGuildLogs.count}
