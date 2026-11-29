@@ -48,7 +48,7 @@ export default function PrivacyPage() {
 
       <Section title="Retention">
         <ul className="flex flex-col gap-1.5">
-          <li>Message records: 30 days. Message text: off by default; when enabled 7 days by default (1 to 30). AI memory: 30 days.</li>
+          <li>Messages (records and, if enabled, text): 1 year by default, configurable 1 to 365 days. Text is off by default. AI memory: 30 days.</li>
           <li>Voice states: 7 days.</li>
           <li>Change logs: 14 days.</li>
           <li>User / guild / membership records: kept while the bot is on the server.</li>

@@ -32,7 +32,7 @@ export class GuildProfileService {
       aiEnabled: true,
       aiChannelIds: [],
       storeContent: false,
-      retentionDays: 7,
+      retentionDays: 365,
       excludedChannelIds: [],
       skipNsfw: true,
       updatedAt: new Date(0),

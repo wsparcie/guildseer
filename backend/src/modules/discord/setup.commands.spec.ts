@@ -56,8 +56,8 @@ describe('SetupCommands', () => {
   });
 
   it('sets retention from a preset button', async () => {
-    await commands.onRetention90([interaction()] as any);
-    expect(profiles.update).toHaveBeenCalledWith('g1', { retentionDays: 90 });
+    await commands.onRetention3([interaction()] as any);
+    expect(profiles.update).toHaveBeenCalledWith('g1', { retentionDays: 3 });
   });
 
   it('explains privacy from the privacy button', async () => {

@@ -75,19 +75,19 @@ export class SetupCommands {
     return this.apply(i, { storeContent: false });
   }
 
-  @Button('setup_retention_1')
-  onRetention1(@Context() [i]: ButtonContext) {
-    return this.apply(i, { retentionDays: 1 });
+  @Button('setup_retention_30')
+  onRetention30(@Context() [i]: ButtonContext) {
+    return this.apply(i, { retentionDays: 30 });
   }
 
-  @Button('setup_retention_3')
-  onRetention3(@Context() [i]: ButtonContext) {
-    return this.apply(i, { retentionDays: 3 });
+  @Button('setup_retention_90')
+  onRetention90(@Context() [i]: ButtonContext) {
+    return this.apply(i, { retentionDays: 90 });
   }
 
-  @Button('setup_retention_7')
-  onRetention7(@Context() [i]: ButtonContext) {
-    return this.apply(i, { retentionDays: 7 });
+  @Button('setup_retention_365')
+  onRetention365(@Context() [i]: ButtonContext) {
+    return this.apply(i, { retentionDays: 365 });
   }
 
   @Button('setup_privacy')
@@ -177,7 +177,7 @@ export class SetupCommands {
         .setStyle(style(!profile.storeContent)),
     );
     const retention = new ActionRowBuilder<ButtonBuilder>().addComponents(
-      ...[1, 3, 7].map((days) =>
+      ...[30, 90, 365].map((days) =>
         new ButtonBuilder()
           .setCustomId(`setup_retention_${days}`)
           .setLabel(`${days}d`)
