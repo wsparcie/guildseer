@@ -35,7 +35,6 @@ function useActivity(guildId: string, userId?: string) {
   })
 }
 
-/** When people write: by hour of day and by weekday (Polish time). */
 export function RhythmCharts({
   guildId,
   userId,
@@ -66,7 +65,6 @@ export function RhythmCharts({
   )
 }
 
-/** README: "statystyki kanałów głosowych". Joins per voice channel, last 7 days. */
 export function VoicePanel({ guildId }: { guildId: string }) {
   const activity = useActivity(guildId)
   const voice = activity.data?.voice ?? []
@@ -108,7 +106,6 @@ export function VoicePanel({ guildId }: { guildId: string }) {
   )
 }
 
-/** Member growth: joins and leaves per day, last 30 days. */
 export function MemberGrowth({ guildId }: { guildId: string }) {
   const activity = useActivity(guildId)
   const membership = activity.data?.membership ?? []
@@ -182,7 +179,6 @@ export function MemberGrowth({ guildId }: { guildId: string }) {
   )
 }
 
-/** 7x24 heatmap of messages by weekday and hour (Polish time), last 14 days. */
 export function ActivityHeatmap({
   guildId,
   userId,
@@ -238,7 +234,6 @@ export function ActivityHeatmap({
   )
 }
 
-/** Messages per day from the long-term aggregate (survives message retention). */
 export function LongTermTrend({ guildId }: { guildId: string }) {
   const activity = useActivity(guildId)
   const data = activity.data?.longTerm ?? []

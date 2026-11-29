@@ -38,7 +38,6 @@ import { AiRateLimitError, AiService } from '../ai/ai.service';
 import { LANGUAGES, TONES } from '../ai/guild-profile.service';
 import { PrivacyService } from '../database/privacy.service';
 
-/** The signed-in user attached by SessionGuard. */
 interface AuthedRequest {
   user: SessionUser;
 }
@@ -61,7 +60,6 @@ export class DaysQueryDto {
   days?: number;
 }
 
-/** Editable per-guild settings (the web equivalent of /config). */
 export class GuildSettingsDto {
   @IsOptional()
   @IsIn([...LANGUAGES])
@@ -111,17 +109,14 @@ export class ApiController {
     private privacy: PrivacyService,
   ) {}
 
-  /** Aggregate reads: admins and moderators. */
   private readGuilds(request: AuthedRequest): string[] {
     return request.user.guilds;
   }
 
-  /** Full access: settings, members, message content, export/delete. */
   private adminGuilds(request: AuthedRequest): string[] {
     return request.user.adminGuilds;
   }
 
-  // AI and activity endpoints of the dashboard
   @Get('ai/status')
   @ApiOperation({ summary: 'Whether the AI is configured' })
   aiStatus() {
@@ -135,7 +130,6 @@ export class ApiController {
     @Query('userId') userId: string | undefined,
     @Req() request: AuthedRequest,
   ) {
-    // Per-member activity is admin-only; server-wide aggregates are read-only for mods.
     const scope = userId ? this.adminGuilds(request) : this.readGuilds(request);
     this.apiService.assertGuildPublic(guildId, scope);
     const [daily, longTerm, rhythm, heatmap, channels, voice, membership] =
@@ -192,7 +186,6 @@ export class ApiController {
     }
   }
 
-  // Global scope endpoints (member data: admins only)
   @Get('users')
   @ApiOperation({ summary: 'Get all users with stats (scoped to your guilds)' })
   async getUsers(@Query() query: LimitQueryDto, @Req() request: AuthedRequest) {
@@ -216,7 +209,6 @@ export class ApiController {
     );
   }
 
-  // User scope endpoints (admin only)
   @Get('users/:userId')
   @ApiOperation({ summary: 'Get user details' })
   async getUser(
@@ -249,7 +241,6 @@ export class ApiController {
     );
   }
 
-  // Guild scope endpoints
   @Get('guilds/:guildId')
   @ApiOperation({ summary: 'Get guild details' })
   async getGuild(
@@ -349,7 +340,6 @@ export class ApiController {
     return { deleted: true };
   }
 
-  /** Server-sent live counts (every 10 s), for the guild view. Read-level access. */
   @Sse('guilds/:guildId/live')
   @ApiOperation({ summary: 'Server-sent live activity counts (every 10s)' })
   liveActivity(
@@ -378,7 +368,6 @@ export class ApiController {
     );
   }
 
-  // Live data endpoints (contain message content: admin only)
   @Get('live/users')
   @ApiOperation({ summary: 'Get live user data' })
   async getLiveUsers(@Req() request: AuthedRequest) {

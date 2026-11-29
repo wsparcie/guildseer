@@ -1,16 +1,10 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { DatabaseService } from './database.service';
 
-/** "guildId:userId" */
 function key(guildId: string, userId: string): string {
   return `${guildId}:${userId}`;
 }
 
-/**
- * Privacy controls: which members opted out of tracking (per server) and the deletion
- * of a member's or a whole guild's data. The opt-out set is held in memory for O(1)
- * checks on every gateway event and loaded from the database on startup.
- */
 @Injectable()
 export class PrivacyService implements OnModuleInit {
   private readonly logger = new Logger(PrivacyService.name);
@@ -34,7 +28,6 @@ export class PrivacyService implements OnModuleInit {
     return this.optedOut.has(key(guildId, userId));
   }
 
-  /** /forget-me: delete the member's data here and stop tracking them. */
   async forgetMe(guildId: string, userId: string) {
     const counts = await this.db.forgetUser(guildId, userId);
     await this.db.prisma.privacyOptOut.upsert({
@@ -46,7 +39,6 @@ export class PrivacyService implements OnModuleInit {
     return counts;
   }
 
-  /** Removed from a server: delete its data and forget its opt-outs. */
   async deleteGuild(guildId: string): Promise<void> {
     await this.db.deleteGuildData(guildId);
     await this.db.prisma.privacyOptOut.deleteMany({ where: { guildId } });

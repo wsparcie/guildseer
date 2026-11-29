@@ -10,13 +10,9 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    // trustProxy: behind the dashboard proxy/tunnel, rule limits and rate limiting on
-    // the real client IP via X-Forwarded-For instead of the proxy's IP.
     new FastifyAdapter({ logger: true, trustProxy: true }),
   );
 
-  // Enable CORS. In production the dashboard proxies /api and /auth (same origin),
-  // so this only matters for local development.
   app.enableCors({
     origin:
       process.env.PUBLIC_URL ||
@@ -25,7 +21,6 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Global validation pipe
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
@@ -33,8 +28,6 @@ async function bootstrap() {
     }),
   );
 
-  // Swagger documentation, development only: it lists every endpoint and would be
-  // reachable without a session.
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
       .setTitle('SOGGA Bot API')

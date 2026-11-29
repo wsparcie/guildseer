@@ -12,8 +12,6 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
-    // The work-in-progress components and src/types still use `any` widely; keep these
-    // visible as warnings without failing `next build`. Tighten once the types match the API.
     rules: {
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-empty-object-type": "warn",

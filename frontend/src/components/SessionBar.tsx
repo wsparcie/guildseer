@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Avatar } from '@/components/ui'
 import { api } from '@/lib/api'
 
-/** Signed-in user and a logout button; a missing session sends the browser to /login. */
 export function SessionBar() {
   const { data: me } = useQuery({ queryKey: ['me'], queryFn: api.getMe })
 
@@ -18,7 +17,6 @@ export function SessionBar() {
     window.location.assign('/login')
   }
 
-  // The session stores Discord's avatar hash, not a URL.
   const avatar = me?.avatar
     ? { url: `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png` }
     : null

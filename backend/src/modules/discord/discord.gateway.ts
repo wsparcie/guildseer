@@ -39,12 +39,10 @@ export class DiscordGateway {
       return;
     }
 
-    // Store client reference for later use
     this.client = client;
 
     this.logger.log(`Bot logged in as ${client.user.username}`);
 
-    // Initial sync of all guilds and users
     await this.initialSync(client);
   }
 
@@ -58,7 +56,6 @@ export class DiscordGateway {
     await this.sendJoinNotice(guild);
   }
 
-  /** Visible privacy notice when the bot joins (README privacy rules). */
   private async sendJoinNotice(guild: Guild): Promise<void> {
     const channel =
       guild.systemChannel ?? guild.channels.cache.find((c) => c.isTextBased());
@@ -83,7 +80,6 @@ export class DiscordGateway {
     @Context() [member]: [GuildMember],
   ): Promise<void> {
     if (this.privacy.isOptedOut(member.guild.id, member.id)) return;
-    // Sync immediately for new members (they're active by joining)
     await this.discordService.syncUser(member.user);
     await this.discordService.syncUserGuild(member, member.guild.id);
     this.discordService.recordMembership(member.guild.id, member.id, 'join');
@@ -157,11 +153,9 @@ export class DiscordGateway {
     const now = Date.now();
     let syncedCount = 0;
 
-    // Process one member from each guild queue per minute
     for (const [guildId, queue] of this.memberSyncQueue.entries()) {
       const lastFetch = this.lastMemberFetch.get(guildId) || 0;
 
-      // Check if we can fetch from this guild (1 minute cooldown)
       if (now - lastFetch >= this.MEMBER_FETCH_COOLDOWN && queue.length > 0) {
         const memberData = queue.shift();
         if (memberData) {
@@ -174,7 +168,6 @@ export class DiscordGateway {
               `Failed to sync member ${memberData.userId} from guild ${guildId}:`,
               error,
             );
-            // Re-queue the member for later
             queue.push(memberData);
           }
         }
@@ -188,9 +181,7 @@ export class DiscordGateway {
 
   @Cron(CronExpression.EVERY_10_SECONDS)
   public syncLiveData(): void {
-    // Sync live data every 10 seconds
     this.logger.debug('Syncing live data...');
-    // Implementation for live data sync
   }
 
   private async fetchAndSyncMember(
@@ -209,13 +200,11 @@ export class DiscordGateway {
       await this.discordService.syncUserGuild(member, guild.id);
     } catch (error: any) {
       if (error.status === 429) {
-        // Rate limited - the cron will retry later
         this.logger.warn(
           `Rate limited when fetching member ${userId} from guild ${guildId}`,
         );
         throw error;
       }
-      // Member might have left - remove from queue
       this.logger.debug(
         `Member ${userId} no longer accessible in guild ${guildId}`,
       );
@@ -239,10 +228,7 @@ export class DiscordGateway {
     }
   }
 
-  // Helper method to queue all members from a guild for gradual sync
   private queueAllGuildMembers(guild: Guild): void {
-    // In practice, we'd get member IDs from cached members or events
-    // For now, we'll rely on event-driven sync (messageCreate, voiceStateUpdate, etc.)
     this.logger.log(
       `Guild ${guild.name} members will be synced as they become active`,
     );
@@ -259,10 +245,6 @@ export class DiscordGateway {
     this.logger.log('Initial sync completed');
   }
 
-  /**
-   * Fetches every member of a guild (one gateway request, which Discord answers in
-   * chunks; needs the GuildMembers and GuildPresences intents) and stores each one.
-   */
   private async syncAllMembers(guild: Guild): Promise<void> {
     let members: Collection<string, GuildMember>;
     try {
@@ -293,10 +275,6 @@ export class DiscordGateway {
     );
   }
 
-  /**
-   * The user fields DiscordService.syncUser reads, plus the presence. Spreading a
-   * discord.js User would drop `tag`, because it is a getter on the class prototype.
-   */
   private withPresence(user: User, presence: unknown) {
     return {
       id: user.id,

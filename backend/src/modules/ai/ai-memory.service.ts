@@ -2,15 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { GeminiContent } from './gemini.client';
 
-// Six exchanges of context per member and server; older ones are dropped.
 const HISTORY = 12;
 const KEEP = 40;
 const MAX_STORED_LENGTH = 2000;
 
-/**
- * Short-term memory: the last messages between the bot and one member on one server
- * (README: "pamięć dla każdego użytkownika"). Deleted with /forget and after 30 days.
- */
 @Injectable()
 export class AiMemoryService {
   constructor(private prisma: PrismaService) {}
@@ -27,7 +22,6 @@ export class AiMemoryService {
         parts: [{ text: r.content }],
       }),
     );
-    // A conversation sent to Gemini has to start with the user.
     while (contents[0]?.role === 'model') contents.shift();
     return contents;
   }
@@ -67,7 +61,6 @@ export class AiMemoryService {
     }
   }
 
-  /** /forget: the member's conversation and notes on this server. */
   async forget(guildId: string, userId: string) {
     const [messages, notes] = await Promise.all([
       this.prisma.aiMessage.deleteMany({ where: { guildId, userId } }),

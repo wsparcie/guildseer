@@ -1,13 +1,3 @@
-/*
- * Integration check for per-guild authorization against a real PostgreSQL database.
- * Not part of `npm test` (which is DB-free). Run it against a scratch database:
- *
- *   DATABASE_URL=postgresql://.../scratch npx prisma db push --skip-generate
- *   DATABASE_URL=postgresql://.../scratch npx ts-node test/authorization-integration.ts
- *
- * It seeds two guilds and two members, then proves that an admin scoped to one guild
- * cannot read the other guild or its member.
- */
 import { strict as assert } from 'node:assert';
 import { PrismaClient } from '@prisma/client';
 import { ApiService } from '../src/modules/api/api.service';
@@ -77,7 +67,6 @@ async function main() {
     ],
   });
 
-  // Admin of guild A only.
   const allowed = ['gA'];
 
   const users = await api.getUsers(50, allowed);

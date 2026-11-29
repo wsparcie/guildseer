@@ -1,9 +1,3 @@
-// The night behind every page: a distant city, an asylum on the hill with a few lit windows,
-// searchlights, fog, and a wrought-iron fence with a lamplit gate in front. The sky, moon,
-// rain and vignette are CSS on `.backdrop` (globals.css). Purely decorative and fixed behind
-// the content. No 'use client': the shapes are computed once on the server, from a fixed seed
-// so every render draws the same skyline.
-
 const W = 1600
 const H = 380
 
@@ -11,7 +5,6 @@ function random(seed: number) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647
 }
 
-/** Far towers as one path, plus a few faint windows. Lower in the middle, behind the asylum. */
 function city() {
   const rand = random(11)
   let d = ''
@@ -23,10 +16,8 @@ function city() {
     const h = Math.round((96 + rand() * 180) * (behindAsylum ? 0.55 : 1))
     const top = H - h
     if (rand() > 0.72) {
-      // A spire.
       d += `M${x} ${H}V${top}H${x + w * 0.32}L${x + w / 2} ${top - 34}L${x + w * 0.68} ${top}H${x + w}V${H}Z`
     } else {
-      // A stepped art-deco crown.
       d += `M${x} ${H}V${top + 12}H${x + 6}V${top}H${x + w - 6}V${top + 12}H${x + w}V${H}Z`
     }
     for (let i = 0; i < 3; i++) {
@@ -44,7 +35,6 @@ function city() {
   return { d, windows }
 }
 
-/** Fence bars with spear tips, skipping the gate. */
 function fence(gateFrom: number, gateTo: number) {
   let bars = ''
   for (let x = 4; x < W; x += 13) {
@@ -54,7 +44,6 @@ function fence(gateFrom: number, gateTo: number) {
   return bars
 }
 
-/** Gate bars under the arch: their tops follow the curve (quadratic Bezier). */
 function gateBars(x0: number, x1: number, y: number, peak: number) {
   const cx = (x0 + x1) / 2
   let d = ''
@@ -73,7 +62,6 @@ const GATE = { from: 356, to: 556 }
 const FENCE = fence(GATE.from - 26, GATE.to + 26)
 const GATE_BARS = gateBars(GATE.from, GATE.to, 300, 214)
 
-// Lit asylum windows: x, y, opacity. The tall one is in the clock tower.
 const ASYLUM_WINDOWS: [number, number, number][] = [
   [722, 292, 0.55],
   [752, 320, 0.35],

@@ -22,7 +22,6 @@ import { AiSummary } from '@/components/AiSummary'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-/** Global scope: everyone the bot sees across all guilds. */
 export function OverviewView({
   onOpenUser,
   onOpenGuild,
@@ -55,7 +54,6 @@ export function OverviewView({
     .slice(0, 6)
   const topCount = talkers[0]?._count.messages ?? 0
 
-  // The API orders users by updatedAt, which changes with every presence update.
   const recent = userList.slice(0, 8)
 
   return (

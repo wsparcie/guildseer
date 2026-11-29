@@ -18,7 +18,6 @@ model User {
   customStatus Json? // {active: boolean, text: string, timestamp: DateTime}
   activities   Json[] // [{name: string, timestamp: DateTime}]
 
-  // Relations
   userGuilds  UserGuild[]
   messages    Message[]
   voiceStates VoiceState[]
@@ -37,7 +36,6 @@ model Guild {
   voiceChannels Json[] // [{id: string, name: string, timestamp: DateTime}]
   roles         Json[] // [{id: string, name: string, timestamp: DateTime}]
 
-  // Relations
   userGuilds  UserGuild[]
   messages    Message[]
   voiceStates VoiceState[]
@@ -53,7 +51,6 @@ model UserGuild {
   joinedAt  DateTime
   roles     Json[] // [{id: string, name: string, timestamp: DateTime}]
 
-  // Relations
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
 
@@ -61,9 +58,6 @@ model UserGuild {
   @@map("user_guilds")
 }
 
-// Join/leave history (hypertable) for member growth and retention trends. The
-// UserGuild row itself is removed on leave, so member counts stay current; this table
-// keeps the events.
 model MembershipEvent {
   id        String   @default(cuid())
   guildId   String
@@ -75,7 +69,6 @@ model MembershipEvent {
   @@map("membership_events")
 }
 
-// TimescaleDB-compatible models (no unique constraints without timestamp)
 model Message {
   id        String   @default(cuid()) // Remove @id, use regular field
   channelId String
@@ -87,11 +80,9 @@ model Message {
   userId  String
   guildId String
 
-  // Relations
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
 
-  // Composite primary key including timestamp for TimescaleDB
   @@id([id, timestamp])
   @@map("messages")
 }
@@ -111,16 +102,13 @@ model VoiceState {
   userId  String
   guildId String
 
-  // Relations
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
 
-  // Composite primary key including timestamp for TimescaleDB
   @@id([id, timestamp])
   @@map("voice_states")
 }
 
-// Hypertables for TimescaleDB - all include timestamp in primary key
 model UserLog {
   id        String   @default(cuid())
   userId    String
@@ -129,7 +117,6 @@ model UserLog {
   newValue  Json?
   timestamp DateTime @default(now()) // Partitioning key
 
-  // Composite primary key including timestamp
   @@id([id, timestamp])
   @@map("user_logs")
 }
@@ -142,7 +129,6 @@ model GuildLog {
   newValue  Json
   timestamp DateTime @default(now()) // Partitioning key
 
-  // Composite primary key including timestamp
   @@id([id, timestamp])
   @@map("guild_logs")
 }
@@ -156,12 +142,9 @@ model UserGuildLog {
   newValue  Json
   timestamp DateTime @default(now()) // Partitioning key
 
-  // Composite primary key including timestamp
   @@id([id, timestamp])
   @@map("user_guild_logs")
 }
-
-// ─── AI (Gemini) ──────────────────────────────────────────────────────────────
 
 /**
  * How the bot behaves on one server; set with /config.
@@ -171,9 +154,7 @@ model GuildProfile {
   language     String   @default("pl") // pl | en
   tone         String   @default("friendly") // friendly | formal | playful | concise
   aiEnabled    Boolean  @default(true)
-  // Channels where the bot answers mentions; empty means every channel
   aiChannelIds String[] @default([])
-  // Privacy/tracking settings (set with /config)
   storeContent       Boolean  @default(true) // keep message text, or counts only
   retentionDays      Int      @default(30) // how long messages are kept
   excludedChannelIds String[] @default([]) // never track these text channels

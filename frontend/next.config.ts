@@ -1,8 +1,5 @@
 import type { NextConfig } from 'next'
 
-// The backend is never exposed: the Next.js server proxies /api and /auth to it, so the
-// browser talks to one origin and the session cookie stays first-party. Rewrites are
-// fixed at build time; `backend` is the compose service name.
 const backend = process.env.BACKEND_URL ?? 'http://backend:3001'
 
 const nextConfig: NextConfig = {

@@ -7,15 +7,9 @@ import type {
 import type { Language } from '../ai/guild-profile.service';
 import { t } from './messages';
 
-/*
- * Text charts for embeds (README: "widget ze statystykami"). Discord renders them as is,
- * no images or chart service needed.
- */
-
 export const NES_BLUE = 0x209cee;
 const BLOCKS = '▁▂▃▄▅▆▇█';
 
-/** "▁▃▇█▂" — one character per value, scaled to the largest. */
 export function sparkline(values: number[]): string {
   const max = Math.max(...values, 0);
   if (max === 0) return BLOCKS[0].repeat(values.length);
@@ -32,13 +26,11 @@ export function sparkline(values: number[]): string {
     .join('');
 }
 
-/** "██████░░░░" — a bar of `width` cells for value/max. */
 export function bar(value: number, max: number, width = 10): string {
   const filled = max > 0 ? Math.round((value / max) * width) : 0;
   return '█'.repeat(filled) + '░'.repeat(width - filled);
 }
 
-/** Change against the previous period: "+12%" or "−5%" */
 export function trend(current: number, previous: number): string {
   if (previous === 0) return current > 0 ? '+∞' : '±0%';
   const change = Math.round(((current - previous) / previous) * 100);

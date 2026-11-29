@@ -5,10 +5,6 @@ import { GuildProfileService } from '../ai/guild-profile.service';
 import { PrivacyService } from '../database/privacy.service';
 import { t } from './messages';
 
-/**
- * Privacy: /privacy explains what is stored and for how long; /forget-me deletes the
- * member's data on this server and stops tracking them.
- */
 @Injectable()
 export class PrivacyCommands {
   constructor(

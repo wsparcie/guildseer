@@ -2,9 +2,6 @@
 
 import { cn } from '@/lib/utils'
 
-/* Building blocks and helpers shared by the dashboard views. The API returns Prisma rows as
-   they are, so the helpers read their JSON fields defensively. */
-
 export type Tone = 'primary' | 'success' | 'warning' | 'error'
 
 export const TONE_TEXT: Record<Tone, string> = {
@@ -33,7 +30,6 @@ export const STATUSES: Record<
   offline: { label: 'offline', dot: 'bg-ash', tone: null },
 }
 
-/** Status of a user row (`status` is `{ value, timestamp }`). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function statusOf(user: any): Status {
   const value = user?.status?.value
@@ -42,7 +38,6 @@ export function statusOf(user: any): Status {
     : 'offline'
 }
 
-/** Guild names are stored as `{ value, timestamp }`. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function guildName(guild: any): string {
   return (
@@ -53,7 +48,6 @@ export function guildName(guild: any): string {
   )
 }
 
-/** Roles without @everyone, which every member has. */
 export function realRoles(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   roles: any[] | undefined,
@@ -61,7 +55,6 @@ export function realRoles(
   return (roles ?? []).filter((role) => role?.name && role.name !== '@everyone')
 }
 
-/** A user log value (status, avatar, activities...) as short text. */
 export function logValue(value: unknown): string {
   if (value === null || value === undefined) return '-'
   if (typeof value !== 'object') return String(value)
@@ -76,7 +69,6 @@ export function logValue(value: unknown): string {
   return JSON.stringify(value).slice(0, 60)
 }
 
-/** "just now", "5 min ago", "3 h ago", then the date. */
 export function timeAgo(value?: string | Date | null): string {
   if (!value) return '-'
   const date = new Date(value)
@@ -90,7 +82,6 @@ export function timeAgo(value?: string | Date | null): string {
 
 export const formatNumber = (value: number) => value.toLocaleString('en-US')
 
-/** A titled card. `aside` sits at the right end of the title row. */
 export function Panel({
   title,
   aside,
@@ -159,14 +150,12 @@ export function StatusBadge({
   )
 }
 
-/** Discord avatar, or the first letter of the name when the user has none. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function Avatar({ user, size = 40 }: { user: any; size?: number }) {
   const url: string | undefined = user?.avatar?.url
   const initial = (user?.username ?? '?').slice(0, 1).toUpperCase()
   if (url) {
     return (
-      // A plain <img>: next/image would route Discord's CDN through Next's image optimizer.
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={`${url}?size=${size > 48 ? 128 : 64}`}
@@ -199,7 +188,6 @@ export function Meter({
 }: {
   value: number
   max: number
-  /** `neutral` is a grey bar, for values that carry no status. */
   tone?: Tone | 'neutral'
   label: string
 }) {
@@ -213,7 +201,6 @@ export function Meter({
   )
 }
 
-/** Role names as small chips. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function RoleList({ roles }: { roles: any[] | undefined }) {
   const list = realRoles(roles)
@@ -251,7 +238,6 @@ export function Empty({ children }: { children: React.ReactNode }) {
   return <p className="text-sm text-fg-muted">{children}</p>
 }
 
-/** A list row that works as a button: full width, focusable, highlighted when selected. */
 export function RowButton({
   selected,
   onClick,

@@ -34,7 +34,6 @@ import {
 
 const STATUS_ORDER = { online: 0, idle: 1, dnd: 2, offline: 3 }
 
-/** Guild scope: message stats, channel stats, members, channels and roles of one guild. */
 export function GuildsView({
   selectedId,
   onSelect,
@@ -88,7 +87,6 @@ function GuildDetail({
     refetchInterval: REFRESH_MS,
   })
   const me = useQuery({ queryKey: ['me'], queryFn: api.getMe })
-  // Settings, export and delete need full admin access to this guild.
   const isAdmin = me.data?.adminGuilds?.includes(guildId) ?? false
   const live = useLiveActivity(guildId)
 
@@ -250,7 +248,6 @@ function GuildDetail({
   )
 }
 
-/** Per-guild settings (the web equivalent of /config). */
 function GuildSettingsPanel({
   guildId,
   channels,
@@ -421,7 +418,6 @@ function GuildSettingsPanel({
   )
 }
 
-/** Download this server's stats, or delete everything the bot stores for it. */
 function GuildData({
   guildId,
   guildLabel,
@@ -438,7 +434,6 @@ function GuildData({
     setError(null)
     try {
       await api.deleteGuildData(guildId)
-      // The guild is gone from the API now; reload so the view drops it cleanly.
       window.location.reload()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Delete failed')

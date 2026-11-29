@@ -7,18 +7,11 @@ import {
 import { randomUUID } from 'crypto';
 import { PrismaService } from './prisma.service';
 
-/** How often the buffer is written, and the hard cap that provides backpressure. */
 const FLUSH_MS = 2000;
 const MAX_BUFFER = 5000;
 
 type Row = Record<string, unknown>;
 
-/**
- * Buffers high-volume rows (messages, voice states) and writes them in batches with one
- * `createMany` per table. This keeps a busy server from doing one database round-trip per
- * event. When a queue is full the oldest row is dropped, so memory stays bounded during a
- * flood. Rows are unique on (id, timestamp), so re-delivered events are skipped.
- */
 @Injectable()
 export class WriteBufferService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(WriteBufferService.name);
@@ -32,7 +25,6 @@ export class WriteBufferService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit(): void {
     this.timer = setInterval(() => void this.flush(), FLUSH_MS);
-    // Do not keep the process alive just for the flush timer.
     this.timer.unref?.();
   }
 
@@ -46,7 +38,6 @@ export class WriteBufferService implements OnModuleInit, OnModuleDestroy {
   }
 
   enqueueVoiceState(data: Row): void {
-    // createMany does not run cuid() reliably across drivers; give each row an id here.
     this.push(this.voice, { id: randomUUID(), ...data });
   }
 
@@ -96,7 +87,6 @@ export class WriteBufferService implements OnModuleInit, OnModuleDestroy {
         });
       }
     } catch (error) {
-      // The whole batch failed, so none of it was written: put it back if there is room.
       this.logger.warn(
         `Batch write failed, re-queueing ${messages.length + voice.length + membership.length} rows: ${(error as Error).message}`,
       );

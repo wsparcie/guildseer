@@ -1,16 +1,12 @@
 import Link from 'next/link'
 import { Emblem } from './Emblem'
 
-// Invite scope/permissions: read channels + history, send messages (for the join
-// notice) and see voice. Privileged intents are enabled on the bot's application page,
-// not via this link.
 const PERMISSIONS = 1133568
 const clientId = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID
 const inviteUrl = clientId
   ? `https://discord.com/oauth2/authorize?client_id=${clientId}&scope=bot%20applications.commands&permissions=${PERMISSIONS}`
   : null
 
-/** Public landing page. The dashboard itself is at /dashboard behind a Discord login. */
 export function Landing() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-10 px-4 pt-16 pb-40 sm:px-6">

@@ -33,14 +33,12 @@ export class RedisService implements OnModuleDestroy {
     return this.redis.keys(pattern);
   }
 
-  /** Increments a counter; the first increment starts its expiry (a fixed window). */
   async incr(key: string, windowSeconds: number): Promise<number> {
     const count = await this.redis.incr(key);
     if (count === 1) await this.redis.expire(key, windowSeconds);
     return count;
   }
 
-  /** Increments a counter that never expires (e.g. a per-user session epoch). */
   async incrNoExpiry(key: string): Promise<number> {
     return this.redis.incr(key);
   }

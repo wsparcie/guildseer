@@ -6,10 +6,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
   async onModuleInit() {
     await this.$connect();
 
-    // Create TimescaleDB hypertables
     await this.createHypertables();
 
-    // Compress old chunks so message content and voice history take less space at rest.
     await this.configureStorage();
   }
 
@@ -25,7 +23,6 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
 
     for (const { table, column } of hypertables) {
       try {
-        // First check if table exists and has data
         const result = await this.$queryRaw<Array<{ exists: boolean }>>`
           SELECT EXISTS (
             SELECT FROM information_schema.tables 
@@ -40,7 +37,6 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
           continue;
         }
 
-        // Check if it's already a hypertable
         const hypertableCheck = await this.$queryRaw<Array<{ count: number }>>`
           SELECT COUNT(*) as count FROM timescaledb_information.hypertables 
           WHERE hypertable_name = ${table};
@@ -51,7 +47,6 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
           continue;
         }
 
-        // Create hypertable
         await this.$executeRaw`
           SELECT create_hypertable(${table}, ${column}, 
             if_not_exists => TRUE,
@@ -87,13 +82,6 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
     }
   }
 
-  /**
-   * Enables TimescaleDB compression on the raw tables. Old chunks are compressed in the
-   * background (messages after 7 days, voice after 3); queries still work and recent
-   * writes always go to the newest, uncompressed chunk. Each step is idempotent and a
-   * failure is logged rather than fatal, so a database without the policy functions
-   * still starts.
-   */
   private async configureStorage(): Promise<void> {
     const steps: { label: string; sql: string; query?: boolean }[] = [
       {
@@ -115,13 +103,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
         query: true,
       },
       {
-        // Long-term daily counts that survive raw-message retention (no content kept).
         label: 'daily message aggregate',
         sql: `CREATE MATERIALIZED VIEW IF NOT EXISTS guild_daily_message_counts WITH (timescaledb.continuous) AS SELECT "guildId", time_bucket('1 day', timestamp) AS day, count(*)::int AS count FROM messages GROUP BY "guildId", day WITH NO DATA`,
       },
       {
-        // Refresh only the last two days so older materialised buckets are never
-        // recomputed after the raw rows are deleted.
         label: 'daily message aggregate policy',
         sql: `SELECT add_continuous_aggregate_policy('guild_daily_message_counts', start_offset => INTERVAL '2 days', end_offset => INTERVAL '1 hour', schedule_interval => INTERVAL '1 hour', if_not_exists => TRUE)`,
         query: true,

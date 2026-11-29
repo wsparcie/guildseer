@@ -21,10 +21,6 @@ import { GuildProfileService } from '../ai/guild-profile.service';
 import { t } from './messages';
 import { NES_BLUE } from './widgets';
 
-/**
- * /setup: a small interactive panel (buttons) to set the common options for a new
- * server without remembering the /config subcommands. Manage Server only.
- */
 @Injectable()
 export class SetupCommands {
   constructor(private profiles: GuildProfileService) {}

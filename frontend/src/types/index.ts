@@ -1,9 +1,3 @@
-// ============================================
-// SOGGA Bot - TypeScript Type Definitions
-// ============================================
-
-// ==================== USER TYPES ====================
-
 export interface User {
   id: string
   username: { value: string; timestamp: Date }[]
@@ -35,8 +29,6 @@ export interface UserActivity {
   statusChanges: number
 }
 
-// ==================== GUILD TYPES ====================
-
 export interface Guild {
   id: string
   name: { value: string; timestamp: Date }[]
@@ -60,8 +52,6 @@ export interface GuildStats {
   engagementScore: number
 }
 
-// ==================== USERGUILD TYPES ====================
-
 export interface UserGuild {
   id: string
   userId: string
@@ -72,8 +62,6 @@ export interface UserGuild {
   createdAt: Date
   updatedAt: Date
 }
-
-// ==================== MESSAGE TYPES ====================
 
 export interface Message {
   id: string
@@ -94,8 +82,6 @@ export interface MessageStats {
   peak: number
   peakTime: Date
 }
-
-// ==================== VOICE STATE TYPES ====================
 
 export interface VoiceState {
   id: string
@@ -118,8 +104,6 @@ export interface VoiceStats {
   peakConcurrent: number
   mostActiveChannel: string
 }
-
-// ==================== CHANGE LOG TYPES ====================
 
 export interface UserLog {
   id: string
@@ -147,8 +131,6 @@ export interface UserGuildLog {
   newValue: any
   timestamp: Date
 }
-
-// ==================== API RESPONSE TYPES ====================
 
 export interface ApiResponse<T> {
   data: T
@@ -181,8 +163,6 @@ export interface FilterParams {
   dateTo?: string
 }
 
-// ==================== ANALYTICS TYPES ====================
-
 export interface ActivityHeatmap {
   hour: number // 0-23
   dayOfWeek: number // 0-6 (Sunday-Saturday)
@@ -212,8 +192,6 @@ export interface ComparisonData {
   changePercent: number
 }
 
-// ==================== LIVE DATA TYPES ====================
-
 export interface LiveActivity {
   id: string
   type:
@@ -238,8 +216,6 @@ export interface LiveStats {
   eventsLast10Min: number
 }
 
-// ==================== EXPORT TYPES ====================
-
 export interface ExportParams {
   type: 'users' | 'guilds' | 'messages' | 'voice' | 'logs'
   format: 'json' | 'csv' | 'xlsx'
@@ -259,8 +235,6 @@ export interface ExportJob {
   createdAt: Date
   completedAt?: Date
 }
-
-// ==================== AUTH TYPES ====================
 
 export interface LoginResponse {
   accessToken: string
@@ -285,8 +259,6 @@ export interface TokenPayload {
   iat: number
   exp: number
 }
-
-// ==================== ADMIN TYPES ====================
 
 export interface BotStatus {
   online: boolean
@@ -337,8 +309,6 @@ export interface RetentionPolicy {
   compressionAfterDays: number
 }
 
-// ==================== WEBSOCKET TYPES ====================
-
 export interface WSMessage {
   event: string
   data: any
@@ -363,8 +333,6 @@ export interface WSGuildUpdate {
 export interface WSLiveActivity {
   activity: LiveActivity
 }
-
-// ==================== UI STATE TYPES ====================
 
 export interface SelectOption {
   label: string
@@ -402,8 +370,6 @@ export interface ChartData {
   }[]
 }
 
-// ==================== ERROR TYPES ====================
-
 export interface ApiError {
   message: string
   code: string
@@ -415,8 +381,6 @@ export interface ValidationError {
   field: string
   message: string
 }
-
-// ==================== UTILITY TYPES ====================
 
 export type Status = 'online' | 'idle' | 'dnd' | 'offline'
 export type Role = 'USER' | 'ADMIN'

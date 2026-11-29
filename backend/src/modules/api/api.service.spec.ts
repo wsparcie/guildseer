@@ -107,7 +107,6 @@ describe('ApiService', () => {
         where: { id: 'u1', userGuilds: { some: { guildId: { in: allowed } } } },
       }),
     );
-    // Stats are scoped too.
     expect(prisma.message.count).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { userId: 'u1', guildId: { in: allowed } },

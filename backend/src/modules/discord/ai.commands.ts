@@ -41,7 +41,6 @@ export class SummaryOptions {
   member?: User;
 }
 
-/** README's AI features: /ask with memory, /summary, /forget. Gemini behind AiService. */
 @Injectable()
 export class AiCommands {
   private readonly logger = new Logger(AiCommands.name);
@@ -81,7 +80,6 @@ export class AiCommands {
         flags: MessageFlags.Ephemeral,
       });
 
-    // The model can take longer than the 3 s Discord waits for a first reply.
     await interaction.deferReply(
       hidden ? { flags: MessageFlags.Ephemeral } : {},
     );
@@ -137,7 +135,6 @@ export class AiCommands {
         content: L.aiDisabledHere,
         flags: MessageFlags.Ephemeral,
       });
-    // Same rule as /activity: another member's summary needs Manage Server.
     if (
       member &&
       member.id !== interaction.user.id &&
@@ -191,7 +188,6 @@ export class AiCommands {
     });
   }
 
-  /** The first part replaces the "thinking" placeholder; longer answers continue below. */
   private async send(
     interaction: ChatInputCommandInteraction,
     text: string,
