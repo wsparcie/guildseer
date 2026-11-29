@@ -18,8 +18,7 @@ export default function PrivacyPage() {
       <Section title="Data controller">
         <p>
           The operator of the SOGGA bot (the person who runs the bot and the dashboard).
-          Contact: <code className="chip">support@example.com</code> (replace with the
-          operator&apos;s address before going public).
+          Contact: <a href="mailto:privacy@ksztabert.eu" className="underline">privacy@ksztabert.eu</a>.
         </p>
       </Section>
 
@@ -39,6 +38,15 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
+      <Section title="Why we process it">
+        <p>
+          To show the administrators of a server its activity, member growth and AI
+          summaries (GDPR art. 6(1)(f), the legitimate interest of the server&apos;s
+          community in running and moderating it). Dashboard sign-in and security
+          logging rely on art. 6(1)(b) and (f).
+        </p>
+      </Section>
+
       <Section title="Who can see it">
         <p>
           Only the administrators of a server see that server&apos;s data on the dashboard.
@@ -48,7 +56,7 @@ export default function PrivacyPage() {
 
       <Section title="Retention">
         <ul className="flex flex-col gap-1.5">
-          <li>Messages (records and, if enabled, text): 1 year by default, configurable 1 to 365 days. Text is off by default. AI memory: 30 days.</li>
+          <li>Messages (records and, if enabled, text): 365 days by default, configurable by the server admins (1 to 365 days). Text is off by default and stored only if an admin opts in. AI conversation memory: 30 days.</li>
           <li>Voice states: 7 days.</li>
           <li>Change logs: 14 days.</li>
           <li>User / guild / membership records: kept while the bot is on the server.</li>
@@ -73,9 +81,25 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section title="Contact">
-        <p>Contact the data controller at the address above to access, correct or delete your data.</p>
+      <Section title="Recipients">
+        <ul className="flex flex-col gap-1.5">
+          <li>Discord, the source of the data and the platform the bot runs on.</li>
+          <li>Google Gemini, only for AI features: aggregated numbers and, when you ask, your notes; never message text. When the AI is off, nothing is sent.</li>
+          <li>Cloudflare, which carries the dashboard traffic and keeps network, security and access logs with IP addresses.</li>
+        </ul>
+        <p>Nothing is sold, and there are no analytics or advertising trackers.</p>
       </Section>
+
+      <Section title="Contact and complaints">
+        <p>
+          Contact the data controller at <a href="mailto:privacy@ksztabert.eu" className="underline">privacy@ksztabert.eu</a> to
+          access, correct or delete your data, or to object to its use. You may also
+          complain to the Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193
+          Warszawa, <a href="https://uodo.gov.pl" className="underline">uodo.gov.pl</a>.
+        </p>
+      </Section>
+
+      <p className="text-fg-faint">Last updated: 29 November 2026</p>
     </Legal>
   )
 }
