@@ -13,7 +13,10 @@ describe('RetentionService', () => {
     jest.useFakeTimers().setSystemTime(NOW);
     prisma = {
       guildProfile: { findMany: jest.fn().mockResolvedValue([]) },
-      message: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      message: {
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+        updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+      },
       voiceState: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       userLog: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       guildLog: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
@@ -95,6 +98,18 @@ describe('RetentionService', () => {
     expect(prisma.membershipEvent.deleteMany).toHaveBeenCalledWith({
       where: { timestamp: { lt: cutoff(RETENTION_DAYS.membership) } },
     });
+  });
+
+  it('clears stored text of guilds that did not opt in', async () => {
+    prisma.message.updateMany.mockResolvedValue({ count: 3 });
+    await service.cleanupOldData();
+    expect(prisma.message.updateMany).toHaveBeenCalledWith({
+      where: { content: { not: '' }, guildId: { notIn: [] } },
+      data: { content: '' },
+    });
+    expect((service as any).logger.log.mock.calls[0][0]).toContain(
+      'Message texts cleared: 3',
+    );
   });
 
   it('reports inactive users without archiving them', async () => {

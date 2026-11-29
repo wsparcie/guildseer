@@ -55,8 +55,8 @@ export function Landing() {
         <h2 className="panel-title">What it records</h2>
         <ul className="flex flex-col gap-1.5 text-sm text-fg-muted">
           <li>
-            <span className="text-fg">Messages</span> — counts, channels and timing; text is
-            kept for at most 30 days and shown only to the server&apos;s admins.
+            <span className="text-fg">Messages</span> — counts, channels and timing for 1 year
+            by default; the text itself is off by default and only stored if an admin enables it.
           </li>
           <li>
             <span className="text-fg">Voice</span> — joins, channels and time in voice, kept
