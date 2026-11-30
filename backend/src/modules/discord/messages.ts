@@ -39,9 +39,9 @@ const pl = {
   privacy:
     'Sogga rejestruje na tym serwerze aktywność i zmiany, aby administratorzy widzieli statystyki i podsumowania:\n' +
     '• wiadomości: autor, kanał i czas; treść tylko jeśli administrator włączy (domyślnie wyłączone); wiadomości są usuwane po czasie retencji (domyślnie 1 rok)\n' +
-    '• stany głosowe (kanał, wyciszenie, kamera, streaming) — 7 dni\n' +
-    '• zmiany profili i statusy — 14 dni\n' +
-    '• pamięć rozmów z AI — 30 dni\n\n' +
+    '• stany głosowe (kanał, wyciszenie, kamera, streaming), 7 dni\n' +
+    '• zmiany profili i statusy, 14 dni\n' +
+    '• pamięć rozmów z AI, 30 dni\n\n' +
     'Dane widzą tylko administratorzy tego serwera na dashboardzie. Nie sprzedajemy danych. Odbiorcy: Discord (źródło danych), Google Gemini (tylko funkcje AI, bez treści wiadomości) i Cloudflare (logi sieciowe z adresami IP).\n\n' +
     'Usunąć swoje dane: /forget-me. Gdy bot opuści serwer, wszystkie dane serwera są usuwane.\n' +
     'Polityka prywatności: https://guildseer.ksztabert.eu/privacy',
@@ -85,9 +85,9 @@ const en: Messages = {
   privacy:
     'Sogga records activity and changes on this server so admins can see statistics and summaries:\n' +
     '• messages: author, channel and time; text only if an admin turns it on (off by default); messages are deleted after the retention period (default 1 year)\n' +
-    '• voice states (channel, mute, camera, streaming) — 7 days\n' +
-    '• profile changes and statuses — 14 days\n' +
-    '• AI conversation memory — 30 days\n\n' +
+    '• voice states (channel, mute, camera, streaming), 7 days\n' +
+    '• profile changes and statuses, 14 days\n' +
+    '• AI conversation memory, 30 days\n\n' +
     'Only admins of this server see the data on the dashboard. We do not sell data. Recipients: Discord (the source), Google Gemini (AI features only, never message text) and Cloudflare (network logs with IP addresses).\n\n' +
     'Delete your data: /forget-me. If the bot leaves the server, all server data is removed.\n' +
     'Privacy policy: https://guildseer.ksztabert.eu/privacy',

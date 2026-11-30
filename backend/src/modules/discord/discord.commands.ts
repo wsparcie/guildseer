@@ -295,7 +295,7 @@ export class DiscordCommands {
         },
         {
           name: en ? 'Last message' : 'Ostatnia wiadomość',
-          value: profile.lastMessage ? relative(profile.lastMessage) : '—',
+          value: profile.lastMessage ? relative(profile.lastMessage) : '-',
           inline: true,
         },
         {
@@ -312,7 +312,7 @@ export class DiscordCommands {
           name: en ? 'Channels' : 'Kanały',
           value: channels.length
             ? channels.map((c) => `#${c.name}: ${c.count}`).join('\n')
-            : '—',
+            : '-',
         },
         {
           name: en
@@ -323,7 +323,7 @@ export class DiscordCommands {
                 .slice(0, 5)
                 .map((a) => `${a.name} (${a.times}×)`)
                 .join(', ')
-            : '—',
+            : '-',
         },
       );
     return interaction.reply({

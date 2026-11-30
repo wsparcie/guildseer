@@ -1,4 +1,4 @@
-# SOGGA — Status
+# SOGGA: Status
 
 A private Discord analytics bot for communities you run. NestJS + Necord backend
 (Discord gateway, slash commands, Gemini AI), Prisma + PostgreSQL/TimescaleDB, Redis,

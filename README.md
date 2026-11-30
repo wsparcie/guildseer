@@ -112,7 +112,7 @@ USER_NOTE / AI_MESSAGE {
 
 }
 
-DASHBOARD: (https://guildseer.ksztabert.eu, logowanie przez Discord — widzisz tylko serwery, którymi zarządzasz)
+DASHBOARD: (https://guildseer.ksztabert.eu, logowanie przez Discord, widzisz tylko serwery, którymi zarządzasz)
 
 - [x] zakres globalny: użytkownicy, gildie, statusy, najaktywniejsi, ostatnio widziani
 - [x] zakres użytkowników: gildie użytkownika z rolami, aktywność 7 dni (wykresy), zmiany profilu, podsumowanie AI
@@ -167,9 +167,9 @@ PRIVACY:
 
 CONFIGURATION: (zmienne środowiskowe w Coolify, tylko runtime)
 
-- `DISCORD_TOKEN`, `DISCORD_DEVELOPMENT_GUILD_ID` (opcjonalnie: komendy od razu na wybranych serwerach)
+- `DISCORD_TOKEN`: `DISCORD_DEVELOPMENT_GUILD_ID` (opcjonalnie: komendy od razu na wybranych serwerach)
 - `POSTGRES_PASSWORD`
-- `JWT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `PUBLIC_URL`: logowanie do dashboardu (zakres OAuth `identify guilds`)
+- `JWT_SECRET`: `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `PUBLIC_URL`: logowanie do dashboardu (zakres OAuth `identify guilds`)
 - `GEMINI_API_KEY` (bez niego AI jest wyłączone, reszta działa), `GEMINI_MODEL` (domyślnie `gemini-2.5-flash`)
 - `AI_KILL_SWITCH` (np. `true` wyłącza AI bez zmiany klucza), `AI_USER_DAILY_LIMIT` / `AI_GUILD_DAILY_LIMIT` / `AI_GLOBAL_DAILY_LIMIT` (dzienne budżety zapytań do AI)
 

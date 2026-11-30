@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Legal, Section } from '@/components/Legal'
 
 export const metadata: Metadata = {
-  title: 'SOGGA — Terms of Service',
+  title: 'SOGGA: Terms of Service',
   robots: { index: false, follow: false },
 }
 

@@ -1,4 +1,4 @@
-# SOGGA — Terms of Service
+# SOGGA: Terms of Service
 
 By inviting SOGGA to your Discord server, or using the dashboard, you agree to these
 terms.

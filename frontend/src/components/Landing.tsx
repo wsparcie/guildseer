@@ -16,7 +16,7 @@ export function Landing() {
         <p className="eyebrow">Arkham Archive · Discord activity</p>
         <p className="max-w-xl text-fg-muted">
           Private analytics for the Discord communities you run. See when your server is
-          alive, who keeps it going and how it grows — without selling or sharing
+          alive, who keeps it going and how it grows, without selling or sharing
           anyone&apos;s data.
         </p>
         <div className="mt-2 flex flex-wrap justify-center gap-3">
@@ -55,15 +55,15 @@ export function Landing() {
         <h2 className="panel-title">What it records</h2>
         <ul className="flex flex-col gap-1.5 text-sm text-fg-muted">
           <li>
-            <span className="text-fg">Messages</span> — counts, channels and timing for 1 year
+            <span className="text-fg">Messages</span>, counts, channels and timing for 1 year
             by default; the text itself is off by default and only stored if an admin enables it.
           </li>
           <li>
-            <span className="text-fg">Voice</span> — joins, channels and time in voice, kept
+            <span className="text-fg">Voice</span>, joins, channels and time in voice, kept
             7 days.
           </li>
           <li>
-            <span className="text-fg">Presence</span> — status, games and apps, and when
+            <span className="text-fg">Presence</span>, status, games and apps, and when
             profiles change, kept 14 days.
           </li>
         </ul>
