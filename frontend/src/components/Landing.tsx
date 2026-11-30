@@ -89,6 +89,9 @@ export function Landing() {
         <Link href="/privacy" className="hover:text-fg">
           Privacy · Terms
         </Link>
+        <p>
+          Beta version. A student and hobby project with no uptime or continuity guarantees. Data may be deleted and features changed without notice.
+        </p>
       </footer>
     </main>
   )
