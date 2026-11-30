@@ -7,7 +7,7 @@
 # Set in Coolify (Environment Variables): DISCORD_TOKEN, POSTGRES_PASSWORD and optionally
 # DISCORD_DEVELOPMENT_GUILD_ID (comma-separated guild IDs for instant slash commands).
 # Dashboard login: JWT_SECRET (32+ random characters), DISCORD_CLIENT_ID,
-# DISCORD_CLIENT_SECRET and PUBLIC_URL (e.g. https://sogga.wsparcie.dev). Until all are
+# DISCORD_CLIENT_SECRET and PUBLIC_URL (e.g. https://guildseer.ksztabert.eu). Until all are
 # set, login is off and the API answers 401; the bot runs either way.
 # AI (/ask, /summary, mentions, dashboard summaries): GEMINI_API_KEY and optionally
 # GEMINI_MODEL (default gemini-2.5-flash). Without the key the AI commands say it is off.
@@ -56,7 +56,7 @@ services:
     build:
       context: ./frontend
     restart: unless-stopped
-    # Reached through NPM (sogga.wsparcie.dev), which terminates TLS.
+    # Reached through NPM (guildseer.ksztabert.eu), which terminates TLS.
     ports:
       - '3000:3000'
     depends_on:
