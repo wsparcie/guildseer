@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Legal, Section } from '@/components/Legal'
 
 export const metadata: Metadata = {
-  title: 'SOGGA — Privacy Policy',
+  title: 'SOGGA: Privacy Policy',
   robots: { index: false, follow: false },
 }
 
@@ -66,9 +66,9 @@ export default function PrivacyPage() {
 
       <Section title="Your choices">
         <ul className="flex flex-col gap-1.5">
-          <li><code className="chip">/privacy</code> — see this summary in Discord.</li>
-          <li><code className="chip">/forget-me</code> — delete your data on a server and stop being tracked there.</li>
-          <li><code className="chip">/forget</code> — clear the AI&apos;s memory of you on a server.</li>
+          <li><code className="chip">/privacy</code>: see this summary in Discord.</li>
+          <li><code className="chip">/forget-me</code>: delete your data on a server and stop being tracked there.</li>
+          <li><code className="chip">/forget</code>: clear the AI&apos;s memory of you on a server.</li>
           <li>Removing SOGGA from a server deletes all of that server&apos;s data.</li>
         </ul>
       </Section>

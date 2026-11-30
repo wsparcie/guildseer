@@ -1,4 +1,4 @@
-# SOGGA — Privacy Policy
+# SOGGA: Privacy Policy
 
 SOGGA is a Discord bot that records activity on Discord servers for the people who
 run those servers, and shows it on a private dashboard. This policy explains what is
@@ -14,17 +14,17 @@ Contact: [privacy@ksztabert.eu](mailto:privacy@ksztabert.eu).
 
 For each server SOGGA is invited to, it records:
 
-- **Users** — Discord user id, username/tag, avatar, current status, custom status and
+- **Users**: Discord user id, username/tag, avatar, current status, custom status and
   activity (e.g. the game or app someone is using), plus a log of when those fields
   change.
-- **Memberships** — which users are members of a server, when they joined, and their
+- **Memberships**: which users are members of a server, when they joined, and their
   roles.
-- **Messages** — message id, author, channel, timestamp and attachment metadata. The
+- **Messages**: message id, author, channel, timestamp and attachment metadata. The
   text content is stored only if a server admin opts in (off by default).
-- **Voice states** — channel, mute/deafen state, camera and streaming state, with a
+- **Voice states**: channel, mute/deafen state, camera and streaming state, with a
   timestamp.
-- **Servers** — name, description, channels and roles, with a log of changes.
-- **AI memory** — a per-member, per-server note store and short conversation history,
+- **Servers**: name, description, channels and roles, with a log of changes.
+- **AI memory**: a per-member, per-server note store and short conversation history,
   used only by the AI assistant. Server notes are set by the server admins via `/config`.
 
 The bot uses the Discord privileged intents `MessageContent`, `GuildPresences` and
@@ -63,9 +63,9 @@ A cleanup job runs daily and deletes data older than these limits.
 
 ## Your choices
 
-- `/privacy` — see this summary in Discord.
-- `/forget-me` — delete all of your data on that server and stop being tracked there.
-- `/forget` — clear the AI's memory of your conversations and notes on that server.
+- `/privacy`: see this summary in Discord.
+- `/forget-me`: delete all of your data on that server and stop being tracked there.
+- `/forget`: clear the AI's memory of your conversations and notes on that server.
 - When SOGGA is removed from a server, **all** of that server's data is deleted.
 
 ## Where the data lives
@@ -76,11 +76,11 @@ Gemini for the AI summaries; see below).
 
 ## Recipients
 
-- **Discord** — the source of the data and the platform the bot runs on.
-- **Google Gemini** — only for AI features: aggregated activity numbers and, when
+- **Discord**: the source of the data and the platform the bot runs on.
+- **Google Gemini**: only for AI features: aggregated activity numbers and, when
   asked, your notes. It does not send message contents. If the AI is disabled
   (`GEMINI_API_KEY` unset), nothing is sent.
-- **Cloudflare** — carries the dashboard traffic and keeps network, security and access
+- **Cloudflare**: carries the dashboard traffic and keeps network, security and access
   logs that include IP addresses.
 
 Nothing is sold, and there are no analytics or advertising trackers.

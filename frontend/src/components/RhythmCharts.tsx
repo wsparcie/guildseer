@@ -216,7 +216,7 @@ export function ActivityHeatmap({
               {row.map((count, hour) => (
                 <span
                   key={hour}
-                  title={`${WEEKDAYS[weekday]} ${hour}:00 — ${formatNumber(count)} messages`}
+                  title={`${WEEKDAYS[weekday]} ${hour}:00, ${formatNumber(count)} messages`}
                   className="h-4 bg-patina"
                   style={{
                     opacity: count === 0 ? 0.05 : 0.18 + 0.82 * (count / max),

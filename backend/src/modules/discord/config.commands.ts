@@ -144,7 +144,7 @@ export class ConfigCommands {
             `${en ? 'message content' : 'treść wiadomości'}: ${profile.storeContent ? 'on' : 'off'}`,
             `${en ? 'retention' : 'retencja'}: ${profile.retentionDays} ${en ? 'days' : 'dni'}`,
             `${en ? 'skip NSFW' : 'pomiń NSFW'}: ${profile.skipNsfw ? 'on' : 'off'}`,
-            `${en ? 'excluded channels' : 'wykluczone kanały'}: ${profile.excludedChannelIds.length ? profile.excludedChannelIds.map((id) => `<#${id}>`).join(', ') : '—'}`,
+            `${en ? 'excluded channels' : 'wykluczone kanały'}: ${profile.excludedChannelIds.length ? profile.excludedChannelIds.map((id) => `<#${id}>`).join(', ') : '-'}`,
           ].join('\n'),
         },
         {
@@ -156,7 +156,7 @@ export class ConfigCommands {
                 .map((n) => `• ${n.text}`)
                 .join('\n')
                 .slice(0, 1000)
-            : '—',
+            : '-',
         },
       );
     return interaction.reply({
