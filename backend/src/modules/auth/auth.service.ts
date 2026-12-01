@@ -5,8 +5,8 @@ import { randomBytes, timingSafeEqual } from 'crypto';
 import { RedisService } from '../database/redis.service';
 import { serializeCookie } from './cookies';
 
-export const SESSION_COOKIE = 'sogga_session';
-export const STATE_COOKIE = 'sogga_oauth_state';
+export const SESSION_COOKIE = 'guildseer_session';
+export const STATE_COOKIE = 'guildseer_oauth_state';
 const SESSION_SECONDS = 12 * 60 * 60;
 const STATE_SECONDS = 10 * 60;
 const DISCORD = 'https://discord.com';

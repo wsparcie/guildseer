@@ -11,7 +11,7 @@ const pl = {
     `Kanały głosowe: ${joins} wejść, ${members} osób`,
   statsTitle: (guild: string, days: number) =>
     `📊 ${guild}: ostatnie ${days} dni`,
-  statsFooter: 'Sogga • /top ranking • /summary podsumowanie AI',
+  statsFooter: 'Guildseer • /top ranking • /summary podsumowanie AI',
   topTitle: (guild: string, days: number) =>
     `🏆 Najaktywniejsi na ${guild}: ${days} dni`,
   pong: (
@@ -29,7 +29,7 @@ const pl = {
   aiBusy: 'Za dużo pytań naraz: spróbuj za kilka minut.',
   aiFailed: 'AI nie odpowiada. Spróbuj ponownie za chwilę.',
   mentionHint:
-    'Napisz pytanie po wzmiance, np. „@Sogga kto był najaktywniejszy w tym tygodniu?”',
+    'Napisz pytanie po wzmiance, np. „@Guildseer kto był najaktywniejszy w tym tygodniu?”',
   othersNeedManage:
     'Podsumowanie innego członka wymaga uprawnienia Zarządzanie serwerem.',
   forgotten: (messages: number, notes: number) =>
@@ -37,7 +37,7 @@ const pl = {
   configSaved: 'Zapisane.',
   notesCleared: (n: number) => `Usunięto ${n} notatek o serwerze.`,
   privacy:
-    'Sogga rejestruje na tym serwerze aktywność i zmiany, aby administratorzy widzieli statystyki i podsumowania:\n' +
+    'Guildseer rejestruje na tym serwerze aktywność i zmiany, aby administratorzy widzieli statystyki i podsumowania:\n' +
     '• wiadomości: autor, kanał i czas; treść tylko jeśli administrator włączy (domyślnie wyłączone); wiadomości są usuwane po czasie retencji (domyślnie 1 rok)\n' +
     '• stany głosowe (kanał, wyciszenie, kamera, streaming), 7 dni\n' +
     '• zmiany profili i statusy, 14 dni\n' +
@@ -48,7 +48,7 @@ const pl = {
   forgetMeDone: (messages: number, voice: number, notes: number, ai: number) =>
     `🧹 Usunąłem Twoje dane na tym serwerze: ${messages} wiadomości, ${voice} stanów głosowych, ${notes} notatek, ${ai} wiadomości AI. Nie będę Cię już śledzić.`,
   joinNotice:
-    'Cześć! Jestem Sogga i rejestruję aktywność tego serwera dla administratorów (wiadomości, głos, statusy). Szczegóły i retencja: /privacy. Swoje dane usuniesz przez /forget-me.',
+    'Cześć! Jestem Guildseer i rejestruję aktywność tego serwera dla administratorów (wiadomości, głos, statusy). Szczegóły i retencja: /privacy. Swoje dane usuniesz przez /forget-me.',
 };
 
 type Messages = typeof pl;
@@ -65,7 +65,7 @@ const en: Messages = {
   voiceChannels: (joins, members) =>
     `Voice channels: ${joins} joins, ${members} people`,
   statsTitle: (guild, days) => `📊 ${guild}: last ${days} days`,
-  statsFooter: 'Sogga • /top leaderboard • /summary AI summary',
+  statsFooter: 'Guildseer • /top leaderboard • /summary AI summary',
   topTitle: (guild, days) => `🏆 Most active on ${guild}: ${days} days`,
   pong: (ws, roundtrip, db, redis, uptime) =>
     `🏓 Pong!\nGateway: ${ws} ms · reply: ${roundtrip} ms · database: ${db} ms · Redis: ${redis} ms · up for ${uptime}`,
@@ -75,7 +75,7 @@ const en: Messages = {
   aiBusy: 'Too many questions at once: try again in a few minutes.',
   aiFailed: 'The AI is not answering. Try again in a moment.',
   mentionHint:
-    'Put your question after the mention, e.g. "@Sogga who was most active this week?"',
+    'Put your question after the mention, e.g. "@Guildseer who was most active this week?"',
   othersNeedManage:
     'Summarising another member needs the Manage Server permission.',
   forgotten: (messages, notes) =>
@@ -83,7 +83,7 @@ const en: Messages = {
   configSaved: 'Saved.',
   notesCleared: (n) => `Deleted ${n} server notes.`,
   privacy:
-    'Sogga records activity and changes on this server so admins can see statistics and summaries:\n' +
+    'Guildseer records activity and changes on this server so admins can see statistics and summaries:\n' +
     '• messages: author, channel and time; text only if an admin turns it on (off by default); messages are deleted after the retention period (default 1 year)\n' +
     '• voice states (channel, mute, camera, streaming), 7 days\n' +
     '• profile changes and statuses, 14 days\n' +
@@ -94,7 +94,7 @@ const en: Messages = {
   forgetMeDone: (messages, voice, notes, ai) =>
     `🧹 I deleted your data on this server: ${messages} messages, ${voice} voice states, ${notes} notes, ${ai} AI messages. I will no longer track you.`,
   joinNotice:
-    "Hi! I'm Sogga and I record this server's activity for admins (messages, voice, statuses). Details and retention: /privacy. Delete your data with /forget-me.",
+    "Hi! I'm Guildseer and I record this server's activity for admins (messages, voice, statuses). Details and retention: /privacy. Delete your data with /forget-me.",
 };
 
 export function t(lang: string): Messages {

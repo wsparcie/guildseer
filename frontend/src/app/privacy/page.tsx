@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Legal, Section } from '@/components/Legal'
 
 export const metadata: Metadata = {
-  title: 'SOGGA: Privacy Policy',
+  title: 'Guildseer: Privacy Policy',
   robots: { index: false, follow: false },
 }
 
@@ -10,14 +10,14 @@ export default function PrivacyPage() {
   return (
     <Legal title="Privacy Policy">
       <p>
-        SOGGA is a Discord bot that records activity on servers for the people who run
+        Guildseer is a Discord bot that records activity on servers for the people who run
         them, and shows it on a private dashboard. This policy explains what is collected,
         why, how long it is kept, and how to delete it.
       </p>
 
       <Section title="Data controller">
         <p>
-          The operator of the SOGGA bot (the person who runs the bot and the dashboard).
+          The operator of the Guildseer bot (the person who runs the bot and the dashboard).
           Contact: <a href="mailto:privacy@ksztabert.eu" className="underline">privacy@ksztabert.eu</a>.
         </p>
       </Section>
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
           <li><code className="chip">/privacy</code>: see this summary in Discord.</li>
           <li><code className="chip">/forget-me</code>: delete your data on a server and stop being tracked there.</li>
           <li><code className="chip">/forget</code>: clear the AI&apos;s memory of you on a server.</li>
-          <li>Removing SOGGA from a server deletes all of that server&apos;s data.</li>
+          <li>Removing Guildseer from a server deletes all of that server&apos;s data.</li>
         </ul>
       </Section>
 

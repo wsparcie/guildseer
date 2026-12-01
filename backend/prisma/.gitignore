@@ -1,6 +1,5 @@
  
 #============ PRISMA .gitignore ============
-# sogga-bot/backend/prisma/.gitignore
 
 # Prisma migrations (keep structure, ignore content for security)
 migrations/*/migration.sql

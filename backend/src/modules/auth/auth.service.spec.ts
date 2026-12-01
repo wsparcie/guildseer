@@ -8,7 +8,7 @@ export function fakeConfig(overrides: Record<string, string> = {}) {
     JWT_SECRET: SECRET,
     'discord.clientId': 'client-id',
     'discord.clientSecret': 'client-secret',
-    PUBLIC_URL: 'https://sogga.example/',
+    PUBLIC_URL: 'https://guildseer.example/',
     ...overrides,
   };
   return { get: (key: string) => values[key] } as any;
@@ -61,7 +61,7 @@ describe('AuthService', () => {
       'https://discord.com/oauth2/authorize',
     );
     expect(url.searchParams.get('redirect_uri')).toBe(
-      'https://sogga.example/auth/discord/callback',
+      'https://guildseer.example/auth/discord/callback',
     );
     expect(url.searchParams.get('scope')).toBe('identify guilds');
     expect(url.searchParams.get('state')).toBe('st4te');
@@ -131,7 +131,7 @@ describe('AuthService', () => {
 
   it('marks cookies HttpOnly, SameSite=Lax and Secure over https', () => {
     const cookie = service.sessionCookie('t');
-    expect(cookie).toContain('sogga_session=t');
+    expect(cookie).toContain('guildseer_session=t');
     expect(cookie).toContain('HttpOnly');
     expect(cookie).toContain('SameSite=Lax');
     expect(cookie).toContain('Secure');
@@ -171,7 +171,7 @@ describe('AuthService', () => {
     const body = fetchMock.mock.calls[0][1]?.body as URLSearchParams;
     expect(body.get('code')).toBe('code1');
     expect(body.get('redirect_uri')).toBe(
-      'https://sogga.example/auth/discord/callback',
+      'https://guildseer.example/auth/discord/callback',
     );
     expect(fetchMock.mock.calls[1][1]?.headers).toEqual({
       Authorization: 'Bearer at',

@@ -1,4 +1,4 @@
-# SOGGA: Status
+# Guildseer: Status
 
 A private Discord analytics bot for communities you run. NestJS + Necord backend
 (Discord gateway, slash commands, Gemini AI), Prisma + PostgreSQL/TimescaleDB, Redis,
@@ -26,7 +26,7 @@ session for the account (per-user epoch in Redis).
 
 ## Public pages
 
-The frontend serves a public landing page at `/` (what SOGGA tracks, privacy promise,
+The frontend serves a public landing page at `/` (what Guildseer tracks, privacy promise,
 "Sign in" and "Add to Discord" when `NEXT_PUBLIC_DISCORD_CLIENT_ID` is set) plus
 `/privacy` and `/terms`. The dashboard is at `/dashboard`, behind the Discord login.
 

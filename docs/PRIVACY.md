@@ -1,18 +1,18 @@
-# SOGGA: Privacy Policy
+# Guildseer: Privacy Policy
 
-SOGGA is a Discord bot that records activity on Discord servers for the people who
+Guildseer is a Discord bot that records activity on Discord servers for the people who
 run those servers, and shows it on a private dashboard. This policy explains what is
 collected, why, how long it is kept, and how to delete it.
 
 ## Data controller
 
-The operator of the SOGGA bot (the person who runs the bot and the dashboard).
+The operator of the Guildseer bot (the person who runs the bot and the dashboard).
 
 Contact: [privacy@ksztabert.eu](mailto:privacy@ksztabert.eu).
 
 ## What we collect
 
-For each server SOGGA is invited to, it records:
+For each server Guildseer is invited to, it records:
 
 - **Users**: Discord user id, username/tag, avatar, current status, custom status and
   activity (e.g. the game or app someone is using), plus a log of when those fields
@@ -66,7 +66,7 @@ A cleanup job runs daily and deletes data older than these limits.
 - `/privacy`: see this summary in Discord.
 - `/forget-me`: delete all of your data on that server and stop being tracked there.
 - `/forget`: clear the AI's memory of your conversations and notes on that server.
-- When SOGGA is removed from a server, **all** of that server's data is deleted.
+- When Guildseer is removed from a server, **all** of that server's data is deleted.
 
 ## Where the data lives
 

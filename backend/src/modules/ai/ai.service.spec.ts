@@ -161,7 +161,7 @@ describe('AiService.ask', () => {
     ...ctx,
     guildName: 'The Aslume',
     username: 'ola',
-    botName: 'Sogga',
+    botName: 'Guildseer',
     question: 'Kto był najaktywniejszy?',
   };
 
@@ -393,7 +393,7 @@ describe('GeminiClient', () => {
 describe('prompts', () => {
   it('carries language, tone and both kinds of notes', () => {
     const prompt = chatSystemPrompt({
-      botName: 'Sogga',
+      botName: 'Guildseer',
       guildName: 'The Aslume',
       username: 'ola',
       canManage: true,

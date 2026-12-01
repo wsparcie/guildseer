@@ -74,7 +74,7 @@ describe('DiscordGateway', () => {
 
   function ready() {
     const client = {
-      user: { username: 'Sogga' },
+      user: { username: 'Guildseer' },
       guilds: { cache: new Collection([['g1', guild]]) },
     };
     return gateway.onReady([client] as any);
