@@ -14,7 +14,7 @@ export class PrivacyCommands {
 
   @SlashCommand({
     name: 'privacy',
-    description: 'What Sogga stores about you and for how long',
+    description: 'What Guildseer stores about you and for how long',
     contexts: [InteractionContextType.Guild],
   })
   public async onPrivacy(@Context() [interaction]: SlashCommandContext) {

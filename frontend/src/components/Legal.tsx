@@ -11,7 +11,7 @@ export function Legal({
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-12 pb-40 sm:px-6">
       <header className="flex flex-col gap-2">
         <Link href="/" className="text-sm text-fg-faint hover:text-fg">
-          ← SOGGA
+          ← Guildseer
         </Link>
         <h1 className="wordmark text-3xl">{title}</h1>
         <div className="rule w-full" aria-hidden />

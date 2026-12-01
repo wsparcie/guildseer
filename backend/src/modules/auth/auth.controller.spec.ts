@@ -34,7 +34,7 @@ describe('AuthController', () => {
   afterEach(() => jest.restoreAllMocks());
 
   const withState = (state: string) => ({
-    headers: { cookie: `sogga_oauth_state=${state}` },
+    headers: { cookie: `guildseer_oauth_state=${state}` },
   });
 
   it('login sets the state cookie and redirects to Discord', () => {
@@ -42,7 +42,7 @@ describe('AuthController', () => {
     controller.login(reply);
     expect(reply.statusCode).toBe(302);
     const state = new URL(reply.headers.Location).searchParams.get('state');
-    expect(reply.headers['Set-Cookie']).toContain(`sogga_oauth_state=${state}`);
+    expect(reply.headers['Set-Cookie']).toContain(`guildseer_oauth_state=${state}`);
   });
 
   it('login answers 503 when the dashboard is not configured', () => {
@@ -63,7 +63,7 @@ describe('AuthController', () => {
     const reply = fakeReply();
     await controller.callback(withState('a') as any, reply, 'code', 'b');
     expect(reply.headers.Location).toBe(
-      'https://sogga.example/login?error=state',
+      'https://guildseer.example/login?error=state',
     );
     expect(login).not.toHaveBeenCalled();
   });
@@ -78,9 +78,9 @@ describe('AuthController', () => {
     });
     const reply = fakeReply();
     await controller.callback(withState('s') as any, reply, 'code', 's');
-    expect(reply.headers.Location).toBe('https://sogga.example/dashboard');
+    expect(reply.headers.Location).toBe('https://guildseer.example/dashboard');
     const session = (reply.headers['Set-Cookie'] as string[]).find((c) =>
-      c.startsWith('sogga_session='),
+      c.startsWith('guildseer_session='),
     );
     const token = decodeURIComponent(session!.split(';')[0].split('=')[1]);
     expect(auth.verifySession(token)).toEqual({
@@ -99,7 +99,7 @@ describe('AuthController', () => {
     const reply = fakeReply();
     await controller.callback(withState('s') as any, reply, 'code', 's');
     expect(reply.headers.Location).toBe(
-      'https://sogga.example/login?error=failed',
+      'https://guildseer.example/login?error=failed',
     );
   });
 
@@ -149,7 +149,7 @@ describe('SessionGuard', () => {
       guilds: [],
       adminGuilds: [],
     });
-    const { request, ctx } = context(`other=1; sogga_session=${token}`);
+    const { request, ctx } = context(`other=1; guildseer_session=${token}`);
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
     expect(request.user.id).toBe('222');
   });
@@ -159,7 +159,7 @@ describe('SessionGuard', () => {
       UnauthorizedException,
     );
     await expect(
-      guard.canActivate(context('sogga_session=garbage').ctx),
+      guard.canActivate(context('guildseer_session=garbage').ctx),
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

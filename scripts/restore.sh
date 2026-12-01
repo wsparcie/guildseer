@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Restore a SOGGA dump produced by scripts/backup.sh into DATABASE_URL.
+# Restore a Guildseer dump produced by scripts/backup.sh into DATABASE_URL.
 #
 # Usage:
-#   RESTORE_FORCE=1 DATABASE_URL=postgresql://... ./scripts/restore.sh backups/sogga-....sql.gz
+#   RESTORE_FORCE=1 DATABASE_URL=postgresql://... ./scripts/restore.sh backups/guildseer-....sql.gz
 #
 # This overwrites the target database, so it refuses to run without RESTORE_FORCE=1.
 # For a TimescaleDB database, run the restore with Timescale's helpers so hypertables

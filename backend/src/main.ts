@@ -30,7 +30,7 @@ async function bootstrap() {
 
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
-      .setTitle('SOGGA Bot API')
+      .setTitle('Guildseer API')
       .setDescription('Discord bot API for guild and user tracking')
       .setVersion('1.0')
       .build();
@@ -41,7 +41,7 @@ async function bootstrap() {
 
   const port = process.env.PORT || 3001;
   await app.listen(port, '0.0.0.0');
-  console.log(`🚀 Application is running on: http://localhost:${port}`);
+  console.log(`Application is running on: http://localhost:${port}`);
 }
 
 bootstrap();

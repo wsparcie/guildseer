@@ -46,7 +46,7 @@ export function Dashboard() {
           <div className="flex items-center gap-4">
             <Emblem className="h-11 w-11 shrink-0 text-fg" />
             <div className="flex flex-col gap-1">
-              <h1 className="wordmark text-xl leading-none sm:text-2xl">Arkham Archive</h1>
+              <h1 className="wordmark text-xl leading-none sm:text-2xl">Guildseer</h1>
               <span className="eyebrow">Discord activity</span>
             </div>
           </div>

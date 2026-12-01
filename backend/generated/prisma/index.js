@@ -231,7 +231,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/home/master/Documents/github/sogga_bot/backend/generated/prisma",
+      "value": "/app/backend/generated/prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -245,7 +245,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/home/master/Documents/github/sogga_bot/backend/prisma/schema.prisma",
+    "sourceFilePath": "/app/backend/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {

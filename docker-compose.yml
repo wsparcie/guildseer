@@ -2,9 +2,9 @@ services:
   postgres-main:
     image: timescale/timescaledb:latest-pg15
     environment:
-      POSTGRES_DB: sogga_main
-      POSTGRES_USER: sogga_user
-      POSTGRES_PASSWORD: sogga_password
+      POSTGRES_DB: guildseer_main
+      POSTGRES_USER: guildseer_user
+      POSTGRES_PASSWORD: guildseer_password
     ports:
       - '5432:5432'
     volumes:
@@ -13,9 +13,9 @@ services:
   postgres-latest:
     image: timescale/timescaledb:latest-pg15
     environment:
-      POSTGRES_DB: sogga_latest
-      POSTGRES_USER: sogga_user
-      POSTGRES_PASSWORD: sogga_password
+      POSTGRES_DB: guildseer_latest
+      POSTGRES_USER: guildseer_user
+      POSTGRES_PASSWORD: guildseer_password
     ports:
       - '5433:5432'
     volumes:
@@ -24,9 +24,9 @@ services:
   postgres-live:
     image: timescale/timescaledb:latest-pg15
     environment:
-      POSTGRES_DB: sogga_live
-      POSTGRES_USER: sogga_user
-      POSTGRES_PASSWORD: sogga_password
+      POSTGRES_DB: guildseer_live
+      POSTGRES_USER: guildseer_user
+      POSTGRES_PASSWORD: guildseer_password
     ports:
       - '5434:5432'
     volumes:
