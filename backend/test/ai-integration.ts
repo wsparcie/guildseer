@@ -200,7 +200,7 @@ async function main() {
     canManage: false,
     guildName: 'Test Guild',
     username: 'ola',
-    botName: 'Sogga',
+    botName: 'Guildseer',
     question: 'Ile było wiadomości?',
   });
   show('answer', answer);

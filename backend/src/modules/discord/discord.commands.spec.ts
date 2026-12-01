@@ -66,12 +66,12 @@ describe('DiscordCommands', () => {
   it('/help lists the commands in the server language', async () => {
     await commands.onHelp([interaction]);
     const embed = reply().embeds[0].toJSON();
-    expect(embed.title).toBe('Sogga: commands');
+    expect(embed.title).toBe('Guildseer: commands');
     expect(embed.description).toContain('/ask question');
     profiles.get.mockResolvedValue({ language: 'pl' });
     interaction.reply.mockClear();
     await commands.onHelp([interaction]);
-    expect(reply().embeds[0].toJSON().title).toBe('Sogga: komendy');
+    expect(reply().embeds[0].toJSON().title).toBe('Guildseer: komendy');
   });
 
   it('/stats builds the widget and is private unless asked to post', async () => {

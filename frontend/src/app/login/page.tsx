@@ -19,7 +19,7 @@ export default async function LoginPage({
       <section className="panel flex w-full max-w-sm flex-col items-center gap-6 px-8 py-9 text-center">
         <Emblem className="h-14 w-14 text-fg" />
         <div className="flex flex-col items-center gap-2">
-          <h1 className="wordmark text-2xl">Arkham Archive</h1>
+          <h1 className="wordmark text-2xl">Guildseer</h1>
           <p className="eyebrow">Discord activity</p>
         </div>
         <div className="rule w-full" aria-hidden />

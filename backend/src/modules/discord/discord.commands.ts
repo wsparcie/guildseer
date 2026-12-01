@@ -80,7 +80,7 @@ const COMMANDS: [string, string, string][] = [
     'ask the AI about the server or anything',
   ],
   [
-    '@Sogga …',
+    '@Guildseer …',
     'to samo przez wzmiankę na kanale',
     'the same by mentioning the bot',
   ],
@@ -154,7 +154,7 @@ export class DiscordCommands {
     const en = (await this.lang(interaction.guildId)) === 'en';
     const embed = new EmbedBuilder()
       .setColor(NES_BLUE)
-      .setTitle(en ? 'Sogga: commands' : 'Sogga: komendy')
+      .setTitle(en ? 'Guildseer: commands' : 'Guildseer: komendy')
       .setDescription(
         COMMANDS.map(([cmd, pl, eng]) => `**${cmd}**: ${en ? eng : pl}`).join(
           '\n',
@@ -162,8 +162,8 @@ export class DiscordCommands {
       )
       .setFooter({
         text: en
-          ? 'Sogga tracks server activity (no message contents in replies). Dashboard: guildseer.ksztabert.eu'
-          : 'Sogga śledzi aktywność serwera (bez treści wiadomości w odpowiedziach). Dashboard: guildseer.ksztabert.eu',
+          ? 'Guildseer tracks server activity (no message contents in replies). Dashboard: guildseer.ksztabert.eu'
+          : 'Guildseer śledzi aktywność serwera (bez treści wiadomości w odpowiedziach). Dashboard: guildseer.ksztabert.eu',
       });
     return interaction.reply({
       embeds: [embed],

@@ -12,8 +12,8 @@ export function Landing() {
     <main className="mx-auto flex max-w-3xl flex-col gap-10 px-4 pt-16 pb-40 sm:px-6">
       <header className="flex flex-col items-center gap-4 text-center">
         <Emblem className="h-14 w-14 text-fg" />
-        <h1 className="wordmark text-4xl">SOGGA</h1>
-        <p className="eyebrow">Arkham Archive · Discord activity</p>
+        <h1 className="wordmark text-4xl">Guildseer</h1>
+        <p className="eyebrow">Discord activity</p>
         <p className="max-w-xl text-fg-muted">
           Private analytics for the Discord communities you run. See when your server is
           alive, who keeps it going and how it grows, without selling or sharing

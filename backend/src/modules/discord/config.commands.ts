@@ -121,7 +121,7 @@ export class ConfigCommands {
     const en = profile.language === 'en';
     const embed = new EmbedBuilder()
       .setColor(NES_BLUE)
-      .setTitle(en ? 'Sogga settings' : 'Ustawienia Sogga')
+      .setTitle(en ? 'Guildseer settings' : 'Ustawienia Guildseer')
       .addFields(
         {
           name: en ? 'Language' : 'Język',

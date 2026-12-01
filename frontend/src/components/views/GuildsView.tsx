@@ -445,7 +445,7 @@ function GuildData({
     <Panel title="Your data">
       <div className="flex flex-col gap-4">
         <p className="text-sm text-fg-muted">
-          Download this server&apos;s stats, or remove everything SOGGA stores for it.
+          Download this server&apos;s stats, or remove everything Guildseer stores for it.
         </p>
         <div className="flex flex-wrap gap-2">
           <a className="btn" href={api.exportGuildUrl(guildId, 'json')} download>
@@ -466,7 +466,7 @@ function GuildData({
         ) : (
           <div className="flex flex-col gap-3 border border-crimson/40 p-3">
             <p className="text-sm text-crimson">
-              Delete all data SOGGA stores for {guildLabel}? This cannot be undone.
+              Delete all data Guildseer stores for {guildLabel}? This cannot be undone.
               While the bot stays on the server it will start recording again; remove
               the bot to stop it.
             </p>

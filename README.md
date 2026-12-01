@@ -26,7 +26,7 @@ AI: Google Gemini (`gemini-2.5-flash`, function calling)
 
 STYLE:
 
-stonowany motyw Gotham / Arkham: ciemne turkusowo-grafitowe tło, światło latarni (bursztyn) jako akcent, patyna dla danych; czytelny Inter, Cinzel tylko w nagłówkach; w tle sylwetka azylu, brama i deszcz
+stonowany motyw nocny: ciemne turkusowo-grafitowe tło, światło latarni (bursztyn) jako akcent, patyna dla danych; czytelny Inter, Cinzel tylko w nagłówkach; w tle sylwetka azylu, brama i deszcz
 
 DESCRIPTION:
 
@@ -126,7 +126,7 @@ DASHBOARD: (https://guildseer.ksztabert.eu, logowanie przez Discord, widzisz tyl
 
 FEATURES:
 
-- [x] integracja z Gemini AI z pamięcią dla każdego użytkownika korzystającego z interakcji: `/ask`, wzmianka `@Sogga`, odpowiedź na wiadomość bota kontynuuje rozmowę; pamięć osobno na każdym serwerze, `/forget` ją czyści
+- [x] integracja z Gemini AI z pamięcią dla każdego użytkownika korzystającego z interakcji: `/ask`, wzmianka `@Guildseer`, odpowiedź na wiadomość bota kontynuuje rozmowę; pamięć osobno na każdym serwerze, `/forget` ją czyści
 - [x] opisowe podsumowanie harmonogramów, działań i zachowań gildii i użytkowników z wykorzystaniem sztucznej inteligencji: `/summary [member]` i przycisk w dashboardzie
 - [x] sztuczna inteligencja z dostępem do bazy danych i interfejsu API Discord: narzędzia (function calling) do statystyk serwera, rytmu aktywności, rankingu, aktywności członka, profilu Discord, kanałów i ról; tylko odczyt, tylko bieżący serwer
 - [x] pomoc: `/help`
@@ -144,7 +144,7 @@ COMMANDS:
 | `/top [days]` | ranking najaktywniejszych (bez pingowania) | każdy |
 | `/activity member` | aktywność członka: wiadomości, pory, kanały, gry i aplikacje | Zarządzanie serwerem |
 | `/ask question [private]` | pytanie do AI o serwer albo o cokolwiek | każdy |
-| `@Sogga …` | to samo przez wzmiankę na kanale | każdy |
+| `@Guildseer …` | to samo przez wzmiankę na kanale | każdy |
 | `/summary [member]` | podsumowanie AI serwera, siebie albo (z uprawnieniem) innego członka | każdy |
 | `/forget` | AI zapomina Twoją rozmowę i notatki na tym serwerze | każdy |
 | `/privacy` | co bot o Tobie przechowuje i jak długo | każdy |
