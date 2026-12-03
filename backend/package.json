@@ -23,6 +23,10 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "ts-node prisma/seed.ts"
   },
+  "overrides": {
+    "ws": "^8.23.1",
+    "validator": "^13.15.35"
+  },
   "dependencies": {
     "@fastify/static": "^8.2.0",
     "@nestjs/common": "^11.0.1",
