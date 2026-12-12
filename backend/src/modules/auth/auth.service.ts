@@ -243,6 +243,8 @@ export class AuthService {
         return null;
       }
     } catch {
+      // Redis unavailable: fall back to the signature check (fail-open) so a Redis
+      // outage does not lock every user out; revocation applies once it is back.
     }
     const { epoch, ...user } = decoded;
     return user;
