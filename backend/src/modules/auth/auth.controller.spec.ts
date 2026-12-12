@@ -42,7 +42,9 @@ describe('AuthController', () => {
     controller.login(reply);
     expect(reply.statusCode).toBe(302);
     const state = new URL(reply.headers.Location).searchParams.get('state');
-    expect(reply.headers['Set-Cookie']).toContain(`guildseer_oauth_state=${state}`);
+    expect(reply.headers['Set-Cookie']).toContain(
+      `guildseer_oauth_state=${state}`,
+    );
   });
 
   it('login answers 503 when the dashboard is not configured', () => {

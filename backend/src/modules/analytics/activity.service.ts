@@ -273,6 +273,11 @@ export class ActivityService {
         }),
       ]);
     if (!user) return null;
+    // The user must belong to this guild. Without this, any caller holding an admin
+    // guild id could read another server's member's global profile/presence (the
+    // API summary route accepts an arbitrary userId); a non-member has no per-guild
+    // data to summarise, so return null rather than the global user row.
+    if (!membership) return null;
 
     const activities = new Map<string, number>();
     const onlineHours = new Array<number>(24).fill(0);

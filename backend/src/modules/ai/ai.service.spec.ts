@@ -1,4 +1,9 @@
-import { AiRateLimitError, AiService, AiUnavailableError } from './ai.service';
+import {
+  AiDisabledError,
+  AiRateLimitError,
+  AiService,
+  AiUnavailableError,
+} from './ai.service';
 import { AiTools } from './ai-tools';
 import { GeminiClient } from './gemini.client';
 import { chatSystemPrompt, summarySystemPrompt } from './prompts';
@@ -242,12 +247,19 @@ describe('AiService.ask', () => {
     expect(redis.incr).not.toHaveBeenCalled();
     expect(gemini.generate).not.toHaveBeenCalled();
   });
+
+  it('refuses when the guild admin turned AI off', async () => {
+    profiles.get.mockResolvedValue({ language: 'pl', aiEnabled: false });
+    await expect(service.ask(params)).rejects.toBeInstanceOf(AiDisabledError);
+    expect(gemini.generate).not.toHaveBeenCalled();
+  });
 });
 
 describe('AiService.summarize', () => {
   let gemini: any;
   let redis: any;
   let activity: any;
+  let profiles: any;
   let service: AiService;
 
   beforeEach(() => {
@@ -274,7 +286,7 @@ describe('AiService.summarize', () => {
       get: jest.fn().mockResolvedValue(null),
       set: jest.fn(),
     };
-    const profiles: any = {
+    profiles = {
       get: jest.fn().mockResolvedValue({ language: 'en', tone: 'friendly' }),
     };
     service = new AiService(
@@ -324,6 +336,15 @@ describe('AiService.summarize', () => {
     expect(text).toBe('cached text');
     expect(redis.incr).not.toHaveBeenCalled();
     expect(gemini.generate).not.toHaveBeenCalled();
+  });
+
+  it('refuses when the guild admin turned AI off (per-guild opt-out)', async () => {
+    profiles.get.mockResolvedValue({ language: 'en', aiEnabled: false });
+    await expect(
+      service.summarize({ guildId: 'g1', guildName: 'G', requesterId: 'u1' }),
+    ).rejects.toBeInstanceOf(AiDisabledError);
+    expect(gemini.generate).not.toHaveBeenCalled();
+    expect(redis.incr).not.toHaveBeenCalled();
   });
 });
 

@@ -1,43 +1,73 @@
+# Local development infrastructure only (see docker-compose.coolify.yml for deploy).
+# Databases and Redis are reachable only on the loopback interface, use credentials
+# from the environment (never committed), and run pinned image versions.
+#
+# Required (put them in a local `.env` next to this file, do not commit it):
+#   POSTGRES_PASSWORD=...
+#   REDIS_PASSWORD=...
 services:
   postgres-main:
-    image: timescale/timescaledb:latest-pg15
+    image: timescale/timescaledb:2.30.2-pg17
     environment:
       POSTGRES_DB: guildseer_main
       POSTGRES_USER: guildseer_user
-      POSTGRES_PASSWORD: guildseer_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5432:5432'
     volumes:
       - postgres_main_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U guildseer_user -d guildseer_main']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   postgres-latest:
-    image: timescale/timescaledb:latest-pg15
+    image: timescale/timescaledb:2.30.2-pg17
     environment:
       POSTGRES_DB: guildseer_latest
       POSTGRES_USER: guildseer_user
-      POSTGRES_PASSWORD: guildseer_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     ports:
-      - '5433:5432'
+      - '127.0.0.1:5433:5432'
     volumes:
       - postgres_latest_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U guildseer_user -d guildseer_latest']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   postgres-live:
-    image: timescale/timescaledb:latest-pg15
+    image: timescale/timescaledb:2.30.2-pg17
     environment:
       POSTGRES_DB: guildseer_live
       POSTGRES_USER: guildseer_user
-      POSTGRES_PASSWORD: guildseer_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     ports:
-      - '5434:5432'
+      - '127.0.0.1:5434:5432'
     volumes:
       - postgres_live_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U guildseer_user -d guildseer_live']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redis:
-    image: redis:alpine
+    image: redis:7.4.12-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    command: ['sh', '-c', 'exec redis-server --requirepass "$$REDIS_PASSWORD"']
     ports:
-      - '6379:6379'
+      - '127.0.0.1:6379:6379'
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli --no-auth-warning -a "$$REDIS_PASSWORD" ping | grep PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   postgres_main_data:

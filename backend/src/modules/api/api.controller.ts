@@ -5,6 +5,7 @@ import {
   Get,
   HttpException,
   HttpStatus,
+  Logger,
   MessageEvent,
   Param,
   Patch,
@@ -34,7 +35,7 @@ import { ApiService } from './api.service';
 import { SessionGuard } from '../auth/session.guard';
 import type { SessionUser } from '../auth/auth.service';
 import { ActivityService } from '../analytics/activity.service';
-import { AiRateLimitError, AiService } from '../ai/ai.service';
+import { AiDisabledError, AiRateLimitError, AiService } from '../ai/ai.service';
 import { LANGUAGES, TONES } from '../ai/guild-profile.service';
 import { PrivacyService } from '../database/privacy.service';
 
@@ -102,6 +103,8 @@ export class GuildSettingsDto {
 @Controller('api')
 @UseGuards(SessionGuard)
 export class ApiController {
+  private readonly logger = new Logger(ApiController.name);
+
   constructor(
     private apiService: ApiService,
     private activity: ActivityService,
@@ -178,10 +181,14 @@ export class ApiController {
       throw new HttpException(
         error instanceof AiRateLimitError
           ? 'Too many AI requests'
-          : 'The AI request failed',
+          : error instanceof AiDisabledError
+            ? 'AI is disabled for this server'
+            : 'The AI request failed',
         error instanceof AiRateLimitError
           ? HttpStatus.TOO_MANY_REQUESTS
-          : HttpStatus.BAD_GATEWAY,
+          : error instanceof AiDisabledError
+            ? HttpStatus.FORBIDDEN
+            : HttpStatus.BAD_GATEWAY,
       );
     }
   }
@@ -284,11 +291,14 @@ export class ApiController {
     @Body() body: GuildSettingsDto,
     @Req() request: AuthedRequest,
   ) {
-    return this.apiService.updateSettings(
-      guildId,
-      this.adminGuilds(request),
-      body,
-    );
+    return this.apiService
+      .updateSettings(guildId, this.adminGuilds(request), body)
+      .then((profile) => {
+        this.logger.log(
+          `Settings changed for guild ${guildId} by ${request.user.id}: ${Object.keys(body).join(',') || '(none)'}`,
+        );
+        return profile;
+      });
   }
 
   @Get('guilds/:guildId/channels/:channelId/messages')
@@ -320,6 +330,9 @@ export class ApiController {
       this.adminGuilds(request),
       format === 'csv' ? 'csv' : 'json',
     );
+    this.logger.log(
+      `Guild ${guildId} exported (${format === 'csv' ? 'csv' : 'json'}) by ${request.user.id}`,
+    );
     return reply
       .header('Content-Type', result.contentType)
       .header(
@@ -337,6 +350,9 @@ export class ApiController {
   ) {
     this.apiService.assertGuildPublic(guildId, this.adminGuilds(request));
     await this.privacy.deleteGuild(guildId);
+    this.logger.log(
+      `All data for guild ${guildId} deleted by ${request.user.id}`,
+    );
     return { deleted: true };
   }
 

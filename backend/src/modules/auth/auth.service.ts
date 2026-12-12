@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { randomBytes, timingSafeEqual } from 'crypto';
@@ -38,6 +38,8 @@ interface DiscordGuild {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private config: ConfigService,
     private jwt: JwtService,
@@ -212,7 +214,11 @@ export class AuthService {
           : [],
         epoch: Number(payload.epoch) || 0,
       };
-    } catch {
+    } catch (error) {
+      // Audit trail for invalid/expired/forged session tokens (never log the token).
+      this.logger.warn(
+        `Session token rejected: ${(error as Error).message ?? 'invalid token'}`,
+      );
       return null;
     }
   }
@@ -230,8 +236,15 @@ export class AuthService {
     try {
       const current =
         Number(await this.redis.get(this.epochKey(decoded.id))) || 0;
-      if (decoded.epoch !== current) return null;
+      if (decoded.epoch !== current) {
+        this.logger.warn(
+          `Session rejected for user ${decoded.id}: token epoch ${decoded.epoch} != current ${current}`,
+        );
+        return null;
+      }
     } catch {
+      // Redis unavailable: fall back to the signature check (fail-open) so a Redis
+      // outage does not lock every user out; revocation applies once it is back.
     }
     const { epoch, ...user } = decoded;
     return user;

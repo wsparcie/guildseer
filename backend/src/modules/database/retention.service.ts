@@ -101,7 +101,9 @@ export class RetentionService {
       },
     });
 
-    const aiCutoff = new Date(now.getTime() - RETENTION_DAYS.aiMessage * DAY_MS);
+    const aiCutoff = new Date(
+      now.getTime() - RETENTION_DAYS.aiMessage * DAY_MS,
+    );
     const deletedAiMessages = await this.prisma.aiMessage.deleteMany({
       where: {
         createdAt: { lt: aiCutoff },
@@ -137,6 +139,8 @@ export class RetentionService {
       select: { id: true },
     });
 
-    this.logger.log(`Found ${inactiveUsers.length} inactive users (report only)`);
+    this.logger.log(
+      `Found ${inactiveUsers.length} inactive users (report only)`,
+    );
   }
 }

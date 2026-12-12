@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   ChannelType,
   EmbedBuilder,
@@ -106,7 +106,22 @@ export class NsfwOptions {
 @ConfigCommand()
 @Injectable()
 export class ConfigCommands {
+  private readonly logger = new Logger(ConfigCommands.name);
+
   constructor(private profiles: GuildProfileService) {}
+
+  /** Applies a settings patch and records who changed what (audit trail). */
+  private async save(
+    interaction: { guildId: string | null; user: { id: string } },
+    patch: Parameters<GuildProfileService['update']>[1],
+  ) {
+    const guildId = interaction.guildId!;
+    const profile = await this.profiles.update(guildId, patch);
+    this.logger.log(
+      `Settings changed in guild ${guildId} by ${interaction.user.id}: ${Object.keys(patch).join(',')}`,
+    );
+    return profile;
+  }
 
   @Subcommand({
     name: 'show',
@@ -173,7 +188,7 @@ export class ConfigCommands {
     @Context() [interaction]: SlashCommandContext,
     @Options() { value }: LanguageOptions,
   ) {
-    await this.profiles.update(interaction.guildId!, { language: value });
+    await this.save(interaction, { language: value });
     return interaction.reply({
       content: t(value).configSaved,
       flags: MessageFlags.Ephemeral,
@@ -185,7 +200,7 @@ export class ConfigCommands {
     @Context() [interaction]: SlashCommandContext,
     @Options() { value }: ToneOptions,
   ) {
-    const profile = await this.profiles.update(interaction.guildId!, {
+    const profile = await this.save(interaction, {
       tone: value,
     });
     return interaction.reply({
@@ -202,7 +217,7 @@ export class ConfigCommands {
     @Context() [interaction]: SlashCommandContext,
     @Options() { enabled }: AiToggleOptions,
   ) {
-    const profile = await this.profiles.update(interaction.guildId!, {
+    const profile = await this.save(interaction, {
       aiEnabled: enabled,
     });
     return interaction.reply({
@@ -226,7 +241,7 @@ export class ConfigCommands {
       : current.aiChannelIds.includes(channel.id)
         ? current.aiChannelIds.filter((id) => id !== channel.id)
         : [...current.aiChannelIds, channel.id];
-    const profile = await this.profiles.update(guildId, { aiChannelIds: ids });
+    const profile = await this.save(interaction, { aiChannelIds: ids });
     return interaction.reply({
       content: t(profile.language).configSaved,
       flags: MessageFlags.Ephemeral,
@@ -243,6 +258,9 @@ export class ConfigCommands {
       this.profiles.clearGuildNotes(guildId),
       this.profiles.get(guildId),
     ]);
+    this.logger.log(
+      `Server notes cleared in guild ${guildId} by ${interaction.user.id} (${count})`,
+    );
     return interaction.reply({
       content: t(profile.language).notesCleared(count),
       flags: MessageFlags.Ephemeral,
@@ -257,7 +275,7 @@ export class ConfigCommands {
     @Context() [interaction]: SlashCommandContext,
     @Options() { enabled }: ContentOptions,
   ) {
-    const profile = await this.profiles.update(interaction.guildId!, {
+    const profile = await this.save(interaction, {
       storeContent: enabled,
     });
     return interaction.reply({
@@ -274,7 +292,7 @@ export class ConfigCommands {
     @Context() [interaction]: SlashCommandContext,
     @Options() { days }: RetentionOptions,
   ) {
-    const profile = await this.profiles.update(interaction.guildId!, {
+    const profile = await this.save(interaction, {
       retentionDays: days,
     });
     return interaction.reply({
@@ -291,7 +309,7 @@ export class ConfigCommands {
     @Context() [interaction]: SlashCommandContext,
     @Options() { skip }: NsfwOptions,
   ) {
-    const profile = await this.profiles.update(interaction.guildId!, {
+    const profile = await this.save(interaction, {
       skipNsfw: skip,
     });
     return interaction.reply({
@@ -315,7 +333,7 @@ export class ConfigCommands {
       : current.excludedChannelIds.includes(channel.id)
         ? current.excludedChannelIds.filter((id) => id !== channel.id)
         : [...current.excludedChannelIds, channel.id];
-    const profile = await this.profiles.update(guildId, {
+    const profile = await this.save(interaction, {
       excludedChannelIds: ids,
     });
     return interaction.reply({
