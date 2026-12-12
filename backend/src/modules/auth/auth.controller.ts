@@ -14,6 +14,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthService, STATE_COOKIE, type SessionUser } from './auth.service';
 import { readCookie } from './cookies';
 import { SessionGuard } from './session.guard';
+import { sanitizeLog } from '../../common/log-sanitize';
 
 @ApiExcludeController()
 @Controller('auth')
@@ -62,6 +63,11 @@ export class AuthController {
 
     const expected = readCookie(request.headers.cookie, STATE_COOKIE);
     if (!code || !this.auth.stateMatches(expected, state)) {
+      // Audit the failed login attempt (CSRF-state mismatch or missing code) without
+      // logging the sensitive values themselves.
+      this.logger.warn(
+        `OAuth callback rejected: state mismatch or missing code from ${sanitizeLog(request.ip)}`,
+      );
       return redirect('/login?error=state', [clearState]);
     }
 
@@ -74,7 +80,7 @@ export class AuthController {
     }
 
     this.logger.log(
-      `Dashboard login: ${user.username} (${user.id}, ${user.guilds.length} guilds)`,
+      `Dashboard login: ${sanitizeLog(user.username)} (${user.id}, ${user.guilds.length} guilds) from ${sanitizeLog(request.ip)}`,
     );
     const epoch = await this.auth.currentEpoch(user.id);
     return redirect('/dashboard', [

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -23,6 +23,8 @@ import { NES_BLUE } from './widgets';
 
 @Injectable()
 export class SetupCommands {
+  private readonly logger = new Logger(SetupCommands.name);
+
   constructor(private profiles: GuildProfileService) {}
 
   @SlashCommand({
@@ -111,7 +113,20 @@ export class SetupCommands {
         flags: MessageFlags.Ephemeral,
       });
     }
+    // A component click does not re-check the slash command's defaultMemberPermissions,
+    // so re-validate Manage Server here; otherwise a user who kept the ephemeral panel
+    // after losing the permission could still change the server's settings.
+    if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+      const lang = (await this.profiles.get(interaction.guildId)).language;
+      return interaction.reply({
+        content: t(lang).manageOnly,
+        flags: MessageFlags.Ephemeral,
+      });
+    }
     const profile = await this.profiles.update(interaction.guildId, patch);
+    this.logger.log(
+      `Setup changed in guild ${interaction.guildId} by ${interaction.user.id}: ${Object.keys(patch).join(',')}`,
+    );
     return interaction.update(this.render(profile));
   }
 

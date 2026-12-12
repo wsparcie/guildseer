@@ -32,6 +32,7 @@ const pl = {
     'Napisz pytanie po wzmiance, np. „@Guildseer kto był najaktywniejszy w tym tygodniu?”',
   othersNeedManage:
     'Podsumowanie innego członka wymaga uprawnienia Zarządzanie serwerem.',
+  manageOnly: 'Zmiana ustawień wymaga uprawnienia Zarządzanie serwerem.',
   forgotten: (messages: number, notes: number) =>
     `🧹 Zapomniałem naszą rozmowę na tym serwerze (${messages} wiadomości) i ${notes} notatek o Tobie.`,
   configSaved: 'Zapisane.',
@@ -78,6 +79,7 @@ const en: Messages = {
     'Put your question after the mention, e.g. "@Guildseer who was most active this week?"',
   othersNeedManage:
     'Summarising another member needs the Manage Server permission.',
+  manageOnly: 'Changing settings needs the Manage Server permission.',
   forgotten: (messages, notes) =>
     `🧹 I forgot our conversation on this server (${messages} messages) and ${notes} notes about you.`,
   configSaved: 'Saved.',

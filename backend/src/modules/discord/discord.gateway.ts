@@ -13,6 +13,7 @@ import { DiscordService } from './discord.service';
 import { PrivacyService } from '../database/privacy.service';
 import { GuildProfileService } from '../ai/guild-profile.service';
 import { t } from './messages';
+import { sanitizeLog } from '../../common/log-sanitize';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
@@ -49,7 +50,7 @@ export class DiscordGateway {
   @On('guildCreate')
   public async onGuildJoin(@Context() [guild]: [Guild]): Promise<void> {
     this.logger.log(
-      `Joined guild: ${guild.name} (${guild.memberCount} members)`,
+      `Joined guild: ${sanitizeLog(guild.name)} (${guild.memberCount} members)`,
     );
     await this.discordService.syncGuild(guild);
     await this.syncAllMembers(guild);
@@ -62,7 +63,7 @@ export class DiscordGateway {
     if (!channel?.isTextBased()) return;
     await channel.send(t('pl').joinNotice).catch((error: unknown) => {
       this.logger.warn(
-        `Could not send the join notice in ${guild.name}: ${(error as Error).message}`,
+        `Could not send the join notice in ${sanitizeLog(guild.name)}: ${(error as Error).message}`,
       );
     });
   }
@@ -70,7 +71,7 @@ export class DiscordGateway {
   @On('guildDelete')
   public async onGuildLeave(@Context() [guild]: [Guild]): Promise<void> {
     this.logger.log(
-      `Removed from guild ${guild.name} (${guild.id}): deleting data`,
+      `Removed from guild ${sanitizeLog(guild.name)} (${guild.id}): deleting data`,
     );
     await this.privacy.deleteGuild(guild.id);
   }
@@ -230,7 +231,7 @@ export class DiscordGateway {
 
   private queueAllGuildMembers(guild: Guild): void {
     this.logger.log(
-      `Guild ${guild.name} members will be synced as they become active`,
+      `Guild ${sanitizeLog(guild.name)} members will be synced as they become active`,
     );
   }
 
@@ -250,7 +251,10 @@ export class DiscordGateway {
     try {
       members = await guild.members.fetch({ withPresences: true });
     } catch (error) {
-      this.logger.error(`Failed to fetch members of ${guild.name}:`, error);
+      this.logger.error(
+        `Failed to fetch members of ${sanitizeLog(guild.name)}:`,
+        error,
+      );
       return;
     }
 
@@ -265,13 +269,13 @@ export class DiscordGateway {
         synced++;
       } catch (error) {
         this.logger.error(
-          `Failed to sync member ${member.id} of ${guild.name}:`,
+          `Failed to sync member ${member.id} of ${sanitizeLog(guild.name)}:`,
           error,
         );
       }
     }
     this.logger.log(
-      `Synced ${synced}/${members.size} members of ${guild.name}`,
+      `Synced ${synced}/${members.size} members of ${sanitizeLog(guild.name)}`,
     );
   }
 

@@ -19,6 +19,8 @@ describe('SetupCommands', () => {
 
   const interaction = () => ({
     guildId: 'g1' as string | null,
+    user: { id: 'u1' },
+    memberPermissions: { has: jest.fn().mockReturnValue(true) },
     reply: jest.fn().mockResolvedValue(undefined),
     update: jest.fn().mockResolvedValue(undefined),
   });
@@ -79,5 +81,15 @@ describe('SetupCommands', () => {
       expect.objectContaining({ flags: MessageFlags.Ephemeral }),
     );
     expect(profiles.get).not.toHaveBeenCalled();
+  });
+
+  it('refuses a button click without Manage Server', async () => {
+    const i = interaction();
+    i.memberPermissions.has.mockReturnValue(false);
+    await commands.onAiOff([i] as any);
+    expect(i.reply).toHaveBeenCalledWith(
+      expect.objectContaining({ flags: MessageFlags.Ephemeral }),
+    );
+    expect(profiles.update).not.toHaveBeenCalled();
   });
 });
