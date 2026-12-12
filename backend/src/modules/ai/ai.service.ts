@@ -25,6 +25,8 @@ const DAY_SECONDS = 25 * 60 * 60; // a little over a day so date keys expire
 
 export class AiUnavailableError extends Error {}
 export class AiRateLimitError extends Error {}
+/** The guild's admin turned AI off for this server (`GuildProfile.aiEnabled`). */
+export class AiDisabledError extends Error {}
 
 export interface AskParams extends ToolContext {
   guildName: string;
@@ -89,10 +91,14 @@ export class AiService {
 
   async ask(p: AskParams): Promise<string> {
     this.assertEnabled();
+    const profile = await this.profiles.get(p.guildId);
+    // Per-guild opt-out: an admin can disable AI for this server. Checked before any
+    // budget is spent so a disabled guild cannot be charged.
+    if (profile.aiEnabled === false)
+      throw new AiDisabledError('AI is disabled for this server');
     await this.enforceBudget(p.userId, p.guildId);
 
-    const [profile, guildNotes, userNotes, history] = await Promise.all([
-      this.profiles.get(p.guildId),
+    const [guildNotes, userNotes, history] = await Promise.all([
       this.profiles.guildNotes(p.guildId),
       this.profiles.userNotes(p.guildId, p.userId),
       this.memory.history(p.guildId, p.userId),
@@ -158,6 +164,10 @@ export class AiService {
   }): Promise<string> {
     this.assertEnabled();
     const profile = await this.profiles.get(p.guildId);
+    // Per-guild opt-out: the dashboard summary route must honour the same switch as
+    // the Discord commands, or an admin's "AI off" decision is silently bypassed.
+    if (profile.aiEnabled === false)
+      throw new AiDisabledError('AI is disabled for this server');
     const key = `ai:summary:${p.guildId}:${p.userId ?? 'server'}:${profile.language}`;
     const cached = await this.redis.get(key);
     if (cached) return cached;
@@ -255,7 +265,9 @@ export class AiService {
   }
 
   private async limit(key: string, max: number, windowSeconds: number) {
-    if ((await this.redis.incr(key, windowSeconds)) > max) {
+    const count = await this.redis.incr(key, windowSeconds);
+    if (count > max) {
+      this.logger.warn(`AI rate/budget limit exceeded: ${key}`);
       throw new AiRateLimitError('Too many AI requests');
     }
   }

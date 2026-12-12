@@ -154,6 +154,17 @@ export class ApiService {
   }
 
   async getUserActivity(userId: string, days: number, allowed: string[]) {
+    // The target must belong to at least one guild the caller administers. `user_logs`
+    // has no guild dimension, so without this gate any session (even with no admin
+    // guilds) could read an arbitrary Discord user's global profile/presence history.
+    const sharesGuild = await this.databaseService.prisma.userGuild.findFirst({
+      where: { userId, guildId: { in: allowed } },
+      select: { userId: true },
+    });
+    if (!sharesGuild) {
+      throw new NotFoundException(`User ${userId} not found`);
+    }
+
     const since = new Date();
     since.setDate(since.getDate() - days);
 

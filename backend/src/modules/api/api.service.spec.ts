@@ -27,7 +27,7 @@ describe('ApiService', () => {
         count: jest.fn().mockResolvedValue(0),
       },
       userLog: { findMany: jest.fn().mockResolvedValue([]) },
-      userGuild: { findMany: jest.fn() },
+      userGuild: { findMany: jest.fn(), findFirst: jest.fn() },
     };
     redis = { get: jest.fn(), set: jest.fn() };
     activity = {
@@ -122,6 +122,7 @@ describe('ApiService', () => {
   });
 
   it('getUserActivity scopes messages and voice to the managed guilds', async () => {
+    prisma.userGuild.findFirst.mockResolvedValue({ userId: 'u1' });
     prisma.message.findMany.mockResolvedValue([{ id: 'm' }]);
     const result = await service.getUserActivity('u1', 2, allowed);
     expect(result).toEqual({
@@ -129,11 +130,25 @@ describe('ApiService', () => {
       voiceStates: [],
       logs: [],
     });
+    expect(prisma.userGuild.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: 'u1', guildId: { in: allowed } },
+      }),
+    );
     expect(prisma.message.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({ guildId: { in: allowed } }),
       }),
     );
+  });
+
+  it('getUserActivity 404s for a user who shares no managed guild', async () => {
+    prisma.userGuild.findFirst.mockResolvedValue(null);
+    await expect(
+      service.getUserActivity('u2', 7, allowed),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    // The unscoped global log table must not be read for a non-member.
+    expect(prisma.userLog.findMany).not.toHaveBeenCalled();
   });
 
   it('throws 404 when a guild-scoped read targets an unmanaged guild', async () => {

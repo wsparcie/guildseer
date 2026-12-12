@@ -85,3 +85,37 @@ describe('ActivityService.heatmap', () => {
     expect(matrix[3][3]).toBe(0);
   });
 });
+
+describe('ActivityService.member membership gate', () => {
+  const buildPrisma = (membership: unknown) => ({
+    user: {
+      findUnique: jest.fn().mockResolvedValue({
+        id: 'u2',
+        username: 'bob',
+        status: { value: 'dnd' },
+        customStatus: { text: 'private' },
+        activities: [{ name: 'VSCode' }],
+      }),
+    },
+    userGuild: { findUnique: jest.fn().mockResolvedValue(membership) },
+    message: {
+      count: jest.fn().mockResolvedValue(0),
+      findFirst: jest.fn().mockResolvedValue(null),
+    },
+    userLog: { findMany: jest.fn().mockResolvedValue([]) },
+  });
+
+  it('returns null for a user who is not a member of the guild', async () => {
+    const prisma = buildPrisma(null);
+    const service = new ActivityService(prisma as any);
+    await expect(service.member('gA', 'u2')).resolves.toBeNull();
+  });
+
+  it('returns the profile for a member of the guild', async () => {
+    const prisma = buildPrisma({ joinedAt: new Date('2025-01-01'), roles: [] });
+    const service = new ActivityService(prisma as any);
+    const member = await service.member('gA', 'u2');
+    expect(member?.username).toBe('bob');
+    expect(member?.joinedServer).toEqual(new Date('2025-01-01'));
+  });
+});
