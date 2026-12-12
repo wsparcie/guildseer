@@ -179,8 +179,10 @@ async function main() {
       Number(store.set(k, String(Number(store.get(k) ?? 0) + 1)).get(k)),
     get: (k: string) => store.get(k) ?? null,
     set: (k: string, v: string) => void store.set(k, v),
+    publish: () => Promise.resolve(undefined),
+    subscribe: () => Promise.resolve(undefined),
   };
-  const profiles = new GuildProfileService(prisma as any);
+  const profiles = new GuildProfileService(prisma as any, redis);
   const memory = new AiMemoryService(prisma as any);
   const tools = new AiTools(activity, profiles, {
     guilds: { cache: new Map() },

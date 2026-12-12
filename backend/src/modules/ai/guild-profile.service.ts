@@ -1,9 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { GuildProfile } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
+import { RedisService } from '../database/redis.service';
 
 export const LANGUAGES = ['pl', 'en'] as const;
 export const TONES = ['friendly', 'formal', 'playful', 'concise'] as const;
+
+/** Replicas drop their in-process profile cache when a profile changes elsewhere. */
+const PROFILE_INVALIDATE_CHANNEL = 'sogga:guildprofile:invalidate';
 
 export type Language = (typeof LANGUAGES)[number];
 export type Tone = (typeof TONES)[number];
@@ -13,11 +17,30 @@ export const MAX_USER_NOTES = 10;
 export const MAX_NOTE_LENGTH = 200;
 
 @Injectable()
-export class GuildProfileService {
+export class GuildProfileService implements OnModuleInit {
+  private readonly logger = new Logger(GuildProfileService.name);
   private cache = new Map<string, { profile: GuildProfile; at: number }>();
   private readonly TTL_MS = 30_000;
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private redis: RedisService,
+  ) {}
+
+  async onModuleInit(): Promise<void> {
+    // Without this, a settings change (e.g. turning message-content storage off) is
+    // only honoured on the replica that handled the request; other replicas keep the
+    // stale value for up to TTL_MS and keep storing content.
+    try {
+      await this.redis.subscribe(PROFILE_INVALIDATE_CHANNEL, (guildId) => {
+        this.cache.delete(guildId);
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Profile cache invalidation is unavailable: ${(error as Error).message}`,
+      );
+    }
+  }
 
   async get(guildId: string): Promise<GuildProfile> {
     const hit = this.cache.get(guildId);
@@ -63,6 +86,26 @@ export class GuildProfileService {
       create: { guildId, ...data },
     });
     this.cache.delete(guildId);
+    // Consent revocation takes effect immediately: blank already-stored message text
+    // instead of waiting for the next retention run. Every writer (/config, /setup,
+    // PATCH settings) goes through this method, so this is the single choke point.
+    if (data.storeContent === false) {
+      const cleared = await this.prisma.message.updateMany({
+        where: { guildId, content: { not: '' } },
+        data: { content: '' },
+      });
+      this.logger.log(
+        `Content storage disabled for guild ${guildId}; cleared ${cleared.count} messages`,
+      );
+    }
+    // Tell the other replicas to drop their cached copy of this profile.
+    await this.redis
+      .publish(PROFILE_INVALIDATE_CHANNEL, guildId)
+      .catch((error) =>
+        this.logger.warn(
+          `Could not publish profile invalidation for ${guildId}: ${(error as Error).message}`,
+        ),
+      );
     return profile;
   }
 

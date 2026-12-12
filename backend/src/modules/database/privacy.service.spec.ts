@@ -3,6 +3,7 @@ import { PrivacyService } from './privacy.service';
 describe('PrivacyService', () => {
   let service: PrivacyService;
   let prisma: any;
+  let redis: { subscribe: jest.Mock; publish: jest.Mock };
   let db: { prisma: any; forgetUser: jest.Mock; deleteGuildData: jest.Mock };
 
   beforeEach(() => {
@@ -12,6 +13,10 @@ describe('PrivacyService', () => {
         upsert: jest.fn().mockResolvedValue({}),
         deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
       },
+    };
+    redis = {
+      subscribe: jest.fn().mockResolvedValue(undefined),
+      publish: jest.fn().mockResolvedValue(undefined),
     };
     db = {
       prisma,
@@ -26,7 +31,7 @@ describe('PrivacyService', () => {
       }),
       deleteGuildData: jest.fn().mockResolvedValue(undefined),
     };
-    service = new PrivacyService(db as any);
+    service = new PrivacyService(db as any, redis as any);
   });
 
   it('loads the opt-outs from the database on startup', async () => {

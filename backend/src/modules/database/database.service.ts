@@ -94,6 +94,7 @@ export class DatabaseService {
     await this.prisma.$transaction([
       this.prisma.message.deleteMany({ where: { guildId } }),
       this.prisma.voiceState.deleteMany({ where: { guildId } }),
+      this.prisma.membershipEvent.deleteMany({ where: { guildId } }),
       this.prisma.userGuildLog.deleteMany({ where: { guildId } }),
       this.prisma.guildLog.deleteMany({ where: { guildId } }),
       this.prisma.guildNote.deleteMany({ where: { guildId } }),
@@ -103,6 +104,20 @@ export class DatabaseService {
       this.prisma.userGuild.deleteMany({ where: { guildId } }),
       this.prisma.guild.delete({ where: { id: guildId } }),
     ]);
+    // The continuous aggregate keeps long-term daily counts derived from the raw rows
+    // we just deleted. Best-effort purge so a deleted server's history does not linger
+    // there; some TimescaleDB versions reject DML on the aggregate, in which case the
+    // raw deletion plus the next refresh handles the recent buckets.
+    try {
+      await this.prisma.$executeRawUnsafe(
+        'DELETE FROM guild_daily_message_counts WHERE "guildId" = $1',
+        guildId,
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Could not purge daily aggregate for guild ${guildId}: ${(error as Error).message}`,
+      );
+    }
     this.logger.log(`Deleted all data for guild ${guildId}`);
   }
 
@@ -124,11 +139,14 @@ export class DatabaseService {
     ]);
 
     const remaining = await this.prisma.userGuild.count({ where: { userId } });
-    let userLogs = 0;
+    // The global profile/presence change log is the member's own data and has no guild
+    // dimension, so a /forget-me must clear it instead of leaving it readable via any
+    // other server. Delete it even when the member is still in other guilds.
+    const userLogs = (
+      await this.prisma.userLog.deleteMany({ where: { userId } })
+    ).count;
     let userDeleted = false;
     if (remaining === 0) {
-      userLogs = (await this.prisma.userLog.deleteMany({ where: { userId } }))
-        .count;
       await this.prisma.user.delete({ where: { id: userId } });
       userDeleted = true;
     }
