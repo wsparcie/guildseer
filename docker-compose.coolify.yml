@@ -58,10 +58,10 @@ services:
     restart: unless-stopped
     # Reached through NPM (guildseer.ksztabert.eu), which terminates TLS.
     ports:
-      - '3000:3000'
+      - '3020:3000'
     depends_on:
       backend:
-        condition: service_healthy
+        condition: service_started
     deploy:
       resources:
         limits:
