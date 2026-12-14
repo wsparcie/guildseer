@@ -272,7 +272,7 @@ export class ActivityService {
           select: { field: true, newValue: true, timestamp: true },
         }),
       ]);
-    if (!user) return null;
+    if (!user || !membership) return null;
 
     const activities = new Map<string, number>();
     const onlineHours = new Array<number>(24).fill(0);

@@ -158,6 +158,11 @@ export class AiService {
   }): Promise<string> {
     this.assertEnabled();
     const profile = await this.profiles.get(p.guildId);
+    if (!profile.aiEnabled) {
+      return profile.language === 'en'
+        ? 'AI is disabled for this server.'
+        : 'AI jest wyłączone dla tego serwera.';
+    }
     const key = `ai:summary:${p.guildId}:${p.userId ?? 'server'}:${profile.language}`;
     const cached = await this.redis.get(key);
     if (cached) return cached;

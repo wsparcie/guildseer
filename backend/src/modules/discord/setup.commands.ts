@@ -111,6 +111,12 @@ export class SetupCommands {
         flags: MessageFlags.Ephemeral,
       });
     }
+    if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+      return interaction.reply({
+        content: t('pl').noPermission,
+        flags: MessageFlags.Ephemeral,
+      });
+    }
     const profile = await this.profiles.update(interaction.guildId, patch);
     return interaction.update(this.render(profile));
   }

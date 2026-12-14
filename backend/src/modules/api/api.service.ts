@@ -154,6 +154,11 @@ export class ApiService {
   }
 
   async getUserActivity(userId: string, days: number, allowed: string[]) {
+    const member = await this.databaseService.prisma.userGuild.findFirst({
+      where: { userId, guildId: { in: allowed } },
+    });
+    if (!member) throw new NotFoundException('User not found');
+
     const since = new Date();
     since.setDate(since.getDate() - days);
 

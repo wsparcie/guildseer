@@ -4,9 +4,9 @@ services:
     environment:
       POSTGRES_DB: guildseer_main
       POSTGRES_USER: guildseer_user
-      POSTGRES_PASSWORD: guildseer_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-guildseer_dev_password}
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5432:5432'
     volumes:
       - postgres_main_data:/var/lib/postgresql/data
 
@@ -15,9 +15,9 @@ services:
     environment:
       POSTGRES_DB: guildseer_latest
       POSTGRES_USER: guildseer_user
-      POSTGRES_PASSWORD: guildseer_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-guildseer_dev_password}
     ports:
-      - '5433:5432'
+      - '127.0.0.1:5433:5432'
     volumes:
       - postgres_latest_data:/var/lib/postgresql/data
 
@@ -26,16 +26,16 @@ services:
     environment:
       POSTGRES_DB: guildseer_live
       POSTGRES_USER: guildseer_user
-      POSTGRES_PASSWORD: guildseer_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-guildseer_dev_password}
     ports:
-      - '5434:5432'
+      - '127.0.0.1:5434:5432'
     volumes:
       - postgres_live_data:/var/lib/postgresql/data
 
   redis:
     image: redis:alpine
     ports:
-      - '6379:6379'
+      - '127.0.0.1:6379:6379'
     volumes:
       - redis_data:/data
 

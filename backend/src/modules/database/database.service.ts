@@ -101,6 +101,7 @@ export class DatabaseService {
       this.prisma.aiMessage.deleteMany({ where: { guildId } }),
       this.prisma.guildProfile.deleteMany({ where: { guildId } }),
       this.prisma.userGuild.deleteMany({ where: { guildId } }),
+      this.prisma.membershipEvent.deleteMany({ where: { guildId } }),
       this.prisma.guild.delete({ where: { id: guildId } }),
     ]);
     this.logger.log(`Deleted all data for guild ${guildId}`);
@@ -123,12 +124,11 @@ export class DatabaseService {
       this.prisma.aiMessage.deleteMany({ where: { userId, guildId } }),
     ]);
 
+    const userLogs = (await this.prisma.userLog.deleteMany({ where: { userId } })).count;
+
     const remaining = await this.prisma.userGuild.count({ where: { userId } });
-    let userLogs = 0;
     let userDeleted = false;
     if (remaining === 0) {
-      userLogs = (await this.prisma.userLog.deleteMany({ where: { userId } }))
-        .count;
       await this.prisma.user.delete({ where: { id: userId } });
       userDeleted = true;
     }

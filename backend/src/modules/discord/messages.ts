@@ -1,5 +1,6 @@
 const pl = {
   serverOnly: 'Użyj tej komendy na serwerze.',
+  noPermission: 'Brak uprawnień do tej akcji.',
   none: 'brak danych',
   members: 'Członkowie',
   activeMembers: 'Aktywni',
@@ -55,6 +56,7 @@ type Messages = typeof pl;
 
 const en: Messages = {
   serverOnly: 'Use this command on a server.',
+  noPermission: 'You do not have permission to do that.',
   none: 'no data',
   members: 'Members',
   activeMembers: 'Active',

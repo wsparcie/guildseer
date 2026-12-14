@@ -18,9 +18,10 @@ export class PrivacyService implements OnModuleInit {
       for (const row of rows) this.optedOut.add(key(row.guildId, row.userId));
       this.logger.log(`Loaded ${this.optedOut.size} privacy opt-outs`);
     } catch (error) {
-      this.logger.warn(
-        `Could not load opt-outs (table may not exist yet): ${(error as Error).message}`,
+      this.logger.error(
+        `Failed to load privacy opt-outs: ${(error as Error).message}`,
       );
+      throw error;
     }
   }
 

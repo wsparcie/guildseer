@@ -10,7 +10,18 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ logger: true, trustProxy: true }),
+    new FastifyAdapter({
+      logger: {
+        redact: ['req.headers.cookie', 'req.headers.authorization'],
+        serializers: {
+          req(req: { method: string; url: string; hostname: string; remoteAddress: string }) {
+            const url = req.url?.replace(/([?&])(code|state)=[^&]*/g, '$1$2=[REDACTED]') ?? req.url;
+            return { method: req.method, url, hostname: req.hostname, remoteAddress: req.remoteAddress };
+          },
+        },
+      },
+      trustProxy: true,
+    }),
   );
 
   app.enableCors({
